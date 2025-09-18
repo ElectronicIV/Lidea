@@ -5,10 +5,10 @@ CFLAGS := -std=c++23
 ##CFLAGS += -fno-tree-loop-distribute-patterns
 ##CFLAGS += -fanalyzer
 # CFLAGS += -fsanitize=address,leak,undefined
-# CFLAGS += -flto=auto   # Commented out to avoid potential issues with -O3, test thoroughly
-CFLAGS += -fno-stack-protector
-CFLAGS += -ffast-math
 
+# CFLAGS += -flto=auto   # Commented out to avoid potential issues with -O3, test thoroughly
+# CFLAGS += -fno-stack-protector
+# CFLAGS += -ffast-math
 CFLAGS += -O3
 # CFLAGS += -Wno-format-security
 CFLAGS += -march=native
