@@ -30,12 +30,10 @@ CFLAGS += -pedantic
 CFLAGS += -iquote include
 CFLAGS += -iquote .
 
-LDFLAGS := -lconfig++
-
-# Add pkg-config flags for gtk4, mpv, and curl
-PKGS := gtkmm-4.0 mpv curl gl glu glfw glew
+# Add pkg-config flags for OpenGL, gtk4, mpv, and curl
+PKGS := gl glu glfw glew gtk4 mpv curl
 
 # Validate each package with pkg-config and add flags only if available
 VALID_PKGS := $(shell for pkg in $(PKGS); do pkg-config --exists $$pkg && echo $$pkg; done)
 CFLAGS += $(shell pkg-config --cflags $(VALID_PKGS))
-LDFLAGS += $(shell pkg-config --libs $(VALID_PKGS))
+LDFLAGS := $(shell pkg-config --libs $(VALID_PKGS))
