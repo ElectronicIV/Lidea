@@ -40,18 +40,22 @@ static gboolean render_cb(GtkGLArea *area, GdkGLContext *context, gpointer user_
     if (!mpv_gl)
         return FALSE;
 
-    GLint _fbo = -1;
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &_fbo);
+    gtk_gl_area_make_current(area);
 
-    mpv_opengl_fbo fbo;
-    fbo.fbo = _fbo;
-    fbo.w = gtk_widget_get_width(GTK_WIDGET(area));
-    fbo.h = gtk_widget_get_height(GTK_WIDGET(area));
-    fbo.internal_format = GL_RGBA;
+    GLint fbo = -1;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fbo);
+    int vp[4];
+    glGetIntegerv(GL_VIEWPORT, vp);
+
+    mpv_opengl_fbo mpfbo;
+    mpfbo.fbo = fbo;
+    mpfbo.w = vp[2];
+    mpfbo.h = vp[3];
+    mpfbo.internal_format = GL_RGBA;
 
     int flip_y = 1;
     mpv_render_param params[] = {
-        {MPV_RENDER_PARAM_OPENGL_FBO, &fbo},
+        {MPV_RENDER_PARAM_OPENGL_FBO, &mpfbo},
         {MPV_RENDER_PARAM_FLIP_Y, &flip_y},
         {MPV_RENDER_PARAM_INVALID, nullptr}
     };
@@ -64,6 +68,26 @@ static gboolean render_cb(GtkGLArea *area, GdkGLContext *context, gpointer user_
 }
 
 // ---- Setup mpv ----
+static void on_mpv_events(void *ctx) {
+    (void)ctx;
+    while (mpv) {
+        mpv_event *event = mpv_wait_event(mpv, 0);
+        if (event->event_id == MPV_EVENT_NONE)
+            break;
+
+        if (event->event_id == MPV_EVENT_SHUTDOWN) {
+            std::cout << "mpv shutdown event received\n";
+            return;
+        }
+    }
+}
+
+static void on_mpv_redraw(void *ctx) { // callback from mpv when it wants to redraw
+    std::cout << "on_mpv_redraw called\n";
+    GtkGLArea *glarea = GTK_GL_AREA(ctx);
+    gtk_gl_area_queue_render(glarea);
+}
+
 static bool init_mpv(GtkGLArea *glarea) {
     mpv = mpv_create();
     if (!mpv) {
@@ -71,11 +95,15 @@ static bool init_mpv(GtkGLArea *glarea) {
         return false;
     }
 
+    mpv_set_option_string(mpv, "vo", "gpu");
+
     if (mpv_initialize(mpv) < 0) {
         std::cerr << "failed to initialize mpv\n";
         mpv_terminate_destroy(mpv);
         return false;
     }
+
+    mpv_set_wakeup_callback(mpv, on_mpv_events, nullptr);
 
     // OpenGL init params
     mpv_opengl_init_params gl_init_params{
@@ -95,6 +123,9 @@ static bool init_mpv(GtkGLArea *glarea) {
         mpv = nullptr;
         return false;
     }
+
+    // Connect mpv updates to GTK
+    mpv_render_context_set_update_callback(mpv_gl, on_mpv_redraw, glarea);
 
     // immediately play a video
     const char *cmd[] = {
