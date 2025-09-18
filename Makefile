@@ -10,7 +10,7 @@ vpath %.cpp $(VPATH)
 SRC_DIR   := src/
 BUILD_DIR := .build
 
-NAME := raytracer
+NAME := lidea
 
 SRC := $(shell find $(SRC_DIR) -type f -name '*.cpp')
 OBJ := $(SRC:%.cpp=$(BUILD_DIR)/%.o)
