@@ -3,32 +3,25 @@
 #include <mpv/client.h>
 #include <mpv/render_gl.h>
 #include <iostream>
-#include <GL/glx.h>
+#ifdef GDK_WINDOWING_X11
+    #include <GL/glx.h>
+#elif defined(GDK_WINDOWING_WAYLAND)
+    #include <EGL/egl.h>
+#endif
 
 // Global mpv handles
 static mpv_handle *mpv = nullptr;
 static mpv_render_context *mpv_gl = nullptr;
 
 // ---- GL proc address shim for mpv ----
+// The 'ctx' parameter is required by the mpv API but is unused in this implementation.
 static void *get_proc_address(void *ctx, const char *name) {
-    (void)ctx;
-    // gtk4 doesn't give a direct proc loader, so we use GLAD/GLEW or
-    // gdk_gl_context_get_proc_address if available.
-    // For a minimal example, try glXGetProcAddressARB on X11:
+    (void)ctx; // Unused, required by API signature
     #ifdef GDK_WINDOWING_X11
     return (void*)glXGetProcAddressARB((const GLubyte*)name);
     #elif defined(GDK_WINDOWING_WAYLAND)
-    // Try eglGetProcAddress for Wayland
-    #include <EGL/egl.h>
     return (void*)eglGetProcAddress(name);
     #else
-    // Fallback: try dlsym from libGL
-    void *handle = dlopen("libGL.so.1", RTLD_LAZY | RTLD_GLOBAL);
-    if (handle) {
-        void *proc = dlsym(handle, name);
-        dlclose(handle);
-        return proc;
-    }
     return nullptr;
     #endif
 }
