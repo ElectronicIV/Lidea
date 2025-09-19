@@ -30,8 +30,7 @@ CFLAGS += -pedantic
 CFLAGS += -iquote include
 CFLAGS += -iquote .
 
-# Add pkg-config flags for OpenGL, gtk4, mpv, and curl
-PKGS := gl glu glfw glew gtk4 mpv curl
+PKGS := gtk+-3.0 mpv curl gstreamer-1.0 #gstreamer-video-1.0 gstreamer-gl-1.0
 
 # Validate each package with pkg-config and add flags only if available
 VALID_PKGS := $(shell for pkg in $(PKGS); do pkg-config --exists $$pkg && echo $$pkg; done)
