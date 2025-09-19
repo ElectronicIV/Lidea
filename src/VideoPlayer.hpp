@@ -9,25 +9,13 @@ public:
     VideoPlayer();
     ~VideoPlayer();
 
-    void play() {
-        gst_element_set_state(playbin, GST_STATE_PLAYING);
-    }
-    void pause() {
-        gst_element_set_state(playbin, GST_STATE_PAUSED);
-    }
-    void stop() {
-        gst_element_set_state(playbin, GST_STATE_READY);
-    }
+    void play()  { gst_element_set_state(playbin, GST_STATE_PLAYING); }
+    void pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
+    void stop()  { gst_element_set_state(playbin, GST_STATE_READY); }
 
-    void set_slider(Gtk::Scale *s) {
-        slider = s;
-    }
-    void set_streams_list(Gtk::TextView *tv) {
-        streams_list = tv;
-    }
-    GtkWidget *get_sink_widget_raw() {
-        return sink_widget_raw;
-    }
+    void set_slider(Gtk::Scale *s)           { slider = s; }
+    void set_streams_list(Gtk::TextView *tv) { streams_list = tv; }
+    GtkWidget *get_sink_widget_raw()         { return sink_widget_raw; }
 
     bool refresh_ui();
     void seek();
@@ -36,15 +24,15 @@ public:
     bool start();
 
 private:
-    GstElement *     playbin         = nullptr;
-    GstElement *     videosink       = nullptr;
-    GtkWidget *      sink_widget_raw = nullptr;
-    Gtk::Scale *     slider          = nullptr;
-    Gtk::TextView *  streams_list    = nullptr;
+    GstElement      *playbin         = nullptr;
+    GstElement      *videosink       = nullptr;
+    GtkWidget       *sink_widget_raw = nullptr;
+    Gtk::Scale      *slider          = nullptr;
+    Gtk::TextView   *streams_list    = nullptr;
     sigc::connection slider_conn;
     GstState         state           = GST_STATE_NULL;
     gint64           duration        = GST_CLOCK_TIME_NONE;
-    GstBus *         bus             = nullptr;
+    GstBus          *bus             = nullptr;
 
     // callback for error messages
     static void error_cb(GstBus *, GstMessage *msg, VideoPlayer *vp) {

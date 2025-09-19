@@ -8,17 +8,16 @@ int main(int argc, char *argv[]) {
         VideoPlayer video_player;
         MainWindow main_window(video_player);
 
-        if (!video_player.start()) return -1;
+        if (!video_player.start())
+            return 84;
 
         // Periodic UI refresh
         Glib::signal_timeout().connect(sigc::mem_fun(video_player, &VideoPlayer::refresh_ui), 1000);
 
         main_window.run(app);
-
-        // Cleanup handled in destructors
     } catch (const std::exception &e) {
         g_printerr("Error: %s\n", e.what());
-        return -1;
+        return 84;
     }
 
     return 0;
