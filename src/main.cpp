@@ -76,6 +76,7 @@ static void on_mpv_events(void *ctx) {
         if (event->event_id == MPV_EVENT_NONE)
             break;
 
+        std::cout << "on_mpv_events: event id=" << event->event_id << "\n";
         if (event->event_id == MPV_EVENT_SHUTDOWN) {
             std::cout << "mpv shutdown event received\n";
             return;
@@ -96,7 +97,7 @@ static bool init_mpv(GtkGLArea *glarea) {
         return false;
     }
 
-    mpv_set_option_string(mpv, "vo", "gpu");
+    mpv_set_option_string(mpv, "msg-level", "all=debug");
 
     if (mpv_initialize(mpv) < 0) {
         std::cerr << "failed to initialize mpv\n";
@@ -124,6 +125,8 @@ static bool init_mpv(GtkGLArea *glarea) {
         mpv = nullptr;
         return false;
     }
+
+    std::cout << "init_mpv: render context created\n";
 
     // Connect mpv updates to GTK
     mpv_render_context_set_update_callback(mpv_gl, on_mpv_redraw, glarea);
