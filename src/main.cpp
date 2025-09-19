@@ -1,4 +1,3 @@
-#include "gio/gio.h"
 #include <gtk/gtk.h>
 #include <mpv/client.h>
 #include <mpv/render_gl.h>
@@ -13,6 +12,7 @@
 static mpv_handle *mpv = nullptr;
 static mpv_render_context *mpv_gl = nullptr;
 
+// Cleanup at program exit
 __attribute__((destructor))
 static void cleanup_mpv() {
     if (mpv_gl)
@@ -22,30 +22,27 @@ static void cleanup_mpv() {
 }
 
 // ---- GL proc address shim for mpv ----
-// The 'ctx' parameter is required by the mpv API but is unused in this implementation.
-static void *get_proc_address(void *ctx, const char *name) {
-    (void)ctx; // Unused, required by API signature
-    #ifdef GDK_WINDOWING_X11
-    return (void*)glXGetProcAddressARB((const GLubyte*)name);
-    #elif defined(GDK_WINDOWING_WAYLAND)
-    return (void*)eglGetProcAddress(name);
-    #else
+static void *get_proc_address(void * /*ctx*/, const char *name) {
+#ifdef GDK_WINDOWING_X11
+    return reinterpret_cast<void *>(glXGetProcAddressARB(reinterpret_cast<const GLubyte *>(name)));
+#elif defined(GDK_WINDOWING_WAYLAND)
+    return reinterpret_cast<void *>(eglGetProcAddress(name));
+#else
+    (void)name;
     return nullptr;
-    #endif
+#endif
 }
 
 // ---- GTK4 GLArea render callback ----
-static gboolean render_cb(GtkGLArea *area, GdkGLContext *context, gpointer user_data) {
-    (void)context;
-    (void)user_data;
+static gboolean render_cb(GtkGLArea *area, GdkGLContext * /*context*/, gpointer /*user_data*/) {
     if (!mpv_gl)
         return FALSE;
 
     gtk_gl_area_make_current(area);
 
-    GLint fbo = -1;
+    GLint fbo;
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fbo);
-    int vp[4];
+    GLint vp[4];
     glGetIntegerv(GL_VIEWPORT, vp);
 
     mpv_opengl_fbo mpfbo;
@@ -61,31 +58,27 @@ static gboolean render_cb(GtkGLArea *area, GdkGLContext *context, gpointer user_
         {MPV_RENDER_PARAM_INVALID, nullptr}
     };
 
-    int render_result = mpv_render_context_render(mpv_gl, params);
-    if (render_result == MPV_ERROR_SUCCESS)
+    int rc = mpv_render_context_render(mpv_gl, params);
+    if (rc == MPV_ERROR_SUCCESS)
         return TRUE;
-    std::cerr << "mpv_render_context_render failed with error code: " << render_result << std::endl;
+
+    std::cerr << "mpv render failed: " << rc << '\n';
     return FALSE;
 }
 
 // ---- Setup mpv ----
-static void on_mpv_events(void *ctx) {
-    (void)ctx;
+static void on_mpv_events(void * /*ctx*/) {
     while (mpv) {
         mpv_event *event = mpv_wait_event(mpv, 0);
         if (event->event_id == MPV_EVENT_NONE)
             break;
 
-        std::cout << "on_mpv_events: event id=" << event->event_id << "\n";
-        if (event->event_id == MPV_EVENT_SHUTDOWN) {
-            std::cout << "mpv shutdown event received\n";
+        if (event->event_id == MPV_EVENT_SHUTDOWN)
             return;
-        }
     }
 }
 
-static void on_mpv_redraw(void *ctx) { // callback from mpv when it wants to redraw
-    std::cout << "on_mpv_redraw called\n";
+static void on_mpv_redraw(void *ctx) {
     GtkGLArea *glarea = GTK_GL_AREA(ctx);
     gtk_gl_area_queue_render(glarea);
 }
@@ -93,45 +86,41 @@ static void on_mpv_redraw(void *ctx) { // callback from mpv when it wants to red
 static bool init_mpv(GtkGLArea *glarea) {
     mpv = mpv_create();
     if (!mpv) {
-        std::cerr << "failed to create mpv\n";
+        std::cerr << "mpv_create failed\n";
         return false;
     }
 
     mpv_set_option_string(mpv, "msg-level", "all=debug");
 
     if (mpv_initialize(mpv) < 0) {
-        std::cerr << "failed to initialize mpv\n";
+        std::cerr << "mpv_initialize failed\n";
         mpv_terminate_destroy(mpv);
+        mpv = nullptr;
         return false;
     }
 
     mpv_set_wakeup_callback(mpv, on_mpv_events, nullptr);
 
-    // OpenGL init params
     mpv_opengl_init_params gl_init_params{
         get_proc_address,
         nullptr
     };
 
     mpv_render_param params[] = {
-        {MPV_RENDER_PARAM_API_TYPE, (void*)MPV_RENDER_API_TYPE_OPENGL},
+        {MPV_RENDER_PARAM_API_TYPE, (void *)MPV_RENDER_API_TYPE_OPENGL},
         {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &gl_init_params},
         {MPV_RENDER_PARAM_INVALID, nullptr}
     };
 
     if (mpv_render_context_create(&mpv_gl, mpv, params) < 0) {
-        std::cerr << "failed to create mpv render context\n";
+        std::cerr << "mpv_render_context_create failed\n";
         mpv_terminate_destroy(mpv);
         mpv = nullptr;
         return false;
     }
 
-    std::cout << "init_mpv: render context created\n";
-
-    // Connect mpv updates to GTK
     mpv_render_context_set_update_callback(mpv_gl, on_mpv_redraw, glarea);
 
-    // immediately play a video
     const char *cmd[] = {
         "loadfile",
         "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
@@ -142,12 +131,10 @@ static bool init_mpv(GtkGLArea *glarea) {
     return true;
 }
 
-
 // ---- GTK App setup ----
-static void activate(GtkApplication *app, gpointer user_data) {
-    (void)user_data;
+static void activate(GtkApplication *app, gpointer /*user_data*/) {
     GtkWidget *window = gtk_application_window_new(app);
-    gtk_window_set_title(GTK_WINDOW(window), "GTK4 + mpv OpenGL-cb");
+    gtk_window_set_title(GTK_WINDOW(window), "GTK4 + mpv OpenGL");
     gtk_window_set_default_size(GTK_WINDOW(window), 960, 540);
 
     GtkWidget *glarea = gtk_gl_area_new();
@@ -156,10 +143,9 @@ static void activate(GtkApplication *app, gpointer user_data) {
     gtk_window_set_child(GTK_WINDOW(window), glarea);
     gtk_widget_set_visible(window, TRUE);
 
-    // Ensure GL context exists before init_mpv
     gtk_gl_area_make_current(GTK_GL_AREA(glarea));
     if (gtk_gl_area_get_error(GTK_GL_AREA(glarea))) {
-        std::cerr << "Failed to initialize GtkGLArea\n";
+        std::cerr << "GtkGLArea init error\n";
         return;
     }
 
