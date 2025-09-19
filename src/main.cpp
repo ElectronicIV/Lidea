@@ -1,84 +1,31 @@
-#include <string.h>
-#include <gtk/gtk.h>
+#include <cstring>
+#include <gtkmm.h>
 #include <gst/gst.h>
-#include <gdk/gdk.h>
 
 typedef struct _CustomData {
   GstElement *playbin;
-  GtkWidget *sink_widget;
-  GtkWidget *slider;
-  GtkWidget *streams_list;
-  gulong slider_update_signal_id;
+  GtkWidget *sink_widget_raw; // raw widget coming from gst gtk sink
+  Gtk::Widget *sink_widget;   // wrapped gtkmm widget (may be nullptr if wrapping fails)
+  Gtk::Scale *slider;
+  Gtk::TextView *streams_list;
+  sigc::connection slider_conn;
   GstState state;
   gint64 duration;
 } CustomData;
 
-static void play_cb(GtkButton * /*button*/, CustomData *data) {
+static void play_cb(CustomData *data) {
   gst_element_set_state(data->playbin, GST_STATE_PLAYING);
 }
 
-static void pause_cb(GtkButton * /*button*/, CustomData *data) {
+static void pause_cb(CustomData *data) {
   gst_element_set_state(data->playbin, GST_STATE_PAUSED);
 }
 
-static void stop_cb(GtkButton * /*button*/, CustomData *data) {
+static void stop_cb(CustomData *data) {
   gst_element_set_state(data->playbin, GST_STATE_READY);
 }
 
-static void delete_event_cb(GtkWidget * /*widget*/, GdkEvent * /*event*/, CustomData *data) {
-  stop_cb(NULL, data);
-  gtk_main_quit();
-}
-
-static void slider_cb(GtkRange * /*range*/, CustomData *data) {
-  gdouble value = gtk_range_get_value(GTK_RANGE(data->slider));
-  gst_element_seek_simple(data->playbin, GST_FORMAT_TIME, (GstSeekFlags)(GST_SEEK_FLAG_FLUSH | GST_SEEK_FLAG_KEY_UNIT),
-      (gint64)(value * GST_SECOND));
-}
-
-static void create_ui(CustomData *data) {
-  GtkWidget *main_window, *main_box, *main_hbox, *controls;
-  GtkWidget *play_button, *pause_button, *stop_button;
-
-  main_window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  g_signal_connect(G_OBJECT(main_window), "delete-event", G_CALLBACK(delete_event_cb), data);
-
-  play_button = gtk_button_new_from_icon_name("media-playback-start", GTK_ICON_SIZE_SMALL_TOOLBAR);
-  g_signal_connect(G_OBJECT(play_button), "clicked", G_CALLBACK(play_cb), data);
-
-  pause_button = gtk_button_new_from_icon_name("media-playback-pause", GTK_ICON_SIZE_SMALL_TOOLBAR);
-  g_signal_connect(G_OBJECT(pause_button), "clicked", G_CALLBACK(pause_cb), data);
-
-  stop_button = gtk_button_new_from_icon_name("media-playback-stop", GTK_ICON_SIZE_SMALL_TOOLBAR);
-  g_signal_connect(G_OBJECT(stop_button), "clicked", G_CALLBACK(stop_cb), data);
-
-  data->slider = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);
-  gtk_scale_set_draw_value(GTK_SCALE(data->slider), 0);
-  data->slider_update_signal_id = g_signal_connect(G_OBJECT(data->slider), "value-changed", G_CALLBACK(slider_cb), data);
-
-  data->streams_list = gtk_text_view_new();
-  gtk_text_view_set_editable(GTK_TEXT_VIEW(data->streams_list), FALSE);
-
-  controls = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_box_pack_start(GTK_BOX(controls), play_button, FALSE, FALSE, 2);
-  gtk_box_pack_start(GTK_BOX(controls), pause_button, FALSE, FALSE, 2);
-  gtk_box_pack_start(GTK_BOX(controls), stop_button, FALSE, FALSE, 2);
-  gtk_box_pack_start(GTK_BOX(controls), data->slider, TRUE, TRUE, 2);
-
-  main_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_box_pack_start(GTK_BOX(main_hbox), data->sink_widget, TRUE, TRUE, 0);
-  gtk_box_pack_start(GTK_BOX(main_hbox), data->streams_list, FALSE, FALSE, 2);
-
-  main_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-  gtk_box_pack_start(GTK_BOX(main_box), main_hbox, TRUE, TRUE, 0);
-  gtk_box_pack_start(GTK_BOX(main_box), controls, FALSE, FALSE, 0);
-  gtk_container_add(GTK_CONTAINER(main_window), main_box);
-  gtk_window_set_default_size(GTK_WINDOW(main_window), 640, 480);
-
-  gtk_widget_show_all(main_window);
-}
-
-static gboolean refresh_ui(CustomData *data) {
+static gboolean refresh_ui_cpp(CustomData *data) {
   gint64 current = -1;
 
   if (data->state < GST_STATE_PAUSED)
@@ -88,16 +35,30 @@ static gboolean refresh_ui(CustomData *data) {
     if (!gst_element_query_duration(data->playbin, GST_FORMAT_TIME, &data->duration)) {
       g_printerr("Could not query current duration.\n");
     } else {
-      gtk_range_set_range(GTK_RANGE(data->slider), 0, (gdouble)data->duration / GST_SECOND);
+      if (data->slider)
+        data->slider->set_range(0, (gdouble)data->duration / GST_SECOND);
     }
   }
 
   if (gst_element_query_position(data->playbin, GST_FORMAT_TIME, &current)) {
-    g_signal_handler_block(data->slider, data->slider_update_signal_id);
-    gtk_range_set_value(GTK_RANGE(data->slider), (gdouble)current / GST_SECOND);
-    g_signal_handler_unblock(data->slider, data->slider_update_signal_id);
+    if (data->slider && data->slider_conn.connected()) {
+      data->slider_conn.block();
+      data->slider->set_value((gdouble)current / GST_SECOND);
+      data->slider_conn.unblock();
+    }
   }
   return TRUE;
+}
+
+static void slider_cb_cpp(CustomData *data) {
+  if (!data->slider) return;
+  gdouble value = data->slider->get_value();
+  gst_element_seek_simple(
+    data->playbin,
+    GST_FORMAT_TIME,
+    (GstSeekFlags)(GST_SEEK_FLAG_FLUSH | GST_SEEK_FLAG_KEY_UNIT),
+    (gint64)(value * GST_SECOND)
+  );
 }
 
 static void error_cb(GstBus * /*bus*/, GstMessage *msg, CustomData *data) {
@@ -125,35 +86,36 @@ static void state_changed_cb(GstBus * /*bus*/, GstMessage *msg, CustomData *data
     data->state = new_state;
     g_print("State set to %s\n", gst_element_state_get_name(new_state));
     if (old_state == GST_STATE_READY && new_state == GST_STATE_PAUSED) {
-      refresh_ui(data);
+      refresh_ui_cpp(data);
     }
   }
 }
 
 int main(int argc, char *argv[]) {
-  CustomData data;
   GstStateChangeReturn ret;
   GstBus *bus;
-  GstElement *gtkglsink, *videosink;
+  GstElement *gtkglsink = nullptr;
+  GstElement *videosink = nullptr;
 
-  gtk_init(&argc, &argv);
   gst_init(&argc, &argv);
+  auto app = Gtk::Application::create(argc, argv, "org.example.gstgtkmm");
 
-  memset(&data, 0, sizeof(data));
+  CustomData data;
+  std::memset((void*)&data, 0, sizeof(data));
   data.duration = GST_CLOCK_TIME_NONE;
 
   data.playbin = gst_element_factory_make("playbin", "playbin");
   videosink = gst_element_factory_make("glsinkbin", "glsinkbin");
   gtkglsink = gst_element_factory_make("gtkglsink", "gtkglsink");
 
-  if (gtkglsink != NULL && videosink != NULL) {
-    g_printerr("Successfully created GTK GL Sink");
+  if (gtkglsink != nullptr && videosink != nullptr) {
+    g_printerr("Successfully created GTK GL Sink\n");
     g_object_set(videosink, "sink", gtkglsink, NULL);
-    g_object_get(gtkglsink, "widget", &data.sink_widget, NULL);
+    g_object_get(gtkglsink, "widget", &data.sink_widget_raw, NULL);
   } else {
     g_printerr("Could not create gtkglsink, falling back to gtksink.\n");
     videosink = gst_element_factory_make("gtksink", "gtksink");
-    g_object_get(videosink, "widget", &data.sink_widget, NULL);
+    g_object_get(videosink, "widget", &data.sink_widget_raw, NULL);
   }
 
   if (!data.playbin || !videosink) {
@@ -164,8 +126,73 @@ int main(int argc, char *argv[]) {
   g_object_set(data.playbin, "uri", "https://gstreamer.freedesktop.org/data/media/sintel_trailer-480p.webm", NULL);
   g_object_set(data.playbin, "video-sink", videosink, NULL);
 
-  create_ui(&data);
+  // Build GTKMM UI
+  Gtk::Window window;
+  window.set_default_size(640, 480);
 
+  // Stop pipeline and quit when window is closed
+  window.signal_hide().connect([&data, &app]() {
+    stop_cb(&data);
+    app->quit();
+  });
+
+  // Controls
+  Gtk::Box *controls = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 2));
+  Gtk::Button *play_button = Gtk::manage(new Gtk::Button("Play"));
+  play_button->signal_clicked().connect([&data]() { play_cb(&data); });
+  Gtk::Button *pause_button = Gtk::manage(new Gtk::Button("Pause"));
+  pause_button->signal_clicked().connect([&data]() { pause_cb(&data); });
+  Gtk::Button *stop_button = Gtk::manage(new Gtk::Button("Stop"));
+  stop_button->signal_clicked().connect([&data]() { stop_cb(&data); });
+
+  // Slider
+  data.slider = Gtk::manage(new Gtk::Scale(Gtk::ORIENTATION_HORIZONTAL));
+  data.slider->set_range(0, 100);
+  data.slider->set_draw_value(false);
+  data.slider->set_digits(0);
+  // connect slider with a sigc connection so we can block/unblock it
+  data.slider_conn = data.slider->signal_value_changed().connect([&data]() { slider_cb_cpp(&data); });
+
+  controls->pack_start(*play_button, Gtk::PACK_SHRINK);
+  controls->pack_start(*pause_button, Gtk::PACK_SHRINK);
+  controls->pack_start(*stop_button, Gtk::PACK_SHRINK);
+  controls->pack_start(*data.slider, Gtk::PACK_EXPAND_WIDGET);
+
+  // Streams list (text view)
+  data.streams_list = Gtk::manage(new Gtk::TextView());
+  data.streams_list->set_editable(false);
+
+  // Main horizontal box: video + streams
+  auto main_hbox = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 2));
+
+  // Wrap raw GtkWidget from gstreamer into a gtkmm widget if possible
+  data.sink_widget = nullptr;
+  if (data.sink_widget_raw) {
+    try {
+      Gtk::Widget *wrapped = Glib::wrap(GTK_WIDGET(data.sink_widget_raw));
+      data.sink_widget = wrapped;
+      main_hbox->pack_start(*data.sink_widget, Gtk::PACK_EXPAND_WIDGET);
+    } catch (...) {
+      // Fallback: create a placeholder
+      auto placeholder = Gtk::manage(new Gtk::Label("Video sink widget unavailable"));
+      main_hbox->pack_start(*placeholder, Gtk::PACK_EXPAND_WIDGET);
+    }
+  } else {
+    auto placeholder = Gtk::manage(new Gtk::Label("Video sink widget unavailable"));
+    main_hbox->pack_start(*placeholder, Gtk::PACK_EXPAND_WIDGET);
+  }
+
+  main_hbox->pack_start(*data.streams_list, Gtk::PACK_SHRINK);
+
+  // Vertical main box
+  auto main_box = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_VERTICAL, 2));
+  main_box->pack_start(*main_hbox, Gtk::PACK_EXPAND_WIDGET);
+  main_box->pack_start(*controls, Gtk::PACK_SHRINK);
+
+  window.add(*main_box);
+  window.show_all();
+
+  // Bus setup
   bus = gst_element_get_bus(data.playbin);
   gst_bus_add_signal_watch(bus);
   g_signal_connect(G_OBJECT(bus), "message::error", (GCallback)error_cb, &data);
@@ -173,6 +200,7 @@ int main(int argc, char *argv[]) {
   g_signal_connect(G_OBJECT(bus), "message::state-changed", (GCallback)state_changed_cb, &data);
   gst_object_unref(bus);
 
+  // Start playing
   ret = gst_element_set_state(data.playbin, GST_STATE_PLAYING);
   if (ret == GST_STATE_CHANGE_FAILURE) {
     g_printerr("Unable to set the pipeline to the playing state.\n");
@@ -181,9 +209,13 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  g_timeout_add_seconds(1, (GSourceFunc)refresh_ui, &data);
-  gtk_main();
+  // Periodic UI refresh (1s)
+  Glib::signal_timeout().connect([&data]() -> bool { return refresh_ui_cpp(&data); }, 1000);
 
+  // Run GTK main loop
+  app->run(window);
+
+  // Cleanup
   gst_element_set_state(data.playbin, GST_STATE_NULL);
   gst_object_unref(data.playbin);
   gst_object_unref(videosink);

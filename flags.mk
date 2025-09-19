@@ -30,7 +30,7 @@ CFLAGS += -pedantic
 CFLAGS += -iquote include
 CFLAGS += -iquote .
 
-PKGS := gtk+-3.0 mpv curl gstreamer-1.0 #gstreamer-video-1.0 gstreamer-gl-1.0
+PKGS := gtkmm-3.0 curl gstreamer-1.0 gstreamer-video-1.0 gstreamer-gl-1.0
 
 # Validate each package with pkg-config and add flags only if available
 VALID_PKGS := $(shell for pkg in $(PKGS); do pkg-config --exists $$pkg && echo $$pkg; done)
