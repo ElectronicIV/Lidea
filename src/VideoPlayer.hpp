@@ -44,6 +44,7 @@ private:
     sigc::connection slider_conn;
     GstState         state           = GST_STATE_NULL;
     gint64           duration        = GST_CLOCK_TIME_NONE;
+    GstBus *         bus             = nullptr;
 
     // callback for error messages
     static void error_cb(GstBus *, GstMessage *msg, VideoPlayer *vp) {

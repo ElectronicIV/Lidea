@@ -29,15 +29,33 @@ VideoPlayer::VideoPlayer() {
     g_object_set(playbin, "video-sink", videosink, nullptr);
 
     // Bus setup
-    GstBus *bus = gst_element_get_bus(playbin);
+    bus = gst_element_get_bus(playbin);
     gst_bus_add_signal_watch(bus);
     g_signal_connect(G_OBJECT(bus), "message::error",         G_CALLBACK(error_cb),         this);
     g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
     g_signal_connect(G_OBJECT(bus), "message::state-changed", G_CALLBACK(state_changed_cb), this);
-    gst_object_unref(bus);
 }
 
 VideoPlayer::~VideoPlayer() {
+    // Ensure pipeline and internal elements are transitioned to NULL so they can clean up
+    if (playbin)
+        gst_element_set_state(playbin, GST_STATE_NULL);
+
+    // Disconnect slider callback
+    if (slider_conn.connected())
+        slider_conn.disconnect();
+
+    // Remove bus signal watch and unref bus
+    if (bus) {
+        gst_bus_remove_signal_watch(bus);
+        gst_object_unref(bus);
+    }
+
+    // Unref sink widget if obtained
+    if (sink_widget_raw)
+        g_object_unref(sink_widget_raw);
+
+    // Unref GStreamer elements
     if (playbin)
         gst_object_unref(playbin);
     if (videosink)
