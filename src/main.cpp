@@ -13,6 +13,14 @@
 static mpv_handle *mpv = nullptr;
 static mpv_render_context *mpv_gl = nullptr;
 
+__attribute__((destructor))
+static void cleanup_mpv() {
+    if (mpv_gl)
+        mpv_render_context_free(mpv_gl);
+    if (mpv)
+        mpv_terminate_destroy(mpv);
+}
+
 // ---- GL proc address shim for mpv ----
 // The 'ctx' parameter is required by the mpv API but is unused in this implementation.
 static void *get_proc_address(void *ctx, const char *name) {
@@ -164,11 +172,5 @@ int main(int argc, char **argv) {
     int status = g_application_run(G_APPLICATION(app), argc, argv);
     g_object_unref(app);
 
-    if (mpv_gl) {
-        mpv_render_context_free(mpv_gl);
-    }
-    if (mpv) {
-        mpv_terminate_destroy(mpv);
-    }
     return status;
 }
