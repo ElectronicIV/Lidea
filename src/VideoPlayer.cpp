@@ -58,8 +58,7 @@ VideoPlayer::~VideoPlayer() {
     // Unref GStreamer elements
     if (playbin)
         gst_object_unref(playbin);
-    if (videosink)
-        gst_object_unref(videosink);
+    // videosink is unreffed by playbin)
 }
 
 bool VideoPlayer::refresh_ui() {
