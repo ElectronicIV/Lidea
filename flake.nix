@@ -16,13 +16,24 @@
 
     devShells.${system} = {
       default = pkgs.mkShell {
+        env = {
+          IMGUI_DIR = pkgs.imgui.src;
+          MAKEFLAGS = "-j";
+          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
+            mesa
+          ]);
+        };
         packages = with pkgs; [
           clang
           gnumake
-          gtk4
+          gtkmm
           pkg-config
           alejandra
           mpv
+          libGL
+          libGLU
+          glew
+          glm
         ];
       };
     };
