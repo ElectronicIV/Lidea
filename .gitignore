@@ -17,3 +17,8 @@ vgcore.*
 test/
 compile_commands.json
 lidea
+
+# glade specific
+*~
+\#*#
+.\#*
