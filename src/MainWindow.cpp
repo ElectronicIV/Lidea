@@ -1,7 +1,6 @@
 #include "MainWindow.hpp"
 
-MainWindow::MainWindow(VideoPlayer &vp):
-    video_player(vp) {
+MainWindow::MainWindow() {
     window.set_default_size(640, 480);
     window.signal_hide().connect(sigc::mem_fun(*this, &MainWindow::on_hide));
 
@@ -43,4 +42,14 @@ MainWindow::MainWindow(VideoPlayer &vp):
     main_box.pack_start( controls,     Gtk::PACK_SHRINK);
     window.add(main_box);
     window.show_all();
+
+    if (!video_player.start())
+        throw std::runtime_error("Failed to start video player");
+
+    // Periodic UI refresh
+    Glib::signal_timeout().connect(
+        sigc::mem_fun(video_player, &VideoPlayer::refresh_ui),
+        1000);
 }
+
+MainWindow::~MainWindow() = default;

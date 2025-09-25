@@ -1,3 +1,5 @@
+#pragma once
+
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm.h>
@@ -13,9 +15,9 @@ public:
     void pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
     void stop()  { gst_element_set_state(playbin, GST_STATE_READY); }
 
-    void set_slider(Gtk::Scale *s)           { slider = s; }
+    void set_slider(Gtk::Scale *s) { slider = s; }
     void set_streams_list(Gtk::TextView *tv) { streams_list = tv; }
-    GtkWidget *get_sink_widget_raw()         { return sink_widget_raw; }
+    GtkWidget *get_sink_widget_raw() { return sink_widget_raw; }
 
     bool refresh_ui();
     void seek();

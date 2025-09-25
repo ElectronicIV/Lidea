@@ -1,17 +1,18 @@
+#pragma once
+
 #include "VideoPlayer.hpp"
 
 class MainWindow {
 public:
-    MainWindow(VideoPlayer &vp);
-
-    ~MainWindow() {}
+    MainWindow();
+    ~MainWindow();
 
     void run(Glib::RefPtr<Gtk::Application> app) {
         app->run(window);
     }
 
 private:
-    VideoPlayer &video_player;
+    VideoPlayer video_player;
     Gtk::Window window;
     Gtk::Box main_box{Gtk::ORIENTATION_VERTICAL, 2};
     Gtk::Box main_hbox{Gtk::ORIENTATION_HORIZONTAL, 2};

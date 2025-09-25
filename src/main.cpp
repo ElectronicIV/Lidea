@@ -2,17 +2,13 @@
 
 int main(int argc, char *argv[]) {
     gst_init(&argc, &argv);
-    Glib::RefPtr<Gtk::Application> app = Gtk::Application::create(argc, argv, "org.example.gstgtkmm");
+    Glib::RefPtr<Gtk::Application> app = Gtk::Application::create(
+        argc,
+        argv,
+        "org.example.gstgtkmm");
 
     try {
-        VideoPlayer video_player;
-        MainWindow main_window(video_player);
-
-        if (!video_player.start())
-            return 84;
-
-        // Periodic UI refresh
-        Glib::signal_timeout().connect(sigc::mem_fun(video_player, &VideoPlayer::refresh_ui), 1000);
+        MainWindow main_window;
 
         main_window.run(app);
     } catch (const std::exception &e) {
