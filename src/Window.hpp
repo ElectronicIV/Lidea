@@ -11,7 +11,7 @@ class Window : public Gtk::Window
 {
 public:
     Window();
-    ~Window() override;
+    ~Window() = default;
 
 protected:
     //Signal handlers:

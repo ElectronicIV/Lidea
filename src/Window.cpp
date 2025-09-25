@@ -16,10 +16,6 @@ Window::Window()
   add(m_button);
 }
 
-Window::~Window()
-{
-}
-
 void Window::on_button_clicked()
 {
   std::cout << "Hello World" << std::endl;
