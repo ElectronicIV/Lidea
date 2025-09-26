@@ -14,7 +14,9 @@ vgcore.*
 .vscode/
 .cache/
 .build/
+.direnv/
 test/
+.envrc
 compile_commands.json
 lidea
 

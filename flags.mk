@@ -11,8 +11,8 @@ CFLAGS := -std=c++23
 # CFLAGS += -ffast-math
 CFLAGS += -O3
 # CFLAGS += -Wno-format-security
-CFLAGS += -march=native
-CFLAGS += -mtune=native
+# CFLAGS += -march=native
+# CFLAGS += -mtune=native
 
 CFLAGS += -Wall
 CFLAGS += -Wextra
@@ -30,7 +30,7 @@ CFLAGS += -pedantic
 CFLAGS += -iquote include
 CFLAGS += -iquote .
 
-PKGS := gtkmm-3.0 curl gstreamer-1.0 gstreamer-video-1.0 gstreamer-gl-1.0
+PKGS := gtk4 curl gstreamer-1.0 gstgtk4
 
 # Validate each package with pkg-config and add flags only if available
 VALID_PKGS := $(shell for pkg in $(PKGS); do pkg-config --exists $$pkg && echo $$pkg; done)
