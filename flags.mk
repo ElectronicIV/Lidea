@@ -30,7 +30,7 @@ CFLAGS += -pedantic
 CFLAGS += -iquote include
 CFLAGS += -iquote .
 
-PKGS := gtkmm-4.0 gtk4 curl gstreamer-1.0 gstgtk4
+PKGS := gtkmm-4.0 curl gstreamer-1.0 gstgtk4
 
 # Validate each package with pkg-config and add flags only if available
 VALID_PKGS := $(shell for pkg in $(PKGS); do pkg-config --exists $$pkg && echo $$pkg; done)
