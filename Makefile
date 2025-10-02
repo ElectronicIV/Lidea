@@ -24,6 +24,8 @@ BLU := \033[0;34m
 .DEFAULT_GOAL := all
 
 all:
+	@ echo -e "$(BLU)===--- $(GRE)Converting glade gtk3 to gtk4 $(BLU) ---===$(GRA)"
+	@ gtk4-builder-tool simplify --3to4 ./layout/Lidea.glade > ./layout/Lidea4.ui
 	@ start=$$(date +%s%3N); \
 		$(MAKE) $(NAME) -j --no-print-directory; \
 		end=$$(date +%s%3N); \
@@ -40,10 +42,10 @@ $(NAME): $(OBJ)
 TIME_FILE = $(BUILD_DIR)/.time_start_$(subst /,_,$@)
 
 $(BUILD_DIR)/%.o: %.cpp
-	@mkdir -p $(dir $@)
-	@echo "$$(date +%s%3N)" > $(TIME_FILE)
-	@$(CC) $(CFLAGS) -o $@ -c $<
-	@start_time=$$(cat $(TIME_FILE)); \
+	@ mkdir -p $(dir $@)
+	@ echo "$$(date +%s%3N)" > $(TIME_FILE)
+	@ $(CC) $(CFLAGS) -o $@ -c $<
+	@ start_time=$$(cat $(TIME_FILE)); \
 	duration_ms=$$(( $$(date +%s%3N) - $$start_time )); \
 	echo -e "$(GRE)Compiled [$(BLU)$$duration_ms ms$(GRE)]$(GRA) $<"; \
 	rm -f $(TIME_FILE)
