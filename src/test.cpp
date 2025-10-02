@@ -1,62 +1,70 @@
 #include <gtk/gtk.h>
 #include <gst/gst.h>
 
-static GstElement *playbin = NULL;
-static GstElement *sink = NULL;
-static GdkPaintable *paintable = NULL;
+class VideoPlayer {
+private:
+    GstElement *playbin;
+    GstElement *sink;
+    GdkPaintable *paintable;
+    GtkWidget *picture;
+public:
+    VideoPlayer(GtkWidget *pic) : picture(pic) {
+        // --- GStreamer setup ---
+        sink = gst_element_factory_make("gtk4paintablesink", "gtk_sink");
+        g_assert(sink);
+
+        playbin = gst_element_factory_make("playbin", "player");
+        g_assert(playbin);
+
+        g_object_set(playbin, "video-sink", sink, NULL);
+        g_object_set(playbin, "uri", "file:///home/electronicv/Videos/Shrek.avi", NULL);
+
+        g_object_get(sink, "paintable", &paintable, NULL);
+        g_assert(paintable);
+
+        // Attach paintable to GtkPicture loaded from UI
+        gtk_picture_set_paintable(GTK_PICTURE(picture), paintable);
+    }
+    ~VideoPlayer() {
+        if (playbin) {
+            gst_element_set_state(playbin, GST_STATE_NULL);
+            gst_object_unref(playbin);
+            playbin = nullptr;
+        }
+        if (paintable) {
+            g_object_unref(paintable);
+            paintable = nullptr;
+        }
+    }
+
+    void play()  { gst_element_set_state(playbin, GST_STATE_PLAYING); }
+    void pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
+    void stop()  { gst_element_set_state(playbin, GST_STATE_READY); }
+};
+
+static void video_player_destroy(gpointer data) {
+    delete (VideoPlayer*)data;
+}
 
 static void
 activate (GtkApplication *app, gpointer /*user_data*/) {
-  // If plugin is not automatically registered, register it
-  // gst_plugin_gtk4_register ();
+    GtkBuilder *builder = gtk_builder_new_from_file("layout/builder.ui");
 
-    // Create main window associated with the GtkApplication so the app
-    // stays alive while the window exists
-    GtkWindow *window = GTK_WINDOW (gtk_application_window_new (app));
-    gtk_window_set_default_size (window, 800, 600);
+    // Get the main window
+    GtkWindow *window = GTK_WINDOW(gtk_builder_get_object(builder, "main_window"));
+    gtk_window_set_application(window, app);
 
-  // A container, e.g. GtkBox or GtkGrid etc
-  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-  gtk_window_set_child (window, box);
+    // Lookup the GtkPicture where the video should be displayed
+    GtkWidget *picture = GTK_WIDGET(gtk_builder_get_object(builder, "video_area"));
+    VideoPlayer* player = new VideoPlayer(picture);
+    g_object_set_data_full(G_OBJECT(app), "video-player", player, &video_player_destroy);
 
-  // Create sink element
-  sink = gst_element_factory_make ("gtk4paintablesink", "gtk_sink");
-  g_assert (sink);
+    // Show window
+    gtk_window_present(window);
+    player->play();
 
-  // Create playbin (or pipeline)
-  playbin = gst_element_factory_make ("playbin", "player");
-  g_assert (playbin);
-
-  // Set the video-sink property
-  g_object_set (playbin, "video-sink", sink, NULL);
-
-  // (Optionally set URI, audio sink, etc)
-  g_object_set (playbin, "uri", "file:///home/electronicv/Videos/Shrek.avi", NULL);
-
-  // Add playbin to pipeline (for simple use, playbin is standalone)
-  // Or if building own pipeline, add and link
-
-  // Get the paintable
-  g_object_get (sink, "paintable", &paintable, NULL);
-  g_assert (paintable);
-
-  // Create a GtkPicture to show the paintable
-  GtkWidget *picture = gtk_picture_new_for_paintable (paintable);
-  gtk_widget_set_hexpand (picture, TRUE);
-  gtk_widget_set_vexpand (picture, TRUE);
-  gtk_box_append(GTK_BOX (box), picture);
-
-  // Show window
-  gtk_window_present (window);
-
-  // Start playing
-  gst_element_set_state (playbin, GST_STATE_PLAYING);
-
-    // The window is associated with the GtkApplication; no extra destroy
-    // handler is required. The application will keep running while this
-    // window exists.
+    g_object_unref(builder);
 }
-
 
 int
 main (int argc, char **argv) {
@@ -64,21 +72,12 @@ main (int argc, char **argv) {
     GtkApplication *app;
     int status;
 
-    app = gtk_application_new("org.example.MyApp", G_APPLICATION_DEFAULT_FLAGS);
+    app = gtk_application_new("eu.epitech.lidea", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
 
     status = g_application_run(G_APPLICATION(app), argc, argv);
     g_object_unref(app);
-
-    // Cleanup - only if objects were created
-    if (playbin) {
-        gst_element_set_state (playbin, GST_STATE_NULL);
-        gst_object_unref (playbin);
-    }
-    // Don't unref sink - playbin owns it after g_object_set
-    if (paintable) {
-        g_object_unref (paintable);
-    }
+    gst_deinit();
 
     return status;
 }
