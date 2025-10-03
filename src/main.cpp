@@ -2,8 +2,7 @@
 
 #include "App.hpp"
 
-int
-main (int argc, char **argv) {
+int main (int argc, char **argv) {
     gst_init (&argc, &argv);
 
     Glib::RefPtr<App> app = App::create();
