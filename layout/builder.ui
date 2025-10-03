@@ -29,7 +29,7 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkScale">
+                  <object class="GtkScale" id="video_slider">
                     <property name="adjustment">
                       <object class="GtkAdjustment">
                         <property name="value">100.0</property>

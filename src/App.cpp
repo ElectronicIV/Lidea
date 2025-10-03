@@ -3,6 +3,7 @@
 #include <gtkmm/applicationwindow.h>
 #include <gtkmm/button.h>
 #include <gtkmm/builder.h>
+#include <gtkmm.h>
 #pragma GCC diagnostic pop
 
 #include "App.hpp"
@@ -16,16 +17,22 @@ void App::on_activate() {
     g_assert(window);
     add_window(*window);
 
+    Glib::RefPtr<Gtk::Scale> slider = builder->get_object<Gtk::Scale>("video_slider");
+    g_assert(slider);
+
     // Lookup the GtkPicture where the video should be displayed
     Glib::RefPtr<Gtk::Picture> picture = builder->get_object<Gtk::Picture>("video_area");
     g_assert(picture);
-    VideoPlayer* player = new VideoPlayer(picture);
+    VideoPlayer* player = new VideoPlayer(picture, slider);
 
-    window->signal_close_request().connect([player, this]() {
-        delete player;
-        this->quit();
-        return false;
-    }, false);
+    window->signal_close_request().connect(
+        [player, this]() {
+            delete player;
+            this->quit();
+            return false;
+        },
+        false
+    );
 
     // Connect button signals
     Glib::RefPtr<Gtk::Button> button_play = builder->get_object<Gtk::Button>("play_button");
