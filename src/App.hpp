@@ -1,11 +1,17 @@
 #pragma once
 
+#include <memory>
+
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/application.h>
 #pragma GCC diagnostic pop
 
+#include "VideoPlayer.hpp"
+
 class App : public Gtk::Application {
+private:
+    std::unique_ptr<VideoPlayer> _player;
 protected:
     App() : Gtk::Application("eu.epitech.lidea") {}
 

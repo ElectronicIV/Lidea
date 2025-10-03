@@ -1,4 +1,5 @@
 #include <iostream>
+
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm.h>
@@ -7,34 +8,32 @@
 #include "VideoPlayer.hpp"
 
 
-VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Picture> picture, Glib::RefPtr<Gtk::Scale> slider)
-    : _picture(picture), _slider(slider) {
-    sink = gst_element_factory_make("gtk4paintablesink", "gtk_sink");
-    g_assert(sink);
-
-    playbin = gst_element_factory_make("playbin", "player");
-    g_assert(playbin);
-
-    g_object_set(playbin, "video-sink", sink, NULL);
-    g_object_set(playbin, "uri", "file:///home/electronicv/Videos/Bad_apple.mp4", NULL);
-
-    g_object_get(sink, "paintable", &paintable, NULL);
-    g_assert(paintable);
-
-    // Attach paintable to GtkPicture loaded from UI
-    _picture->set_paintable(Glib::wrap(paintable, true));
-
-    // Connect slider signal
-    slider_conn = _slider->signal_value_changed().connect(
-        [this]() { this->seek(); },
+VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder) {
+    // UI elements from builder
+    slider = builder->get_object<Gtk::Scale>("video_slider");
+    g_assert(slider);
+    slider_conn = slider->signal_value_changed().connect(
+        [this]() { seek(); },
         false
     );
 
-    // Periodic UI refresh;
-    ui_refresh_conn = Glib::signal_timeout().connect(
-        [this]() { return refresh_ui(); },
-        1000
-    );
+    picture = builder->get_object<Gtk::Picture>("video_area");
+    g_assert(picture);
+
+    // GStreamer setup
+    GstElement *sink = gst_element_factory_make("gtk4paintablesink", "gtk_sink");
+    g_assert(sink);
+    playbin = gst_element_factory_make("playbin", "player");
+    g_assert(playbin);
+    g_object_set(playbin, "video-sink", sink, NULL);
+
+    // Set the URI to play
+    g_object_set(playbin, "uri", "file:///home/electronicv/Videos/Bad_apple.mp4", NULL);
+
+    // Get the paintable from the sink and set it to the picture
+    g_object_get(sink, "paintable", &paintable, NULL);
+    g_assert(paintable);
+    picture->set_paintable(Glib::wrap(paintable, true));
 
     // Bus setup
     bus = gst_element_get_bus(playbin);
@@ -42,6 +41,12 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Picture> picture, Glib::RefPtr<Gtk::S
     g_signal_connect(G_OBJECT(bus), "message::error",         G_CALLBACK(error_cb),         this);
     g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
     g_signal_connect(G_OBJECT(bus), "message::state-changed", G_CALLBACK(state_changed_cb), this);
+
+    // Periodic UI refresh;
+    ui_refresh_conn = Glib::signal_timeout().connect(
+        [this]() { return refresh_ui(); },
+        1000
+    );
 }
 
 VideoPlayer::~VideoPlayer() {
@@ -54,7 +59,6 @@ VideoPlayer::~VideoPlayer() {
         g_object_unref(paintable);
         paintable = nullptr;
     }
-    // Note: sink is unreffed by playbin
     if (ui_refresh_conn.connected())
         ui_refresh_conn.disconnect();
 }
@@ -67,12 +71,12 @@ bool VideoPlayer::refresh_ui() {
         if (!gst_element_query_duration(playbin, GST_FORMAT_TIME, &duration))
             g_printerr("Could not query current duration.\n");
         std::cerr << "Video Duration: " << duration / GST_SECOND << " seconds" << std::endl;
-        _slider->set_range(0, static_cast<gdouble>(duration) / GST_SECOND);
+        slider->set_range(0, static_cast<gdouble>(duration) / GST_SECOND);
     }
     if (gst_element_query_position(playbin, GST_FORMAT_TIME, &current)) {
         if (slider_conn.connected()) {
             slider_conn.block();
-            _slider->set_value(static_cast<gdouble>(current) / GST_SECOND);
+            slider->set_value(static_cast<gdouble>(current) / GST_SECOND);
             slider_conn.unblock();
         } else
             std::cerr << "slider connection not established" << std::endl;
@@ -83,9 +87,9 @@ bool VideoPlayer::refresh_ui() {
 }
 
 void VideoPlayer::seek() {
-    if (!_slider)
+    if (!slider)
         return;
-    const gdouble value = _slider->get_value();
+    const gdouble value = slider->get_value();
     std::cerr << "Seeking to " << value << " seconds" << std::endl;
     gst_element_seek_simple(
         playbin,
