@@ -35,6 +35,13 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Picture> picture, Glib::RefPtr<Gtk::S
         [this]() { return refresh_ui(); },
         1000
     );
+
+    // Bus setup
+    bus = gst_element_get_bus(playbin);
+    gst_bus_add_signal_watch(bus);
+    g_signal_connect(G_OBJECT(bus), "message::error",         G_CALLBACK(error_cb),         this);
+    g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
+    g_signal_connect(G_OBJECT(bus), "message::state-changed", G_CALLBACK(state_changed_cb), this);
 }
 
 VideoPlayer::~VideoPlayer() {
