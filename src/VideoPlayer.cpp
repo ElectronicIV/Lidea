@@ -67,12 +67,12 @@ bool VideoPlayer::refresh_ui() {
         if (!gst_element_query_duration(playbin, GST_FORMAT_TIME, &duration))
             g_printerr("Could not query current duration.\n");
         std::cerr << "Video Duration: " << duration / GST_SECOND << " seconds" << std::endl;
-        _slider->set_range(0, static_cast<gdouble>(duration));
+        _slider->set_range(0, static_cast<gdouble>(duration) / GST_SECOND);
     }
     if (gst_element_query_position(playbin, GST_FORMAT_TIME, &current)) {
         if (slider_conn.connected()) {
             slider_conn.block();
-            _slider->set_value(static_cast<gdouble>(current));
+            _slider->set_value(static_cast<gdouble>(current) / GST_SECOND);
             slider_conn.unblock();
         } else
             std::cerr << "slider connection not established" << std::endl;
@@ -86,11 +86,11 @@ void VideoPlayer::seek() {
     if (!_slider)
         return;
     const gdouble value = _slider->get_value();
-    std::cerr << "Seeking to " << value / GST_SECOND << " seconds" << std::endl;
+    std::cerr << "Seeking to " << value << " seconds" << std::endl;
     gst_element_seek_simple(
         playbin,
         GST_FORMAT_TIME,
         static_cast<GstSeekFlags>(GST_SEEK_FLAG_FLUSH), // add GST_SEEK_FLAG_KEY_UNIT to seek to keyframes only
-        static_cast<gint64>(value)
+        static_cast<gint64>(value * GST_SECOND)
     );
 }
