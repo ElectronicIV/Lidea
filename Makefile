@@ -24,8 +24,6 @@ BLU := \033[0;34m
 .DEFAULT_GOAL := all
 
 all:
-	@ echo -e "$(BLU)===--- $(GRE)Converting glade gtk3 to gtk4 $(BLU) ---===$(GRA)"
-	@ gtk4-builder-tool simplify --3to4 ./layout/Lidea.glade > ./layout/Lidea4.ui
 	@ start=$$(date +%s%3N); \
 		$(MAKE) $(NAME) -j --no-print-directory; \
 		end=$$(date +%s%3N); \
