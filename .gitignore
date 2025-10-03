@@ -17,6 +17,7 @@ vgcore.*
 .direnv/
 test/
 .envrc
+.clangd
 compile_commands.json
 lidea
 
