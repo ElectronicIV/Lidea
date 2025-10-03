@@ -1,6 +1,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/applicationwindow.h>
+#include <gtkmm/button.h>
 #include <gtkmm/builder.h>
 #pragma GCC diagnostic pop
 
@@ -25,6 +26,19 @@ void App::on_activate() {
         this->quit();
         return false;
     }, false);
+
+    // Connect button signals
+    Glib::RefPtr<Gtk::Button> button_play = builder->get_object<Gtk::Button>("play_button");
+    g_assert(button_play);
+    button_play->signal_clicked().connect([player]() { player->play(); });
+
+    Glib::RefPtr<Gtk::Button> button_pause = builder->get_object<Gtk::Button>("pause_button");
+    g_assert(button_pause);
+    button_pause->signal_clicked().connect([player]() { player->pause(); });
+
+    Glib::RefPtr<Gtk::Button> button_stop = builder->get_object<Gtk::Button>("stop_button");
+    g_assert(button_stop);
+    button_stop->signal_clicked().connect([player]() { player->stop(); });
 
     // Show window
     window->show();
