@@ -1,7 +1,6 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/applicationwindow.h>
-#include <gtkmm/button.h>
 #include <gtkmm/builder.h>
 #pragma GCC diagnostic pop
 
@@ -34,34 +33,24 @@ void App::on_activate() {
 }
 
 void App::setup_actions() {
-    Glib::RefPtr<Gtk::Button> toggle_playback = _builder->get_object<Gtk::Button>("button_toggle_playback");
-    g_assert(toggle_playback);
-
-    // --- Create the play/toggle action ---
     Glib::RefPtr<Gio::SimpleAction> action_play = Gio::SimpleAction::create("toggle_playback");
     action_play->signal_activate().connect(
-        [this, toggle_playback](const Glib::VariantBase&) {
-            if (_player->is_playing()) {
+        [this](const Glib::VariantBase&) {
+            if (_player->is_playing())
                 _player->pause();
-                toggle_playback->set_icon_name("media-playback-start"); // change to ▶️
-            } else {
+            else
                 _player->play();
-                toggle_playback->set_icon_name("media-playback-pause"); // change to ⏸️
-            }
         }
     );
     add_action(action_play);
+    set_accels_for_action("app.toggle_playback", {"space"});
 
     Glib::RefPtr<Gio::SimpleAction> action_stop = Gio::SimpleAction::create("stop");
     action_stop->signal_activate().connect(
-        [this, toggle_playback](const Glib::VariantBase&) {
+        [this](const Glib::VariantBase&) {
             _player->stop();
-            toggle_playback->set_icon_name("media-playback-start"); // change to ▶️ when stopped
         }
     );
     add_action(action_stop);
-
-    // Keyboard shortcuts
-    set_accels_for_action("app.toggle_playback", {"space"});
     set_accels_for_action("app.stop", {"s"});
 }

@@ -3,6 +3,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/builder.h>
+#include "gtkmm/button.h"
 #include <gtkmm/picture.h>
 #include <gtkmm/scale.h>
 #pragma GCC diagnostic pop
@@ -20,13 +21,23 @@ private:
 
     Glib::RefPtr<Gtk::Picture> picture;
     Glib::RefPtr<Gtk::Scale>   slider;
+    Glib::RefPtr<Gtk::Button>  toggle_playback;
 public:
     VideoPlayer(Glib::RefPtr<Gtk::Builder> builder);
     ~VideoPlayer();
 
-    void play()  { gst_element_set_state(playbin, GST_STATE_PLAYING); }
-    void pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
-    void stop()  { gst_element_set_state(playbin, GST_STATE_READY); }
+    void play()  {
+        gst_element_set_state(playbin, GST_STATE_PLAYING);
+        toggle_playback->set_icon_name("media-playback-start"); // ▶️
+    }
+    void pause() {
+        gst_element_set_state(playbin, GST_STATE_PAUSED);
+        toggle_playback->set_icon_name("media-playback-pause"); // ⏸️
+    }
+    void stop()  {
+        gst_element_set_state(playbin, GST_STATE_READY);
+        toggle_playback->set_icon_name("media-playback-start"); // ▶️
+    }
     void seek();
     bool refresh_ui();
 

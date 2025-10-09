@@ -17,6 +17,9 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder) {
         false
     );
 
+    toggle_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
+    g_assert(toggle_playback);
+
     picture = builder->get_object<Gtk::Picture>("video_area");
     g_assert(picture);
 
