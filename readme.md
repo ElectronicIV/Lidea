@@ -28,9 +28,13 @@ The application will contain its own database to allow the user to download vide
 |  languages | languages |         | languages |
 |  password  |           |         |           |
 |            | desc      | desc    | desc      |
-|  path      | path      | path    | path      |
-|            | genre     |         | genre     |
+|  PATH      | uri       | uri     | uri       |
+|            | genres    |         | genres    |
 |            | isLocal   | isLocal | isLocal   |
 |            | subtitles |         |           |
 |            | duration  |         | duration  |
 |            | size      | size    | size      |
+|            | preview   | preview |           |
+|            | isAdult   | isAdult | isAdult   |
+|            | date      | date    | date      |
+
