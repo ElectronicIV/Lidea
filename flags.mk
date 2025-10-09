@@ -29,8 +29,9 @@ CFLAGS += -pedantic
 # CFLAGS += -g
 CFLAGS += -iquote include
 CFLAGS += -iquote .
+CFLAGS += -iquote sqlite_orm/include
 
-PKGS := gtkmm-4.0 curl gstreamer-1.0 gstgtk4
+PKGS := gtkmm-4.0 curl gstreamer-1.0 gstgtk4 sqlite3
 
 # Validate each package with pkg-config and add flags only if available
 VALID_PKGS := $(shell for pkg in $(PKGS); do pkg-config --exists $$pkg && echo $$pkg; done)
