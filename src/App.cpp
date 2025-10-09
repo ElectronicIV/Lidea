@@ -11,7 +11,7 @@ void App::on_activate() {
     Glib::RefPtr<Gtk::Builder> builder = Gtk::Builder::create_from_file("layout/builder.ui");
 
     // Main window setup
-    Glib::RefPtr<Gtk::ApplicationWindow> window = builder->get_object<Gtk::ApplicationWindow>("main_window");
+    Glib::RefPtr<Gtk::ApplicationWindow> window = builder->get_object<Gtk::ApplicationWindow>("window_main");
     g_assert(window);
     add_window(*window);
         window->signal_close_request().connect(
@@ -27,15 +27,15 @@ void App::on_activate() {
     _player = std::make_unique<VideoPlayer>(builder);
 
     // Connect button signals
-    Glib::RefPtr<Gtk::Button> button_play = builder->get_object<Gtk::Button>("play_button");
+    Glib::RefPtr<Gtk::Button> button_play = builder->get_object<Gtk::Button>("button_play");
     g_assert(button_play);
     button_play->signal_clicked().connect([this]() { _player->play(); });
 
-    Glib::RefPtr<Gtk::Button> button_pause = builder->get_object<Gtk::Button>("pause_button");
+    Glib::RefPtr<Gtk::Button> button_pause = builder->get_object<Gtk::Button>("button_pause");
     g_assert(button_pause);
     button_pause->signal_clicked().connect([this]() { _player->pause(); });
 
-    Glib::RefPtr<Gtk::Button> button_stop = builder->get_object<Gtk::Button>("stop_button");
+    Glib::RefPtr<Gtk::Button> button_stop = builder->get_object<Gtk::Button>("button_stop");
     g_assert(button_stop);
     button_stop->signal_clicked().connect([this]() { _player->stop(); });
 

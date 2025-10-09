@@ -3,28 +3,28 @@
 <interface>
   <!-- interface-name builder.ui -->
   <requires lib="gtk" version="4.0"/>
-  <object class="GtkApplicationWindow" id="main_window">
+  <object class="GtkApplicationWindow" id="window_main">
     <property name="default-height">600</property>
     <property name="default-width">800</property>
     <child>
-      <object class="GtkOverlay">
+      <object class="GtkOverlay" id="overlay_main">
         <child>
-          <object class="GtkOverlay">
+          <object class="GtkOverlay" id="overlay_video">
             <child type="overlay">
               <object class="GtkBox">
                 <property name="valign">end</property>
                 <child>
-                  <object class="GtkButton" id="play_button">
+                  <object class="GtkButton" id="button_play">
                     <property name="icon-name">media-playback-start</property>
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton" id="pause_button">
+                  <object class="GtkButton" id="button_pause">
                     <property name="icon-name">media-playback-pause</property>
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton" id="stop_button">
+                  <object class="GtkButton" id="button_stop">
                     <property name="icon-name">media-playback-stop</property>
                   </object>
                 </child>
