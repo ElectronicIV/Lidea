@@ -26,20 +26,43 @@ void App::on_activate() {
     // Video player setup AFTER window to ensure proper GDK context
     _player = std::make_unique<VideoPlayer>(builder);
 
-    // Connect button signals
-    Glib::RefPtr<Gtk::Button> button_play = builder->get_object<Gtk::Button>("button_play");
-    g_assert(button_play);
-    button_play->signal_clicked().connect([this]() { _player->play(); });
-
-    Glib::RefPtr<Gtk::Button> button_pause = builder->get_object<Gtk::Button>("button_pause");
-    g_assert(button_pause);
-    button_pause->signal_clicked().connect([this]() { _player->pause(); });
-
-    Glib::RefPtr<Gtk::Button> button_stop = builder->get_object<Gtk::Button>("button_stop");
-    g_assert(button_stop);
-    button_stop->signal_clicked().connect([this]() { _player->stop(); });
+    setup_actions();
 
     // Run
     window->show();
     _player->play();
+}
+
+void App::setup_actions() {
+    Glib::RefPtr<Gio::SimpleAction> action_play = Gio::SimpleAction::create("play");
+    action_play->signal_activate().connect(
+        [this](const Glib::VariantBase&) {
+            if (!_player->is_playing())
+                _player->play();
+            else
+                _player->pause();
+        }
+    );
+    add_action(action_play);
+
+    Glib::RefPtr<Gio::SimpleAction> action_pause = Gio::SimpleAction::create("pause");
+    action_pause->signal_activate().connect(
+        [this](const Glib::VariantBase&) {
+            if (_player->is_playing())
+                _player->pause();
+            else
+                _player->play();
+        }
+    );
+    add_action(action_pause);
+
+    Glib::RefPtr<Gio::SimpleAction> action_stop = Gio::SimpleAction::create("stop");
+    action_stop->signal_activate().connect(
+        [this](const Glib::VariantBase&) { _player->stop(); }
+    );
+    add_action(action_stop);
+
+    // Keyboard shortcuts
+    set_accels_for_action("app.play",  {"space"});
+    set_accels_for_action("app.stop",  {"s"});
 }

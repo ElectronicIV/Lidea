@@ -15,16 +15,19 @@
                 <property name="valign">end</property>
                 <child>
                   <object class="GtkButton" id="button_play">
+                    <property name="action-name">app.play</property>
                     <property name="icon-name">media-playback-start</property>
                   </object>
                 </child>
                 <child>
                   <object class="GtkButton" id="button_pause">
+                    <property name="action-name">app.pause</property>
                     <property name="icon-name">media-playback-pause</property>
                   </object>
                 </child>
                 <child>
                   <object class="GtkButton" id="button_stop">
+                    <property name="action-name">app.stop</property>
                     <property name="icon-name">media-playback-stop</property>
                   </object>
                 </child>

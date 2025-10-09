@@ -12,10 +12,11 @@
 class App : public Gtk::Application {
 private:
     std::unique_ptr<VideoPlayer> _player;
-protected:
     App() : Gtk::Application("eu.epitech.lidea") {}
 
     void on_activate() override;
+
+    void setup_actions();
 public:
     static Glib::RefPtr<App> create() {
         return Glib::RefPtr<App>(new App());

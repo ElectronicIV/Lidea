@@ -29,6 +29,8 @@ public:
     void stop()  { gst_element_set_state(playbin, GST_STATE_READY); }
     void seek();
     bool refresh_ui();
+
+    bool is_playing() const { return state == GST_STATE_PLAYING; }
 private:
     // callback for error messages
     static void error_cb(GstBus */*bus*/, GstMessage *msg, VideoPlayer *vp) {
