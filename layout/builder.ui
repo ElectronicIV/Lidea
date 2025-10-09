@@ -96,25 +96,22 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkListBox">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
                     <child>
-                      <object class="GtkListBoxRow">
+                      <object class="GtkButton" id="button_movies">
+                        <property name="width-request">0</property>
                         <child>
-                          <object class="GtkButton">
-                            <property name="width-request">0</property>
+                          <object class="GtkBox">
+                            <property name="spacing">8</property>
                             <child>
-                              <object class="GtkBox">
-                                <property name="spacing">8</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="icon-name">video-x-generic</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="label">Movies</property>
-                                  </object>
-                                </child>
+                              <object class="GtkImage">
+                                <property name="icon-name">video-x-generic</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Movies</property>
                               </object>
                             </child>
                           </object>
@@ -122,22 +119,18 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkListBoxRow">
+                      <object class="GtkButton" id="button_series">
                         <child>
-                          <object class="GtkButton">
+                          <object class="GtkBox">
+                            <property name="spacing">8</property>
                             <child>
-                              <object class="GtkBox">
-                                <property name="spacing">8</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="icon-name">video-display</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="label">Series</property>
-                                  </object>
-                                </child>
+                              <object class="GtkImage">
+                                <property name="icon-name">video-display</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Series</property>
                               </object>
                             </child>
                           </object>
@@ -145,22 +138,18 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkListBoxRow">
+                      <object class="GtkButton" id="button_music">
                         <child>
-                          <object class="GtkButton">
+                          <object class="GtkBox">
+                            <property name="spacing">8</property>
                             <child>
-                              <object class="GtkBox">
-                                <property name="spacing">8</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="icon-name">audio-x-generic</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="label">Musics</property>
-                                  </object>
-                                </child>
+                              <object class="GtkImage">
+                                <property name="icon-name">audio-x-generic</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Musics</property>
                               </object>
                             </child>
                           </object>
@@ -168,22 +157,18 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkListBoxRow">
+                      <object class="GtkButton" id="button_images">
                         <child>
-                          <object class="GtkButton">
+                          <object class="GtkBox">
+                            <property name="spacing">8</property>
                             <child>
-                              <object class="GtkBox">
-                                <property name="spacing">8</property>
-                                <child>
-                                  <object class="GtkImage">
-                                    <property name="icon-name">image-x-generic</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="label">Images</property>
-                                  </object>
-                                </child>
+                              <object class="GtkImage">
+                                <property name="icon-name">image-x-generic</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">Images</property>
                               </object>
                             </child>
                           </object>
