@@ -21,21 +21,28 @@ This project will feature multiple technologies allowing for it to run smoothly 
 
 The application will contain its own database to allow the user to download videos. It will follow a strict schema that contains every useful information in regards to it.Each data is stored as a string and can change depending on multiple factors.
 
-|   User     |  Video     |  Image     |  Audio     |
-|  :--:      | :---:      | :---:      | :---:      |
-|  id        | id         | id         | id         |
-|  name      | name       | name       | name       |
-|  languages | languages  |            | languages  |
-|  password  |            |            |            |
-|            | desc       | desc       | desc       |
-|  PATH      | uri        | uri        | uri        |
-|            | genres     |            | genres     |
-|            | isLocal    | isLocal    | isLocal    |
-|            | subtitles  |            |            |
-|            | duration   |            | duration   |
-|            | size       | size       | size       |
-|            | preview    |            |            |
-|            | isAdult    | isAdult    | isAdult    |
-|            | date       | date       | date       |
-|            | view_count | view_count | view_count |
+|  Video     |  Audio     |  Image     |
+| :--------: | :--------: | :--------: |
+| id         | id         | id         |
+| name       | name       | name       |
+| uri        | uri        | uri        |
+| desc       | desc       | desc       |
+| isLocal    | isLocal    | isLocal    |
+| size       | size       | size       |
+| isAdult    | isAdult    | isAdult    |
+| date       | date       | date       |
+| view_count | view_count | view_count |
+| languages  | languages  |            |
+| genres     | genres     |            |
+| duration   | duration   |            |
+| subtitles  |            |            |
+| preview    |            |            |
 
+
+|   User   |
+| :--:     |
+| id       |
+| name     |
+| PATH     |
+| language |
+| password |
