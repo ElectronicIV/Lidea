@@ -8,10 +8,10 @@
 #include "App.hpp"
 
 void App::on_activate() {
-    Glib::RefPtr<Gtk::Builder> builder = Gtk::Builder::create_from_file("layout/builder.ui");
+    _builder = Gtk::Builder::create_from_file("layout/builder.ui");
 
     // Main window setup
-    Glib::RefPtr<Gtk::ApplicationWindow> window = builder->get_object<Gtk::ApplicationWindow>("window_main");
+    Glib::RefPtr<Gtk::ApplicationWindow> window = _builder->get_object<Gtk::ApplicationWindow>("window_main");
     g_assert(window);
     add_window(*window);
         window->signal_close_request().connect(
@@ -24,7 +24,7 @@ void App::on_activate() {
     );
 
     // Video player setup AFTER window to ensure proper GDK context
-    _player = std::make_unique<VideoPlayer>(builder);
+    _player = std::make_unique<VideoPlayer>(_builder);
 
     setup_actions();
 
@@ -34,35 +34,34 @@ void App::on_activate() {
 }
 
 void App::setup_actions() {
-    Glib::RefPtr<Gio::SimpleAction> action_play = Gio::SimpleAction::create("play");
+    Glib::RefPtr<Gtk::Button> toggle_playback = _builder->get_object<Gtk::Button>("button_toggle_playback");
+    g_assert(toggle_playback);
+
+    // --- Create the play/toggle action ---
+    Glib::RefPtr<Gio::SimpleAction> action_play = Gio::SimpleAction::create("toggle_playback");
     action_play->signal_activate().connect(
-        [this](const Glib::VariantBase&) {
-            if (!_player->is_playing())
-                _player->play();
-            else
+        [this, toggle_playback](const Glib::VariantBase&) {
+            if (_player->is_playing()) {
                 _player->pause();
+                toggle_playback->set_icon_name("media-playback-start"); // change to ▶️
+            } else {
+                _player->play();
+                toggle_playback->set_icon_name("media-playback-pause"); // change to ⏸️
+            }
         }
     );
     add_action(action_play);
 
-    Glib::RefPtr<Gio::SimpleAction> action_pause = Gio::SimpleAction::create("pause");
-    action_pause->signal_activate().connect(
-        [this](const Glib::VariantBase&) {
-            if (_player->is_playing())
-                _player->pause();
-            else
-                _player->play();
-        }
-    );
-    add_action(action_pause);
-
     Glib::RefPtr<Gio::SimpleAction> action_stop = Gio::SimpleAction::create("stop");
     action_stop->signal_activate().connect(
-        [this](const Glib::VariantBase&) { _player->stop(); }
+        [this, toggle_playback](const Glib::VariantBase&) {
+            _player->stop();
+            toggle_playback->set_icon_name("media-playback-start"); // change to ▶️ when stopped
+        }
     );
     add_action(action_stop);
 
     // Keyboard shortcuts
-    set_accels_for_action("app.play",  {"space"});
-    set_accels_for_action("app.stop",  {"s"});
+    set_accels_for_action("app.toggle_playback", {"space"});
+    set_accels_for_action("app.stop", {"s"});
 }

@@ -11,6 +11,7 @@
 
 class App : public Gtk::Application {
 private:
+    Glib::RefPtr<Gtk::Builder> _builder;
     std::unique_ptr<VideoPlayer> _player;
     App() : Gtk::Application("eu.epitech.lidea") {}
 
