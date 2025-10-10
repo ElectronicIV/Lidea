@@ -81,36 +81,42 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
     GError *err = nullptr;
     gchar *debug_info = nullptr;
     gst_message_parse_error(msg, &err, &debug_info);
-    g_printerr("Error received from element %s: %s\n",
-        GST_OBJECT_NAME(msg->src),
-        err ? err->message : "unknown"
-    );
-    g_printerr("Debugging information: %s\n",
-        debug_info ? debug_info : "none"
-    );
+
+
+    g_printerr("%sERROR:%s\n", RED, RESET);
+    g_printerr("%s- source : %s\n", INDENT, GST_OBJECT_NAME(msg->src));
+    g_printerr("%s- message: %s\n", INDENT, err ? err->message : "unknown");
+
+    g_printerr("%s- debug  :\n", INDENT);
+    std::vector<std::string> lines;
+    std::istringstream stream(debug_info ? debug_info : "none");
+    std::string line;
+    while (std::getline(stream, line, '\n'))
+        lines.push_back(line);
+
+    for (const std::string& s : lines)
+        g_printerr("%s%s%s\n", INDENT, INDENT, s.c_str());
+
     g_clear_error(&err);
     g_free(debug_info);
+
+    /* set pipeline to READY so elements can report and cleanup */
     gst_element_set_state(pbh->playbin, GST_STATE_READY);
 }
 
 void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh) {
-    g_print("End-Of-Stream reached.\n");
+    g_print("%s%sEnd-Of-Stream reached.%s\n", CYAN, INDENT, RESET);
     gst_element_set_state(pbh->playbin, GST_STATE_READY);
 }
 
 void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
     GstState old_state, new_state, pending_state;
-    gst_message_parse_state_changed(
-        msg,
-        &old_state,
-        &new_state,
-        &pending_state);
+    gst_message_parse_state_changed(msg, &old_state, &new_state, &pending_state);
     if (GST_MESSAGE_SRC(msg) == GST_OBJECT(pbh->playbin)) {
         pbh->state = new_state;
-        g_print("Change state from %s set to %s\n",
-            gst_element_state_get_name(old_state),
-            gst_element_state_get_name(new_state)
-        );
+        g_print("%sSTATE CHANGE:%s\n", YELLOW, RESET);
+        g_print("%s- from: %s\n", INDENT, gst_element_state_get_name(old_state));
+        g_print("%s- to:   %s\n", INDENT, gst_element_state_get_name(new_state));
         if (old_state == GST_STATE_READY && new_state == GST_STATE_PAUSED)
             pbh->_signal_state_changed.emit();
     }
