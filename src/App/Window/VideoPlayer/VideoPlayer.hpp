@@ -4,6 +4,7 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
+#include <gtkmm/application.h>
 #include <gtkmm/builder.h>
 #include "gtkmm/button.h"
 #include <gtkmm/picture.h>
@@ -33,6 +34,7 @@ public:
     void stop();
     void seek();
 
+    void setup_actions();
     bool is_playing() const;
     bool refresh_ui();
 };

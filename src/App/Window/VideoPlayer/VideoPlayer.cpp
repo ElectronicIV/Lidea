@@ -17,11 +17,14 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
 
     videoArea = builder->get_object<Gtk::Picture>("video_area");
     g_assert(videoArea);
-
-    playback_handler = std::make_unique<PlaybackHandler>(videoArea, [this]() { refresh_ui(); });
-
     toggle_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
     g_assert(toggle_playback);
+
+    // Video sink
+    playback_handler = std::make_unique<PlaybackHandler>(videoArea, [this]() { refresh_ui(); });
+
+    // Actions for playback control
+    setup_actions();
 
     // Periodic UI refresh;
     ui_refresh_conn = Glib::signal_timeout().connect(
@@ -29,6 +32,31 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
         1000
     );
 }
+
+
+void VideoPlayer::setup_actions() {
+    Glib::RefPtr<Gio::SimpleAction> action_play = Gio::SimpleAction::create("toggle_playback");
+    action_play->signal_activate().connect(
+        [this](const Glib::VariantBase&) {
+            if (is_playing())
+                pause();
+            else
+                play();
+        }
+    );
+    _app->add_action(action_play);
+    _app->set_accels_for_action("app.toggle_playback", {"space"});
+
+    Glib::RefPtr<Gio::SimpleAction> action_stop = Gio::SimpleAction::create("stop");
+    action_stop->signal_activate().connect(
+        [this](const Glib::VariantBase&) {
+            stop();
+        }
+    );
+    _app->add_action(action_stop);
+    _app->set_accels_for_action("app.stop", {"s"});
+}
+
 
 VideoPlayer::~VideoPlayer() {
     if (ui_refresh_conn.connected())
