@@ -7,7 +7,7 @@
 #include <gtkmm/builder.h>
 #pragma GCC diagnostic pop
 
-#include "VideoPlayer.hpp"
+#include "VideoPlayer/VideoPlayer.hpp"
 
 class Window : public Gtk::ApplicationWindow {
 private:

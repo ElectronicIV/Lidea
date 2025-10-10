@@ -8,7 +8,7 @@ bool Window::on_close_request() {
 }
 
 void Window::init() {
-    _player = std::make_unique<VideoPlayer>(_builder);
+    _player = std::make_unique<VideoPlayer>(_builder, _app);
     setup_video_player_actions();
 
     StackCategories *stackCategories =
