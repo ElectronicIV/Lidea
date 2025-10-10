@@ -1,25 +1,20 @@
 #include "Window.hpp"
 
-Window::Window(Gtk::Application *app, Glib::RefPtr<Gtk::Builder> builder):
-_app(app),
-_builder(builder) {
-    _self = builder->get_object<Gtk::ApplicationWindow>("window_main");
-    g_assert(_self);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wredundant-decls"
+#include <gtkmm/stack.h>
+#pragma GCC diagnostic pop
 
-    _player = std::make_unique<VideoPlayer>(_builder);
 
-    _self->signal_close_request().connect(
-        [this]() {
-            _player.reset();
-            _app->quit();
-            return false;
-        },
-        false
-    );
+bool Window::on_close_request() {
+    _player.reset();
+    _app->quit();
+    return false;
 }
 
-void Window::run() {
-    _self->show();
+void Window::init() {
+    _player = std::make_unique<VideoPlayer>(_builder);
+    show();
     _player->play();
 }
 

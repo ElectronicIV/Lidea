@@ -12,9 +12,9 @@
 void App::on_activate() {
     _builder = Gtk::Builder::create_from_file("layout/builder.ui");
 
-    // Main window setup
-    _window = std::make_unique<Window>(this, _builder);
-    add_window(*_window->self());
+    Window *_window = _builder->get_widget_derived<Window>(_builder, "window_main", this);
+    g_assert(_window);
+    add_window(*_window);
 
-    _window->run();
+    _window->init();
 }
