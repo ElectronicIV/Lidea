@@ -1,8 +1,3 @@
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
-#include <gtkmm/stack.h>
-#pragma GCC diagnostic pop
-
 #include "StackCategories/StackCategories.hpp"
 #include "Window.hpp"
 

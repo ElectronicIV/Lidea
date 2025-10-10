@@ -138,7 +138,7 @@
                       </object>
                     </child>
                     <child>
-                      <object class="GtkButton" id="button_music">
+                      <object class="GtkButton" id="button_musics">
                         <child>
                           <object class="GtkBox">
                             <property name="spacing">8</property>
