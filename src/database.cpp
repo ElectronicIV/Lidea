@@ -1,13 +1,6 @@
-#include <cstddef>
-#include <iostream>
 #include <string>
 
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wshadow"
-#pragma GCC diagnostic ignored "-Wundef"
-#pragma GCC diagnostic ignored "-Wunused-local-typedefs"
-#include "sqlite_orm/sqlite_orm.h"
-#pragma GCC diagnostic pop
 
 #include "database.hpp"
 
@@ -18,51 +11,82 @@ Database::Database(std::string file) : db(initStorage(file)) {
     db.sync_schema();
 }
 
+void Database::InsertUser(User newUser) {
+    db.insert<User>(newUser);
+}
 
+void Database::DeleteUser(User user) {
+    db.remove<User>(user.id);
+}
 
-//int db_call() {
-//    // Create or open database
-//    auto storage = initStorage("db.sqlite");
-//    storage.sync_schema();  // create tables if not exist
-//
-//    // Create users
-//    User antoine{"Antoine", "bonjour", "francais", 0};
-//    User lilian{"Lilian", "Aner_Yg", "anglais", 1};
-//    // Insert into DB
-//    storage.insert(antoine);
-//    storage.insert(lilian);
-//
-//    // Create posts
-//    storage.insert(Video{
-//        0,
-//        "ping issue",
-//        antoine.name,
-//        "francais",
-//        "Math pres of ping issues",
-//        "file:///home/lilianbazantay/Videos/Webcam/2023-12-08-100358.webm",
-//        "education"});
-//    
-//    auto store = storage.get_all<User>();
-//    for (size_t i = 0; i < store.size(); i++) {
-//        std::cout << store[i].name << ": " << store[i].pwd << " (" << store[i].langue << ")\n";
-//        std::cout <<i<<"\n";
-//    }
-//
-//    // Query: join users and posts
-//    auto joined = storage.select(columns(&User::name, &Video::name),
-//                                 inner_join<Video>(on(c(&User::name) == &Video::user)));
-//
-//    std::cout << "\nUser vids:\n";
-//    for (auto &[userName, vidName] : joined) {
-//        std::cout << userName << " -> " << vidName << "\n";
-//    }
-//
-//    // Update
-//    antoine.langue = "german";
-//    storage.update(antoine);
-//
-//    // Delete
-//    storage.remove<Video>(0);
-//
-//    return 0;
-//}
+std::vector<User> Database::SelectAllUsers() {
+    return db.get_all<User>();
+}
+
+User Database::SelectOneUser(int userId) {
+    return db.get<User>(userId);
+}
+
+void Database::UpdateUser(User &user) {
+    db.update(user);
+}
+
+void Database::InsertVideo(Video newVideo) {
+    db.insert<Video>(newVideo);
+}
+
+void Database::DeleteVideo(Video video) {
+    db.remove<Video>(video.id);
+}
+
+std::vector<Video> Database::SelectAllVideos() {
+    return db.get_all<Video>();
+}
+
+Video Database::SelectOneVideo(int videoId) {
+    return db.get<Video>(videoId);
+}
+
+void Database::UpdateVideo(Video &video) {
+    db.update(video);
+}
+
+void Database::InsertImage(Image newImage) {
+    db.insert<Image>(newImage);
+}
+
+void Database::DeleteImage(Image image) {
+    db.remove<Video>(image.id);
+}
+
+std::vector<Image> Database::SelectAllImages() {
+    return db.get_all<Image>();
+}
+
+Image Database::SelectOneImage(int imageId) {
+    return db.get<Image>(imageId);
+}
+
+void Database::UpdateImage(Image &image) {
+    db.update(image);
+}
+
+void Database::InsertAudio(Audio newAudio) {
+    db.insert<Audio>(newAudio);
+}
+
+void Database::DeleteAudio(Audio audio) {
+    db.remove<Audio>(audio.id);
+}
+
+std::vector<Audio> Database::SelectAllAudios() {
+    return db.get_all<Audio>();
+}
+
+Audio Database::SelectOneAudio(int audioId) {
+    return db.get<Audio>(audioId);
+}
+
+void Database::UpdateAudio(Audio &audio) {
+    db.update(audio);
+}

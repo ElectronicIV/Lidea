@@ -3,7 +3,6 @@
 #include "App.hpp"
 
 int main (int argc, char **argv) {
-    db_call();
     gst_init (&argc, &argv);
 
     Glib::RefPtr<App> app = App::create();

@@ -1,5 +1,4 @@
 #include <cstddef>
-#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -12,7 +11,12 @@
 
 using namespace sqlite_orm;
 
-using namespace sqlite_orm;
+namespace sqlite_orm {
+    template <>
+    struct type_printer<std::vector<unsigned char>> {
+        static constexpr const char *print() { return "BLOB"; }
+    };
+}
 
 struct User {
     int id;
@@ -25,7 +29,7 @@ struct User {
 struct Media {
     int id;
     std::string name;
-    std::string desrciption;
+    std::string description;
     std::string uri;
     bool isLocal;
     size_t size;
@@ -34,18 +38,46 @@ struct Media {
     int view_count;
 };
 
-struct Video : Media {
+struct Video {
+    int id;
+    std::string name;
+    std::string description;
+    std::string uri;
+    bool isLocal;
+    size_t size;
+    bool isAdult;
+    std::string date;
+    int view_count;
     std::string languages;
     std::string genre;
     bool subtitles;
     std::string duration;
-    std::vector<uint8_t> preview;
+    std::string preview;
 
 };
 
-struct Image : Media {};
+struct Image {
+    int id;
+    std::string name;
+    std::string description;
+    std::string uri;
+    bool isLocal;
+    size_t size;
+    bool isAdult;
+    std::string date;
+    int view_count;
+};
 
-struct Audio : Media {
+struct Audio {
+    int id;
+    std::string name;
+    std::string description;
+    std::string uri;
+    bool isLocal;
+    size_t size;
+    bool isAdult;
+    std::string date;
+    int view_count;
     std::string languages;
     std::string genre;
     std::string duration;
@@ -63,7 +95,7 @@ inline auto initStorage(const std::string &path) {
         make_table("videos",
             make_column("id", &Video::id, primary_key().autoincrement()),
             make_column("name", &Video::name),
-            make_column("description", &Video::desrciption),
+            make_column("description", &Video::description),
             make_column("uri", &Video::uri),
             make_column("is_local", &Video::isLocal),
             make_column("size", &Video::size),
@@ -79,7 +111,7 @@ inline auto initStorage(const std::string &path) {
         make_table("images",
             make_column("id", &Image::id, primary_key().autoincrement()),
             make_column("name", &Image::name),
-            make_column("description", &Image::desrciption),
+            make_column("description", &Image::description),
             make_column("uri", &Image::uri),
             make_column("is_local", &Image::isLocal),
             make_column("size", &Image::size),
@@ -90,7 +122,7 @@ inline auto initStorage(const std::string &path) {
         make_table("audio",
             make_column("id", &Audio::id, primary_key().autoincrement()),
             make_column("name", &Audio::name),
-            make_column("description", &Audio::desrciption),
+            make_column("description", &Audio::description),
             make_column("uri", &Audio::uri),
             make_column("is_local", &Audio::isLocal),
             make_column("size", &Audio::size),
@@ -105,11 +137,34 @@ inline auto initStorage(const std::string &path) {
 }
 
 class Database {
-public:
-    Database(std::string file);
-    ~Database();
+    public:
+        Database(std::string file);
+        ~Database();
 
-private:
-    std::string filename;
-    decltype(initStorage("")) db;
+        void InsertUser(User);
+        void DeleteUser(User);
+        std::vector<User> SelectAllUsers();
+        User SelectOneUser(int);
+        void UpdateUser(User &);
+
+        void InsertVideo(Video);
+        void DeleteVideo(Video);
+        std::vector<Video> SelectAllVideos();
+        Video SelectOneVideo(int);
+        void UpdateVideo(Video &);
+
+        void InsertImage(Image);
+        void DeleteImage(Image);
+        std::vector<Image> SelectAllImages();
+        Image SelectOneImage(int);
+        void UpdateImage(Image &);
+
+        void InsertAudio(Audio);
+        void DeleteAudio(Audio);
+        std::vector<Audio> SelectAllAudios();
+        Audio SelectOneAudio(int);
+        void UpdateAudio(Audio &);
+    private:
+        std::string filename;
+        decltype(initStorage("")) db;
 };
