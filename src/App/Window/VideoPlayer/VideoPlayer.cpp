@@ -22,6 +22,7 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
 
     // Video sink
     playback_handler = std::make_unique<PlaybackHandler>(videoArea, [this]() { refresh_ui(); });
+    playback_handler->set_uri("file:///home/electronicv/Videos/Hibikase.mp4");
 
     // Actions for playback control
     setup_actions();

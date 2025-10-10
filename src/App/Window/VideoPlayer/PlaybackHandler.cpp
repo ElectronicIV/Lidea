@@ -16,9 +16,6 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::func
     // Set the video sink to the playbin
     g_object_set(playbin, "video-sink", sink, NULL);
 
-    // Set the URI to play
-    g_object_set(playbin, "uri", "file:///home/electronicv/Videos/Hibikase.mp4", NULL);
-
     // Get the paintable from the sink and set it to the videoArea
     g_object_get(sink, "paintable", &paintable, NULL);
     g_assert(paintable);
@@ -42,6 +39,42 @@ PlaybackHandler::~PlaybackHandler() {
         g_object_unref(paintable);
         paintable = nullptr;
     }
+}
+
+bool PlaybackHandler::set_uri(const std::string &uri) {
+    g_object_set(playbin, "uri", uri.c_str(), NULL);
+
+    // Try to preroll (go to PAUSED state)
+    GstStateChangeReturn ret = gst_element_set_state(playbin, GST_STATE_PAUSED);
+
+    if (ret == GST_STATE_CHANGE_FAILURE) {
+        g_printerr("Failed to set pipeline to PAUSED for URI\n");
+        return false;
+    }
+
+    // Wait up to 1 second for async completion
+    GstState state2 = GST_STATE_NULL;
+    GstState pending = GST_STATE_NULL;
+    ret = gst_element_get_state(playbin, &state2, &pending, GST_SECOND);
+
+    if (ret == GST_STATE_CHANGE_FAILURE) {
+        g_printerr("GStreamer failed to open URI\n");
+        return false;
+    }
+
+    if (state2 < GST_STATE_READY) {
+        g_printerr("URI not accepted (state: %s)\n", gst_element_state_get_name(state2));
+        return false;
+    }
+    return true;
+}
+
+namespace {
+    constexpr const char* RED    = "\x1b[31m";
+    constexpr const char* YELLOW = "\x1b[33m";
+    constexpr const char* CYAN   = "\x1b[36m";
+    constexpr const char* RESET  = "\x1b[0m";
+    constexpr const char* INDENT = "\t";
 }
 
 void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {

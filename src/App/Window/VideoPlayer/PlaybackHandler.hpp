@@ -52,6 +52,7 @@ public:
     PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::function<void()> on_state_changed);
     ~PlaybackHandler();
 
+    bool set_uri(const std::string &uri);
     void state_play() { gst_element_set_state(playbin, GST_STATE_PLAYING); }
     void state_pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
     void state_stop() { gst_element_set_state(playbin, GST_STATE_READY); }
