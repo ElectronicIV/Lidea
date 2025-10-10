@@ -1,10 +1,10 @@
-#include "Window.hpp"
-
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/stack.h>
 #pragma GCC diagnostic pop
 
+#include "StackCategories/StackCategories.hpp"
+#include "Window.hpp"
 
 bool Window::on_close_request() {
     _player.reset();
@@ -14,6 +14,13 @@ bool Window::on_close_request() {
 
 void Window::init() {
     _player = std::make_unique<VideoPlayer>(_builder);
+    setup_video_player_actions();
+
+    StackCategories *stackCategories =
+        _builder->get_widget_derived<StackCategories>(_builder, "stack_categories");
+    g_assert(stackCategories);
+    stackCategories->init();
+
     show();
     _player->play();
 }
@@ -39,33 +46,4 @@ void Window::setup_video_player_actions() {
     );
     _app->add_action(action_stop);
     _app->set_accels_for_action("app.stop", {"s"});
-}
-
-
-void Window::setup_stack_categories() {
-    _categoryButtons = {
-        std::make_pair("stack_page_movies", _builder->get_object<Gtk::Button>("button_movies")),
-        std::make_pair("stack_page_series", _builder->get_object<Gtk::Button>("button_series")),
-        std::make_pair("stack_page_musics", _builder->get_object<Gtk::Button>("button_music")),
-        std::make_pair("stack_page_images", _builder->get_object<Gtk::Button>("button_images"))
-    };
-
-    // Get the stack containing the category pages
-    Glib::RefPtr<Gtk::Stack> stack = _builder->get_object<Gtk::Stack>("stack_categories");
-    g_assert(stack);
-
-    // Connect button signals
-    for (size_t i = 0; i < _categoryButtons.size(); ++i) {
-        g_assert(_categoryButtons[i].second);
-        std::string name = _categoryButtons[i].first;
-        _categoryButtons[i].second->signal_clicked().connect(
-            [stack, name]() {
-                Gtk::Widget *child = stack->get_child_by_name(name);
-                if (child)
-                    stack->set_visible_child(*child);
-                else
-                    g_warning("No child found in stack_categories with property \"name\": %s", name.c_str());
-            }
-        );
-    }
 }
