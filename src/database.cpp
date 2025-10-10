@@ -1,3 +1,5 @@
+#include <future>
+#include <memory>
 #include <string>
 
 #pragma GCC diagnostic push
@@ -6,29 +8,31 @@
 
 using namespace sqlite_orm;
 
-Database::Database(std::string file) : db(initStorage(file)) {
+DbUser::DbUser(std::string file,
+    std::shared_ptr<decltype(initStorage(file))> storage) {
+    db = storage;
     filename = file;
-    db.sync_schema();
+    db->sync_schema();
 }
 
-void Database::InsertUser(User newUser) {
-    db.insert<User>(newUser);
+void DbUser::InsertUser(User newUser) {
+    db->insert<User>(newUser);
 }
 
-void Database::DeleteUser(User user) {
-    db.remove<User>(user.id);
+void DbUser::DeleteUser(User user) {
+    db->remove<User>(user.id);
 }
 
-std::vector<User> Database::SelectAllUsers() {
-    return db.get_all<User>();
+std::vector<User> DbUser::SelectAllUsers() {
+    return db->get_all<User>();
 }
 
-User Database::SelectOneUser(int userId) {
-    return db.get<User>(userId);
+User DbUser::SelectOneUser(int userId) {
+    return db->get<User>(userId);
 }
 
-void Database::UpdateUser(User &user) {
-    db.update(user);
+void DbUser::UpdateUser(User &user) {
+    db->update(user);
 }
 
 void Database::InsertVideo(Video newVideo) {
