@@ -227,6 +227,9 @@
                 </child>
               </object>
             </child>
+            <style>
+              <class name="box-background"/>
+            </style>
           </object>
         </child>
       </object>
