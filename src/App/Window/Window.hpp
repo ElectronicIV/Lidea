@@ -9,13 +9,16 @@
 #pragma GCC diagnostic pop
 
 #include "VideoPlayer/VideoPlayer.hpp"
+#include "StackCategories/StackCategories.hpp"
 
 class Window : public Gtk::ApplicationWindow {
 private:
     Glib::RefPtr<Gtk::Builder> _builder;
     Gtk::Application *_app;
     std::unique_ptr<VideoPlayer> _player;
-    Glib::RefPtr<Gtk::Box> _box;
+    Glib::RefPtr<Gtk::Box> _boxCategories;
+    StackCategories *_stackCategories;
+
 
     bool is_animating = false;
     bool is_overlay_visible = true;

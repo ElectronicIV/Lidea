@@ -18,13 +18,13 @@ void Window::init() {
     _player = std::make_unique<VideoPlayer>(_builder, _app);
 
 
-    _box = _builder->get_object<Gtk::Box>("box_main");
-    g_assert(_box);
+    _boxCategories = _builder->get_object<Gtk::Box>("box_categories");
+    g_assert(_boxCategories);
 
-    StackCategories *stackCategories =
+    _stackCategories =
         _builder->get_widget_derived<StackCategories>(_builder, "stack_categories");
-    g_assert(stackCategories);
-    stackCategories->init();
+    g_assert(_stackCategories);
+    _stackCategories->init();
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();
@@ -58,14 +58,14 @@ void Window::animate_slide_fade_out() {
             double t = static_cast<double>(step) / total_steps;
             double ease = 1 - std::pow(1 + t, 3);
 
-            _box->set_margin_start(static_cast<int>(ease * max_offset));
-            _box->set_opacity(1.0 - ease);
+            _boxCategories->set_margin_start(static_cast<int>(ease * max_offset));
+            _boxCategories->set_opacity(1.0 - ease);
 
             step++;
             if (step > total_steps) {
-                _box->hide();
-                _box->set_margin_start(0);
-                _box->set_opacity(0.0);
+                _boxCategories->hide();
+                _boxCategories->set_margin_start(0);
+                _boxCategories->set_opacity(0.0);
                 is_overlay_visible = false;
                 is_animating = false;
                 return false;
@@ -77,9 +77,9 @@ void Window::animate_slide_fade_out() {
 
 void Window::animate_slide_fade_in() {
     is_animating = true;
-    _box->set_margin_end(0);
-    _box->set_opacity(0.0);
-    _box->show();
+    _boxCategories->set_margin_end(0);
+    _boxCategories->set_opacity(0.0);
+    _boxCategories->show();
 
     int step = 0;
     const int total_steps = 50;
@@ -91,13 +91,13 @@ void Window::animate_slide_fade_in() {
             double ease = 1 - std::pow(1 - t, 3);
 
             // Reverse direction (move left)
-            _box->set_margin_end(max_offset - static_cast<int>(ease * max_offset));
-            _box->set_opacity(ease);
+            _boxCategories->set_margin_end(max_offset - static_cast<int>(ease * max_offset));
+            _boxCategories->set_opacity(ease);
 
             step++;
             if (step > total_steps) {
-                _box->set_margin_end(0);
-                _box->set_opacity(1.0);
+                _boxCategories->set_margin_end(0);
+                _boxCategories->set_opacity(1.0);
                 is_overlay_visible = true;
                 is_animating = false;
                 return false;
