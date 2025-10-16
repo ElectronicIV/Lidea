@@ -8,10 +8,8 @@
 
 using namespace sqlite_orm;
 
-DbAudio::DbAudio(std::string file,
-    std::shared_ptr<decltype(initStorage(file))> storage) {
+DbAudio::DbAudio(std::shared_ptr<decltype(initStorage(""))> storage) {
     db = storage;
-    filename = file;
 }
 
 void DbAudio::InsertAudio(Audio newAudio) {

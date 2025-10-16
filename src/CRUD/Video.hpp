@@ -1,9 +1,12 @@
-#include "database.hpp"
+#include <memory>
+#include <vector>
+
+#include "Media.hpp"
 
 class DbVideo {
     public:
-        DbVideo(std::string file,
-            std::shared_ptr<decltype(initStorage(file))>);
+        DbVideo();
+        DbVideo(std::shared_ptr<decltype(initStorage(""))>);
         ~DbVideo();
 
         void InsertVideo(Video);
@@ -12,7 +15,6 @@ class DbVideo {
         Video SelectOneVideo(int);
         void UpdateVideo(Video &);
     private:
-        std::string filename;
         std::shared_ptr<decltype(initStorage(""))> db;
 
 };

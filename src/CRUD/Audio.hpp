@@ -1,9 +1,12 @@
-#include "database.hpp"
+
+#include "Media.hpp"
+#include <string>
+#include <vector>
 
 class DbAudio {
     public:
-        DbAudio(std::string file,
-            std::shared_ptr<decltype(initStorage(file))>);
+        DbAudio();
+        DbAudio(std::shared_ptr<decltype(initStorage(""))>);
         ~DbAudio();
 
         void InsertAudio(Audio);
@@ -12,7 +15,6 @@ class DbAudio {
         Audio SelectOneAudio(int);
         void UpdateAudio(Audio &);
     private:
-        std::string filename;
         std::shared_ptr<decltype(initStorage(""))> db;
 
 };

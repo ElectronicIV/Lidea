@@ -8,10 +8,9 @@
 
 using namespace sqlite_orm;
 
-DbImage::DbImage(std::string file,
-    std::shared_ptr<decltype(initStorage(file))> storage) {
+DbImage::DbImage(
+    std::shared_ptr<decltype(initStorage(""))> storage) {
     db = storage;
-    filename = file;
 }
 
 void DbImage::InsertImage(Image newImage) {

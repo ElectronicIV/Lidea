@@ -8,10 +8,9 @@
 
 using namespace sqlite_orm;
 
-DbUser::DbUser(std::string file,
-    std::shared_ptr<decltype(initStorage(file))> storage) {
+DbUser::DbUser(
+    std::shared_ptr<decltype(initStorage(""))> storage) {
     db = storage;
-    filename = file;
 }
 
 void DbUser::InsertUser(User newUser) {

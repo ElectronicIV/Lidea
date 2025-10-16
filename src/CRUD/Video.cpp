@@ -8,10 +8,9 @@
 
 using namespace sqlite_orm;
 
-DbVideo::DbVideo(std::string file,
-    std::shared_ptr<decltype(initStorage(file))> storage) {
+DbVideo::DbVideo(
+    std::shared_ptr<decltype(initStorage(""))> storage) {
     db = storage;
-    filename = file;
 }
 
 void DbVideo::InsertVideo(Video newVideo) {

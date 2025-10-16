@@ -1,9 +1,12 @@
-#include "database.hpp"
+#include <memory>
+#include <vector>
+
+#include "Media.hpp"
 
 class DbImage {
     public:
-        DbImage(std::string file,
-            std::shared_ptr<decltype(initStorage(file))>);
+        DbImage();
+        DbImage(std::shared_ptr<decltype(initStorage(""))>);
         ~DbImage();
 
         void InsertImage(Image);
@@ -12,7 +15,6 @@ class DbImage {
         Image SelectOneImage(int);
         void UpdateImage(Image &);
     private:
-        std::string filename;
         std::shared_ptr<decltype(initStorage(""))> db;
 
 };

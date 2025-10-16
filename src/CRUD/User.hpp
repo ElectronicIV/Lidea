@@ -1,9 +1,9 @@
-#include "database.hpp"
+#include "Media.hpp"
 
 class DbUser {
     public:
-        DbUser(std::string file,
-            std::shared_ptr<decltype(initStorage(file))>);
+        DbUser();
+        DbUser(std::shared_ptr<decltype(initStorage(""))>);
         ~DbUser();
 
         void InsertUser(User);
@@ -12,7 +12,6 @@ class DbUser {
         User SelectOneUser(int);
         void UpdateUser(User &);
     private:
-        std::string filename;
         std::shared_ptr<decltype(initStorage(""))> db;
 
 };
