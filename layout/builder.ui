@@ -46,7 +46,7 @@
         <child type="overlay">
           <object class="GtkBox" id="box_main">
             <child>
-              <object class="GtkBox">
+              <object class="GtkBox" id="box_categories">
                 <property name="orientation">vertical</property>
                 <property name="valign">start</property>
                 <child>
