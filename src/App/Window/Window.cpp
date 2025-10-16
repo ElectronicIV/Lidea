@@ -50,12 +50,12 @@ void Window::animate_slide_fade_out() {
     is_animating = true;
     int step = 0;
     const int total_steps = 40;
-    const int max_offset = 400;
+    const int max_offset = 200;
 
     Glib::signal_timeout().connect(
         [this, step, total_steps, max_offset]() mutable -> bool {
             double t = static_cast<double>(step) / total_steps;
-            double ease = 1 - std::pow(1 - t, 3);
+            double ease = 1 - std::pow(1 + t, 3);
 
             _paned->set_margin_start(static_cast<int>(ease * max_offset));
             _paned->set_opacity(1.0 - ease);
@@ -76,13 +76,13 @@ void Window::animate_slide_fade_out() {
 
 void Window::animate_slide_fade_in() {
     is_animating = true;
-    _paned->set_margin_start(400);
+    _paned->set_margin_end(0);
     _paned->set_opacity(0.0);
     _paned->show();
 
     int step = 0;
-    const int total_steps = 40;
-    const int max_offset = 400;
+    const int total_steps = 50;
+    const int max_offset = 800;
 
     Glib::signal_timeout().connect(
         [this, step, total_steps, max_offset]() mutable -> bool {
@@ -90,12 +90,12 @@ void Window::animate_slide_fade_in() {
             double ease = 1 - std::pow(1 - t, 3);
 
             // Reverse direction (move left)
-            _paned->set_margin_start(max_offset - static_cast<int>(ease * max_offset));
+            _paned->set_margin_end(max_offset - static_cast<int>(ease * max_offset));
             _paned->set_opacity(ease);
 
             step++;
             if (step > total_steps) {
-                _paned->set_margin_start(0);
+                _paned->set_margin_end(0);
                 _paned->set_opacity(1.0);
                 is_overlay_visible = true;
                 is_animating = false;
