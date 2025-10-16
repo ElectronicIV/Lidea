@@ -1,6 +1,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/eventcontrollerkey.h>
+#include <gtkmm/box.h>
 #pragma GCC diagnostic pop
 #include <glibmm.h>
 
@@ -17,8 +18,8 @@ void Window::init() {
     _player = std::make_unique<VideoPlayer>(_builder, _app);
 
 
-    _paned = _builder->get_object<Gtk::Paned>("paned_main");
-    g_assert(_paned);
+    _box = _builder->get_object<Gtk::Box>("box_main");
+    g_assert(_box);
 
     StackCategories *stackCategories =
         _builder->get_widget_derived<StackCategories>(_builder, "stack_categories");
@@ -53,18 +54,18 @@ void Window::animate_slide_fade_out() {
     const int max_offset = 200;
 
     Glib::signal_timeout().connect(
-        [this, step, total_steps, max_offset]() mutable -> bool {
+        [this, step]() mutable -> bool {
             double t = static_cast<double>(step) / total_steps;
             double ease = 1 - std::pow(1 + t, 3);
 
-            _paned->set_margin_start(static_cast<int>(ease * max_offset));
-            _paned->set_opacity(1.0 - ease);
+            _box->set_margin_start(static_cast<int>(ease * max_offset));
+            _box->set_opacity(1.0 - ease);
 
             step++;
             if (step > total_steps) {
-                _paned->hide();
-                _paned->set_margin_start(0);
-                _paned->set_opacity(0.0);
+                _box->hide();
+                _box->set_margin_start(0);
+                _box->set_opacity(0.0);
                 is_overlay_visible = false;
                 is_animating = false;
                 return false;
@@ -76,27 +77,27 @@ void Window::animate_slide_fade_out() {
 
 void Window::animate_slide_fade_in() {
     is_animating = true;
-    _paned->set_margin_end(0);
-    _paned->set_opacity(0.0);
-    _paned->show();
+    _box->set_margin_end(0);
+    _box->set_opacity(0.0);
+    _box->show();
 
     int step = 0;
     const int total_steps = 50;
     const int max_offset = 800;
 
     Glib::signal_timeout().connect(
-        [this, step, total_steps, max_offset]() mutable -> bool {
+        [this, step]() mutable -> bool {
             double t = static_cast<double>(step) / total_steps;
             double ease = 1 - std::pow(1 - t, 3);
 
             // Reverse direction (move left)
-            _paned->set_margin_end(max_offset - static_cast<int>(ease * max_offset));
-            _paned->set_opacity(ease);
+            _box->set_margin_end(max_offset - static_cast<int>(ease * max_offset));
+            _box->set_opacity(ease);
 
             step++;
             if (step > total_steps) {
-                _paned->set_margin_end(0);
-                _paned->set_opacity(1.0);
+                _box->set_margin_end(0);
+                _box->set_opacity(1.0);
                 is_overlay_visible = true;
                 is_animating = false;
                 return false;

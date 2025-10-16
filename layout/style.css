@@ -2,8 +2,7 @@ window {
     background-color: black;
 }
 
-paned {
-    backdrop-filter: blur(15px);
+box_main {
     background-color: rgba(0, 0, 64, 0.5);
 }
 

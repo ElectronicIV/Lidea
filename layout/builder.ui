@@ -44,7 +44,7 @@
           </object>
         </child>
         <child type="overlay">
-          <object class="GtkPaned" id="paned_main">
+          <object class="GtkBox" id="box_main">
             <child>
               <object class="GtkBox">
                 <property name="orientation">vertical</property>

@@ -5,7 +5,7 @@
 #include <gtkmm/application.h>
 #include <gtkmm/applicationwindow.h>
 #include <gtkmm/builder.h>
-#include <gtkmm/paned.h>
+#include <gtkmm/box.h>
 #pragma GCC diagnostic pop
 
 #include "VideoPlayer/VideoPlayer.hpp"
@@ -15,7 +15,7 @@ private:
     Glib::RefPtr<Gtk::Builder> _builder;
     Gtk::Application *_app;
     std::unique_ptr<VideoPlayer> _player;
-    Glib::RefPtr<Gtk::Paned> _paned;
+    Glib::RefPtr<Gtk::Box> _box;
 
     bool is_animating = false;
     bool is_overlay_visible = true;
