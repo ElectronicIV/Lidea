@@ -2,5 +2,5 @@
 <!DOCTYPE cambalache-project SYSTEM "cambalache-project.dtd">
 <!-- Created with Cambalache 0.96.1 -->
 <cambalache-project version="0.96.0" target_tk="gtk-4.0">
-  <ui filename="builder.ui" sha256="0f4c15455877da20c6b8cc68260ea8d62b912b804b3f3e038b8878c35f1105ec"/>
+  <ui filename="builder.ui" sha256="2a79f13a5a23f45b90633a5f62a2a49b557bce0b37bd692b302d28e1fd4bc245"/>
 </cambalache-project>
