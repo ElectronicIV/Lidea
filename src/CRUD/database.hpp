@@ -9,6 +9,7 @@
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
 #include "sqlite_orm/sqlite_orm.h"
 #pragma GCC diagnostic pop
+#pragma once
 
 using namespace sqlite_orm;
 
@@ -137,52 +138,4 @@ inline auto initStorage(const std::string &path) {
     );
 }
 
-class Database {
-    public:
-        Database(std::string file);
-        ~Database();
-
-        void InsertUser(User);
-        void DeleteUser(User);
-        std::vector<User> SelectAllUsers();
-        User SelectOneUser(int);
-        void UpdateUser(User &);
-
-        void InsertVideo(Video);
-        void DeleteVideo(Video);
-        std::vector<Video> SelectAllVideos();
-        Video SelectOneVideo(int);
-        void UpdateVideo(Video &);
-
-        void InsertImage(Image);
-        void DeleteImage(Image);
-        std::vector<Image> SelectAllImages();
-        Image SelectOneImage(int);
-        void UpdateImage(Image &);
-
-        void InsertAudio(Audio);
-        void DeleteAudio(Audio);
-        std::vector<Audio> SelectAllAudios();
-        Audio SelectOneAudio(int);
-        void UpdateAudio(Audio &);
-    private:
-        std::string filename;
-        decltype(initStorage("")) db;
-};
-
-class DbUser {
-    public:
-        DbUser(std::string file,
-            std::shared_ptr<decltype(initStorage(file))>);
-        ~DbUser();
-
-        void InsertUser(User);
-        void DeleteUser(User);
-        std::vector<User> SelectAllUsers();
-        User SelectOneUser(int);
-        void UpdateUser(User &);
-    private:
-        std::string filename;
-        std::shared_ptr<decltype(initStorage(""))> db;
-
-};
+std::shared_ptr<decltype(initStorage(""))> createDB(std::string file);
