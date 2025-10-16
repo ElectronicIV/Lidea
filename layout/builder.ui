@@ -181,6 +181,7 @@
             </child>
             <child>
               <object class="GtkStack" id="stack_categories">
+                <property name="hexpand">True</property>
                 <property name="transition-type">crossfade</property>
                 <child>
                   <object class="GtkStackPage">
