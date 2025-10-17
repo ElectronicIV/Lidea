@@ -2,15 +2,17 @@
 #include <string>
 
 #include "database.hpp"
+#include "Schema.hpp"
 
 using namespace sqlite_orm;
 
+std::unique_ptr<decltype(initStorage(""))> DB = nullptr;
+
 Database::Database(std::string filename): file(filename) {
-    auto tmpDb = std::make_shared<decltype(initStorage(file))>(initStorage(file));
-    db = tmpDb;
-    db->sync_schema();
-    audio = DbAudio(db);
-    image = DbImage(db);
-    user = DbUser(db);
-    video = DbVideo(db);
+    DB = std::make_unique<decltype(initStorage(""))>(initStorage(file));
+    DB->sync_schema();
+    audio = DbAudio();
+    image = DbImage();
+    user = DbUser();
+    video = DbVideo();
 }

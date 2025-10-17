@@ -1,31 +1,25 @@
 #include <memory>
-#include <string>
 
 #include "Video.hpp"
 
 using namespace sqlite_orm;
 
-DbVideo::DbVideo(
-    std::shared_ptr<decltype(initStorage(""))> storage) {
-    db = storage;
-}
-
 int DbVideo::InsertVideo(Video newVideo) {
-    return db->insert<Video>(newVideo);
+    return DB->insert<Video>(newVideo);
 }
 
 void DbVideo::DeleteVideo(Video user) {
-    db->remove<Video>(user.id);
+    DB->remove<Video>(user.id);
 }
 
 std::vector<Video> DbVideo::SelectAllVideos() {
-    return db->get_all<Video>();
+    return DB->get_all<Video>();
 }
 
 Video DbVideo::SelectOneVideo(int userId) {
-    return db->get<Video>(userId);
+    return DB->get<Video>(userId);
 }
 
 void DbVideo::UpdateVideo(Video &user) {
-    db->update(user);
+    DB->update(user);
 }

@@ -1,13 +1,15 @@
-#include <cstdint>
-#include <string>
 #pragma once
+
+#include <cstdint>
+#include <memory>
+#include <string>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
 #pragma GCC diagnostic ignored "-Wundef"
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
 #include "sqlite_orm/sqlite_orm.h"
-#pragma GCC diagnostic pop
+#pragma GCC diagnostic popc> prev
 using namespace sqlite_orm;
 
 struct Audio {
@@ -59,7 +61,7 @@ struct Video {
     std::string genres;
     bool subtitles;
     std::string duration;
-    std::vector<uint8_t> preview;
+    std::vector<char> preview;
 };
 
 inline auto initStorage(const std::string &path) {
@@ -114,3 +116,5 @@ inline auto initStorage(const std::string &path) {
         )
     );
 }
+
+extern std::unique_ptr<decltype(initStorage(""))> DB;

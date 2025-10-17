@@ -1,12 +1,11 @@
-#include <memory>
+#pragma once
+
 #include <string>
 
 #include "Audio.hpp"
 #include "Image.hpp"
 #include "User.hpp"
 #include "Video.hpp"
-
-#pragma once
 
 class Database {
     public:
@@ -19,5 +18,4 @@ class Database {
 
     private:
         std::string file;
-        std::shared_ptr<decltype(initStorage(""))> db;
 };
