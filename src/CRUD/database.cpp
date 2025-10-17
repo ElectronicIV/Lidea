@@ -8,7 +8,7 @@
 using namespace sqlite_orm;
 
 Database::Database(std::string filename): file(filename) {
-    std::shared_ptr<decltype(initStorage(file))> tmpDb;
+    auto tmpDb = std::make_shared<decltype(initStorage(file))>(initStorage(file));
     db = tmpDb;
     db->sync_schema();
     audio = DbAudio(db);
