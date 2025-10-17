@@ -21,7 +21,7 @@ This project will feature multiple technologies allowing for it to run smoothly 
 
 The application will contain its own database to allow the user to download videos. It will follow a strict schema that contains every useful information in regards to it.Each data is stored as a string and can change depending on multiple factors.
 
-### Media's schemas
+### Media schemas
 
 |  Video     |  Audio     |  Image     |
 | :--------: | :--------: | :--------: |
@@ -40,7 +40,7 @@ The application will contain its own database to allow the user to download vide
 | subtitles  |            |            |
 | preview    |            |            |
 
-### Other's schema
+### User schema
 
 |   User   |
 | :------: |
