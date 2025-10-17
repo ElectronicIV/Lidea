@@ -12,8 +12,8 @@ DbUser::DbUser(
     db = storage;
 }
 
-void DbUser::InsertUser(User newUser) {
-    db->insert<User>(newUser);
+int DbUser::InsertUser(User newUser) {
+    return db->insert<User>(newUser);
 }
 
 void DbUser::DeleteUser(User user) {

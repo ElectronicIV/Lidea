@@ -11,7 +11,7 @@ class DbImage {
         DbImage(std::shared_ptr<decltype(initStorage(""))>);
         ~DbImage() = default;
 
-        void InsertImage(Image);
+        int InsertImage(Image);
         void DeleteImage(Image);
         std::vector<Image> SelectAllImages();
         Image SelectOneImage(int);

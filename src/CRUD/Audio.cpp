@@ -11,8 +11,8 @@ DbAudio::DbAudio(std::shared_ptr<decltype(initStorage(""))> storage) {
     db = storage;
 }
 
-void DbAudio::InsertAudio(Audio newAudio) {
-    db->insert<Audio>(newAudio);
+int DbAudio::InsertAudio(Audio newAudio) {
+    return db->insert<Audio>(newAudio);
 }
 
 void DbAudio::DeleteAudio(Audio user) {

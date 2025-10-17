@@ -8,7 +8,7 @@ class DbUser {
         DbUser(std::shared_ptr<decltype(initStorage(""))>);
         ~DbUser() = default;
 
-        void InsertUser(User);
+        int InsertUser(User);
         void DeleteUser(User);
         std::vector<User> SelectAllUsers();
         User SelectOneUser(int);

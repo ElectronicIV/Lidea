@@ -12,8 +12,8 @@ DbVideo::DbVideo(
     db = storage;
 }
 
-void DbVideo::InsertVideo(Video newVideo) {
-    db->insert<Video>(newVideo);
+int DbVideo::InsertVideo(Video newVideo) {
+    return db->insert<Video>(newVideo);
 }
 
 void DbVideo::DeleteVideo(Video user) {

@@ -12,8 +12,8 @@ DbImage::DbImage(
     db = storage;
 }
 
-void DbImage::InsertImage(Image newImage) {
-    db->insert<Image>(newImage);
+int DbImage::InsertImage(Image newImage) {
+    return db->insert<Image>(newImage);
 }
 
 void DbImage::DeleteImage(Image user) {

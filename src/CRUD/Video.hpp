@@ -11,7 +11,7 @@ class DbVideo {
         DbVideo(std::shared_ptr<decltype(initStorage(""))>);
         ~DbVideo() = default;
 
-        void InsertVideo(Video);
+        int InsertVideo(Video);
         void DeleteVideo(Video);
         std::vector<Video> SelectAllVideos();
         Video SelectOneVideo(int);
