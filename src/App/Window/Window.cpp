@@ -45,6 +45,12 @@ void Window::init() {
     );
     add_controller(controller);
 
+    Glib::RefPtr<Gtk::Button> button_quit = _builder->get_object<Gtk::Button>("button_quit");
+    g_assert(button_quit);
+    button_quit->signal_clicked().connect([this]() {
+        this->close();
+    });
+
     show();
     _player->play();
 }
