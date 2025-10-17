@@ -3,6 +3,7 @@ project(lidea LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # ---- Compiler flags ----
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG")
@@ -24,6 +25,10 @@ find_package(cpr CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 # sqlite_orm is header-only, find it via pkg-config
 find_path(SQLITE_ORM_INCLUDE_DIR sqlite_orm/sqlite_orm.h)
+
+# Find header paths directly for compile_commands.json
+find_path(CPR_INCLUDE_PATH cpr/cpr.h)
+find_path(NLOHMANN_INCLUDE_PATH nlohmann/json.hpp)
 
 # ---- Sources ----
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
@@ -71,3 +76,11 @@ add_custom_target(re
     COMMAND ${CMAKE_COMMAND} --build . --target clean
     COMMAND ${CMAKE_COMMAND} --build . --target all -- -j
 )
+
+add_custom_target(fix_compile_commands
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/fix_compile_commands.py "${CPR_INCLUDE_PATH}" "${NLOHMANN_INCLUDE_PATH}"
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMENT "Patching compile_commands.json with missing includes"
+)
+
+add_dependencies(${PROJECT_NAME} fix_compile_commands)
