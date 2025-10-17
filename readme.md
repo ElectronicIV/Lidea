@@ -43,7 +43,7 @@ The application will contain its own database to allow the user to download vide
 ### Other's schema
 
 |   User   |
-| :--:     |
+| :------: |
 | id       |
 | name     |
 | PATH     |
