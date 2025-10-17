@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <string>
 #pragma once
 
@@ -8,13 +9,6 @@
 #include "sqlite_orm/sqlite_orm.h"
 #pragma GCC diagnostic pop
 using namespace sqlite_orm;
-
-namespace sqlite_orm {
-    template <>
-    struct type_printer<std::vector<unsigned char>> {
-        static constexpr const char *print() { return "BLOB"; }
-    };
-}
 
 struct Audio {
     int id;
@@ -27,7 +21,7 @@ struct Audio {
     std::string date;
     int view_count;
     std::string languages;
-    std::string genre;
+    std::string genres;
     std::string duration;
 };
 
@@ -62,10 +56,10 @@ struct Video {
     std::string date;
     int view_count;
     std::string languages;
-    std::string genre;
+    std::string genres;
     bool subtitles;
     std::string duration;
-    std::string preview;
+    std::vector<uint8_t> preview;
 };
 
 inline auto initStorage(const std::string &path) {
@@ -75,7 +69,7 @@ inline auto initStorage(const std::string &path) {
             make_column("name", &User::name),
             make_column("password", &User::password),
             make_column("languages", &User::languages),
-            make_column("path", &User::PATH)
+            make_column("PATH", &User::PATH)
         ),
         make_table("videos",
             make_column("id", &Video::id, primary_key().autoincrement()),
@@ -88,7 +82,7 @@ inline auto initStorage(const std::string &path) {
             make_column("date", &Video::date),
             make_column("view_count", &Video::view_count),
             make_column("languages", &Video::languages),
-            make_column("genre", &Video::genre),
+            make_column("genres", &Video::genres),
             make_column("subtitles", &Video::subtitles),
             make_column("duration", &Video::duration),
             make_column("preview", &Video::preview)
@@ -115,7 +109,7 @@ inline auto initStorage(const std::string &path) {
             make_column("date", &Audio::date),
             make_column("view_count", &Audio::view_count),
             make_column("languages", &Audio::languages),
-            make_column("genre", &Audio::genre),
+            make_column("genres", &Audio::genres),
             make_column("duration", &Audio::duration)
         )
     );

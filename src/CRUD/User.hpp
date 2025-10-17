@@ -1,4 +1,7 @@
-#include "Media.hpp"
+#include <memory>
+#include <vector>
+
+#include "Schema.hpp"
 
 #pragma once
 

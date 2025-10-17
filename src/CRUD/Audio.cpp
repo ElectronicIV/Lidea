@@ -1,8 +1,6 @@
 #include <memory>
 #include <string>
 
-#pragma GCC diagnostic push
-
 #include "Audio.hpp"
 
 using namespace sqlite_orm;

@@ -21,5 +21,3 @@ class Database {
         std::string file;
         std::shared_ptr<decltype(initStorage(""))> db;
 };
-
-std::shared_ptr<decltype(initStorage(""))> createDB(std::string file);
