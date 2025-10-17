@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -9,7 +8,7 @@
 #pragma GCC diagnostic ignored "-Wundef"
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
 #include "sqlite_orm/sqlite_orm.h"
-#pragma GCC diagnostic popc> prev
+#pragma GCC diagnostic pop
 using namespace sqlite_orm;
 
 struct Audio {
