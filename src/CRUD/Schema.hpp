@@ -5,8 +5,10 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
-#pragma GCC diagnostic ignored "-Wundef"
+#pragma GCC diagnostic ignored "-Winline"
+#pragma GCC diagnostic ignored "-Wunused-but-set-parameter"
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
+#pragma GCC diagnostic ignored "-Wundef"
 #include "sqlite_orm/sqlite_orm.h"
 #pragma GCC diagnostic pop
 using namespace sqlite_orm;
@@ -63,6 +65,8 @@ struct Video {
     std::vector<char> preview;
 };
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winline"
 inline auto initStorage(const std::string &path) {
     return make_storage(path,
         make_table("users",
@@ -115,5 +119,6 @@ inline auto initStorage(const std::string &path) {
         )
     );
 }
+#pragma GCC diagnostic pop
 
 extern std::unique_ptr<decltype(initStorage(""))> DB;
