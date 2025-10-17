@@ -78,7 +78,7 @@ add_custom_target(re
 )
 
 add_custom_target(fix_compile_commands
-    COMMAND python3 ${CMAKE_SOURCE_DIR}/fix_compile_commands.py "${CPR_INCLUDE_PATH}" "${NLOHMANN_INCLUDE_PATH}"
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/fix_compile_commands.py "${CPR_INCLUDE_PATH}" "${NLOHMANN_INCLUDE_PATH}" "${SQLITE_ORM_INCLUDE_DIR}"
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     COMMENT "Patching compile_commands.json with missing includes"
 )
