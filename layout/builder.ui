@@ -15,7 +15,7 @@
                 <property name="valign">end</property>
                 <child>
                   <object class="GtkButton" id="button_toggle_playback">
-                    <property name="action-name">app.play</property>
+                    <property name="action-name">app.toggle_playback</property>
                     <property name="icon-name">media-playback-start</property>
                   </object>
                 </child>
