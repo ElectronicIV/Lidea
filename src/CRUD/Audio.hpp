@@ -3,11 +3,13 @@
 #include <string>
 #include <vector>
 
+#pragma once
+
 class DbAudio {
     public:
-        DbAudio();
+        DbAudio() = default;
         DbAudio(std::shared_ptr<decltype(initStorage(""))>);
-        ~DbAudio();
+        ~DbAudio() = default;
 
         void InsertAudio(Audio);
         void DeleteAudio(Audio);

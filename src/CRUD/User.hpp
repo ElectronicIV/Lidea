@@ -1,10 +1,12 @@
 #include "Media.hpp"
 
+#pragma once
+
 class DbUser {
     public:
-        DbUser();
+        DbUser() = default;
         DbUser(std::shared_ptr<decltype(initStorage(""))>);
-        ~DbUser();
+        ~DbUser() = default;
 
         void InsertUser(User);
         void DeleteUser(User);

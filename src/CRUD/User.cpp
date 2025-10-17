@@ -2,7 +2,6 @@
 #include <string>
 
 #pragma GCC diagnostic push
-#pragma once
 
 #include "User.hpp"
 

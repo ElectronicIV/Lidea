@@ -3,11 +3,13 @@
 
 #include "Media.hpp"
 
+#pragma once
+
 class DbImage {
     public:
-        DbImage();
+        DbImage() = default;
         DbImage(std::shared_ptr<decltype(initStorage(""))>);
-        ~DbImage();
+        ~DbImage() = default;
 
         void InsertImage(Image);
         void DeleteImage(Image);

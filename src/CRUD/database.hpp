@@ -1,16 +1,17 @@
 #include <memory>
 #include <string>
 
-#include "Media.hpp"
-#include "src/CRUD/Audio.cpp"
-#include "src/CRUD/Image.cpp"
-#include "src/CRUD/User.cpp"
-#include "src/CRUD/Video.cpp"
+#include "Audio.hpp"
+#include "Image.hpp"
+#include "User.hpp"
+#include "Video.hpp"
+
+#pragma once
 
 class Database {
     public:
         Database(std::string file);
-        ~Database();
+        ~Database() = default;
         DbAudio audio;
         DbImage image;
         DbUser user;

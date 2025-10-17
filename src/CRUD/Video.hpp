@@ -3,11 +3,13 @@
 
 #include "Media.hpp"
 
+#pragma once
+
 class DbVideo {
     public:
-        DbVideo();
+        DbVideo() = default;
         DbVideo(std::shared_ptr<decltype(initStorage(""))>);
-        ~DbVideo();
+        ~DbVideo() = default;
 
         void InsertVideo(Video);
         void DeleteVideo(Video);
