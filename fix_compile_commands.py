@@ -25,6 +25,7 @@ def patch_compile_commands(include_paths):
             json.dump(data, f, indent=2)
 
         print(f"Added {len(includes)} include directories to compile_commands.json")
+        print(includes)
 
     except Exception as e:
         print(f"Error patching compile_commands.json: {e}")

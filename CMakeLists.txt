@@ -29,6 +29,8 @@ find_path(SQLITE_ORM_INCLUDE_DIR sqlite_orm/sqlite_orm.h)
 # Find header paths directly for compile_commands.json
 find_path(CPR_INCLUDE_PATH cpr/cpr.h)
 find_path(NLOHMANN_INCLUDE_PATH nlohmann/json.hpp)
+find_path(CURL_INCLUDE_PATH curl/curl.h)
+find_path(SQLITE3_INCLUDE_PATH sqlite3.h)
 
 # ---- Sources ----
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
@@ -78,7 +80,7 @@ add_custom_target(re
 )
 
 add_custom_target(fix_compile_commands
-    COMMAND python3 ${CMAKE_SOURCE_DIR}/fix_compile_commands.py "${CPR_INCLUDE_PATH}" "${NLOHMANN_INCLUDE_PATH}" "${SQLITE_ORM_INCLUDE_DIR}"
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/fix_compile_commands.py "${CPR_INCLUDE_PATH}" "${NLOHMANN_INCLUDE_PATH}" "${SQLITE_ORM_INCLUDE_DIR}" "${CURL_INCLUDE_PATH}" "${SQLITE3_INCLUDE_PATH}"
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     COMMENT "Patching compile_commands.json with missing includes"
 )
