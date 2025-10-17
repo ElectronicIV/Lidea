@@ -12,20 +12,22 @@
         packages = with pkgs; [
           gnumake
           cmake
+          pkg-config
           sqlite
           curl
           openssl
           sysprof
+          gtkmm4
           gst_all_1.gstreamer
           gst_all_1.gst-plugins-base
           gst_all_1.gst-plugins-good
           gst_all_1.gst-plugins-rs
           gst_all_1.gst-libav
           gst_all_1.gst-vaapi
-          gtkmm4
+          cpr
+          nlohmann_json
+          sqlite_orm
           libgcc
-          pkg-config
-          mesa
         ];
       };
     };

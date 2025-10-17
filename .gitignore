@@ -36,3 +36,6 @@ CMakeUserPresets.json
 # binaries
 a.out
 lidea
+
+# other
+*.db
