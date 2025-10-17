@@ -4,22 +4,22 @@
 
 using namespace sqlite_orm;
 
-int DbAudio::InsertAudio(Audio newAudio) {
+int DbAudio::InsertAudio(Audio &newAudio) {
     return DB->insert<Audio>(newAudio);
 }
 
-void DbAudio::DeleteAudio(Audio user) {
-    DB->remove<Audio>(user.id);
+void DbAudio::DeleteAudio(Audio &audio) {
+    DB->remove<Audio>(audio.id);
 }
 
 std::vector<Audio> DbAudio::SelectAllAudios() {
     return DB->get_all<Audio>();
 }
 
-Audio DbAudio::SelectOneAudio(int userId) {
-    return DB->get<Audio>(userId);
+Audio DbAudio::SelectOneAudio(int audioId) {
+    return DB->get<Audio>(audioId);
 }
 
-void DbAudio::UpdateAudio(Audio &user) {
-    DB->update(user);
+void DbAudio::UpdateAudio(Audio &audio) {
+    DB->update(audio);
 }

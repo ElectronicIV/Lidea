@@ -9,10 +9,10 @@ class DbAudio {
         DbAudio() = default;
         ~DbAudio() = default;
 
-        int InsertAudio(Audio);
-        void DeleteAudio(Audio);
+        int InsertAudio(Audio &newAudio);
+        void DeleteAudio(Audio &audio);
         std::vector<Audio> SelectAllAudios();
-        Audio SelectOneAudio(int);
-        void UpdateAudio(Audio &);
+        Audio SelectOneAudio(int audioId);
+        void UpdateAudio(Audio &audio);
 
 };

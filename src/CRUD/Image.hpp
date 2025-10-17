@@ -9,9 +9,9 @@ class DbImage {
         DbImage() = default;
         ~DbImage() = default;
 
-        int InsertImage(Image);
-        void DeleteImage(Image);
+        int InsertImage(Image &newImage);
+        void DeleteImage(Image &image);
         std::vector<Image> SelectAllImages();
-        Image SelectOneImage(int);
-        void UpdateImage(Image &);
+        Image SelectOneImage(int imageId);
+        void UpdateImage(Image &image);
 };

@@ -4,11 +4,11 @@
 
 using namespace sqlite_orm;
 
-int DbUser::InsertUser(User newUser) {
+int DbUser::InsertUser(User &newUser) {
     return DB->insert<User>(newUser);
 }
 
-void DbUser::DeleteUser(User user) {
+void DbUser::DeleteUser(User &user) {
     DB->remove<User>(user.id);
 }
 
