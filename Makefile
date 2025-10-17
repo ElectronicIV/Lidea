@@ -24,14 +24,10 @@ BLU := \033[0;34m
 .DEFAULT_GOAL := all
 
 check-submodules:
-	@ if [ ! -d "sqlite_orm" ] || [ -z "$$(ls -A sqlite_orm 2>/dev/null)" ]; then \
-		echo "Error: sqlite_orm submodule is empty."; \
-		read -p "Run 'git submodule update --init --recursive'? (y/N): " answer; \
-		if [ "$$answer" = "y" ] || [ "$$answer" = "Y" ]; then \
-			git submodule update --init --recursive; \
-		else \
-			exit 1; \
-		fi \
+	@ if [ ! -f "sqlite_orm/include/sqlite_orm/sqlite_orm.h" ]; then \
+		echo "Error: sqlite_orm submodule is not initialized or missing required files."; \
+		echo "Please run 'git submodule update --init --recursive' and try again."; \
+		exit 1; \
 	fi
 
 all: check-submodules
