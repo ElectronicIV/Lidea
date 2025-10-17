@@ -9,6 +9,7 @@
 #include "Window.hpp"
 
 bool Window::on_close_request() {
+    ui_animation_conn.disconnect();
     _player.reset();
     _app->quit();
     return false;
@@ -17,24 +18,25 @@ bool Window::on_close_request() {
 void Window::init() {
     _player = std::make_unique<VideoPlayer>(_builder, _app);
 
+    _box_main = _builder->get_object<Gtk::Box>("box_main");
+    g_assert(_box_main);
 
-    _boxCategories = _builder->get_object<Gtk::Box>("box_categories");
-    g_assert(_boxCategories);
+    _box_cat = _builder->get_object<Gtk::Box>("box_categories");
+    g_assert(_box_cat);
 
-    _stackCategories =
-        _builder->get_widget_derived<StackCategories>(_builder, "stack_categories");
-    g_assert(_stackCategories);
-    _stackCategories->init();
+    _stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories");
+    g_assert(_stack_cat);
+    _stack_cat->init();
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();
     controller->signal_key_pressed().connect(
         [this](guint keyval, guint, Gdk::ModifierType) {
-            if (keyval == GDK_KEY_Escape && !is_animating) {
+            if (keyval == GDK_KEY_Escape && ui_animation_conn.empty()) {
                 if (is_overlay_visible)
-                    animate_slide_fade_out();
+                    ui_hide();
                 else
-                    animate_slide_fade_in();
+                    ui_show();
                 return true;
             }
             return false;
@@ -47,62 +49,89 @@ void Window::init() {
     _player->play();
 }
 
-void Window::animate_slide_fade_out() {
-    is_animating = true;
-    int step = 0;
-    const int total_steps = 40;
-    const int max_offset = 200;
-
-    Glib::signal_timeout().connect(
-        [this, step]() mutable -> bool {
-            double t = static_cast<double>(step) / total_steps;
-            double ease = 1 - std::pow(1 + t, 3);
-
-            _boxCategories->set_margin_start(static_cast<int>(ease * max_offset));
-            _boxCategories->set_opacity(1.0 - ease);
-
-            step++;
-            if (step > total_steps) {
-                _boxCategories->hide();
-                _boxCategories->set_margin_start(0);
-                _boxCategories->set_opacity(0.0);
-                is_overlay_visible = false;
-                is_animating = false;
-                return false;
-            }
-            return true;
-        },
-        16);
+void Window::ui_full_hide() {
+    _box_main->hide();
+    _box_main->set_opacity(0.0);
+    _box_cat->set_margin_start(-_box_cat->get_width());
+    _box_cat->set_margin_end(_box_cat->get_width());
+    _stack_cat->set_margin_start(_stack_cat->get_width());
+    _stack_cat->set_margin_end(-_stack_cat->get_width());
+    is_overlay_visible = false;
 }
 
-void Window::animate_slide_fade_in() {
-    is_animating = true;
-    _boxCategories->set_margin_end(0);
-    _boxCategories->set_opacity(0.0);
-    _boxCategories->show();
+void Window::ui_full_show() {
+    _box_main->show();
+    _box_main->set_opacity(1.0);
+    _box_cat->set_margin_start(0);
+    _box_cat->set_margin_end(0);
+    _stack_cat->set_margin_start(0);
+    _stack_cat->set_margin_end(0);
+    is_overlay_visible = true;
+}
 
+void Window::ui_hide() {
     int step = 0;
-    const int total_steps = 50;
-    const int max_offset = 800;
+    const int total_steps = 30; // 0.5 seconds
 
-    Glib::signal_timeout().connect(
+    is_animating = true;
+    ui_animation_conn = Glib::signal_timeout().connect(
         [this, step]() mutable -> bool {
             double t = static_cast<double>(step) / total_steps;
-            double ease = 1 - std::pow(1 - t, 3);
+            double ease = t < 0.5
+                ? 4 * t * t * t
+                : 1 - std::pow(-2 * t + 2, 3) / 2;
 
-            // Reverse direction (move left)
-            _boxCategories->set_margin_end(max_offset - static_cast<int>(ease * max_offset));
-            _boxCategories->set_opacity(ease);
+            // slide box left
+            _box_cat->set_margin_start(-ease * _box_cat->get_width());
+            _box_cat->set_margin_end(ease * _box_cat->get_width());
+            // slide stack right
+            _stack_cat->set_margin_start(ease * _stack_cat->get_width());
+            _stack_cat->set_margin_end(-ease * _stack_cat->get_width());
+            // fade out
+            _box_main->set_opacity(1.0 - ease);
 
             step++;
             if (step > total_steps) {
-                _boxCategories->set_margin_end(0);
-                _boxCategories->set_opacity(1.0);
-                is_overlay_visible = true;
+                ui_full_hide();
                 is_animating = false;
                 return false;
             }
             return true;
         },
-        16);
+        16); // 16ms = 60 FPS
+}
+
+void Window::ui_show() {
+    int step = 0;
+    const int total_steps = 30; // 0.5 seconds
+
+    // ui is hidden
+    _box_main->show();
+
+    is_animating = true;
+    ui_animation_conn = Glib::signal_timeout().connect(
+        [this, step]() mutable -> bool {
+            double t = static_cast<double>(step) / total_steps;
+            double ease = t < 0.5
+                ? 4 * t * t * t
+                : 1 - std::pow(-2 * t + 2, 3) / 2;
+
+            // slide box right
+            _box_cat->set_margin_start(-_box_cat->get_width() + ease * _box_cat->get_width());
+            _box_cat->set_margin_end(_box_cat->get_width() - ease * _box_cat->get_width());
+            // slide stack left
+            _stack_cat->set_margin_start(_stack_cat->get_width() - ease * _stack_cat->get_width());
+            _stack_cat->set_margin_end(-_stack_cat->get_width() + ease * _stack_cat->get_width());
+            // fade in
+            _box_main->set_opacity(ease);
+
+            step++;
+            if (step > total_steps) {
+                ui_full_show();
+                is_animating = false;
+                return false;
+            }
+            return true;
+        },
+        16); // 16ms = 60 FPS
 }
