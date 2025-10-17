@@ -16,10 +16,10 @@ class Database {
         DbImage image;
         DbUser user;
         DbVideo video;
-        std::shared_ptr<decltype(initStorage(""))> db;
 
     private:
         std::string file;
+        std::shared_ptr<decltype(initStorage(""))> db;
 };
 
 std::shared_ptr<decltype(initStorage(""))> createDB(std::string file);
