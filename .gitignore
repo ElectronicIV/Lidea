@@ -1,27 +1,38 @@
+# build artifacts
 *.o
 *.a
-*.out
+
+# debug files
 *.gch
-*~
-*.toml
 *.gcda
 *.gcno
-*.ase
-*.ppm
 
 vgcore.*
 
+# ide specific
 .vscode/
 .cache/
-.build/
-.direnv/
-test/
-.envrc
-.clangd
 compile_commands.json
-lidea
+.clangd
 
-# glade specific
-*~
-\#*#
-.\#*
+# nix files
+.direnv/
+.envrc
+
+# CMake specific
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles
+CMakeScripts
+Testing
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps
+CMakeUserPresets.json
+
+# binaries
+a.out
+lidea

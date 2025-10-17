@@ -11,7 +11,11 @@
       default = pkgs.mkShell {
         packages = with pkgs; [
           gnumake
+          cmake
           sqlite
+          curl
+          openssl
+          sysprof
           gst_all_1.gstreamer
           gst_all_1.gst-plugins-base
           gst_all_1.gst-plugins-good
