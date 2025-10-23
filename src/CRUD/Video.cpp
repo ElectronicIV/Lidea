@@ -19,28 +19,41 @@ int DbVideo::InsertVideo(std::string newVideo) {
     if (data == nlohmann::json())
         std::runtime_error("fetch failed\n");
     for (size_t i = 0; i < data["results"].size(); i++) {
-        bool x = std::equal( data["results"].at(i)["title"].begin(),
-            data["results"].at(i)["title"].end(),
-            newVideo.begin(), newVideo.end(), [](unsigned char a, unsigned char b) {
-            return std::tolower(a) == std::tolower(b);});
-        if (x == true)
+        std::string title = data["results"].at(i).value("title", "");
+        bool x = std::equal(
+            title.begin(), title.end(),
+            newVideo.begin(), newVideo.end(),
+            [](unsigned char a, unsigned char b) {
+                return std::tolower(a) == std::tolower(b);});
+        if (x == true) {
             vid = data["results"].at(i);
+            break;
+        }
     }
+    std::string overview = vid.value("overview", "");
+    bool adult = vid.value("adult", false);
+    std::string release_date = vid.value("release_date", "");
+    std::string original_language = vid.value("original_language", "");
+    std::string poster = vid.value("poster_path", "");
+    std::vector<char> posterVec(poster.begin(), poster.end());
+
     Video newVid = {
         1,
         newVideo,
-        data["overview"],
+        overview,
         "",
         true,
         0,
-        data["adult"],
-        data["release_date"],
+        adult,
+        release_date,
         0,
-        data["original_language"],
+        original_language,
         "action",
         false,
         "",
-        data["poster_path"]};
+        posterVec
+    };
+
     return DB->insert<Video>(newVid);
 }
 
