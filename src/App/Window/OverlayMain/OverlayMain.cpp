@@ -66,6 +66,7 @@ void OverlayMain::ui_full_hide() {
     _stack_cat->set_margin_start(_stack_cat->get_width());
     _stack_cat->set_margin_end(-_stack_cat->get_width());
     is_overlay_visible = false;
+    _video_player->activate_buttons();
 }
 
 void OverlayMain::ui_full_show() {
@@ -76,6 +77,7 @@ void OverlayMain::ui_full_show() {
     _stack_cat->set_margin_start(0);
     _stack_cat->set_margin_end(0);
     is_overlay_visible = true;
+    _video_player->deactivate_buttons();
 }
 
 void OverlayMain::ui_hide() {
