@@ -12,8 +12,23 @@
 
 Connexion::Connexion() {
     URL = "https://api.themoviedb.org/3";
+
+    std::ifstream file(".env");
+    if (!file.is_open())
+        throw std::runtime_error(".env file not found");
+    std::string line;
+    while (std::getline(file, line)) {
+        auto pos = line.find('=');
+        if (pos == std::string::npos) continue;
+        std::string key = line.substr(0, pos);
+        std::string value = line.substr(pos + 1);
+        if (!value.empty() && value.front() == '"' && value.back() == '"')
+            value = value.substr(1, value.size() - 2);
+        setenv(key.c_str(), value.c_str(), 1);
+    }
     bearer = std::getenv("BEARER");
 }
+
 
 nlohmann::json Connexion::searchFilmByName(std::string name) {
     auto response = cpr::Get(
