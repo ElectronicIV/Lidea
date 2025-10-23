@@ -106,6 +106,11 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
 
 void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh) {
     g_print("%s%sEnd-Of-Stream reached.%s\n", CYAN, INDENT, RESET);
+    if (pbh->loop) {
+        pbh->seek(0);
+        gst_element_set_state(pbh->playbin, GST_STATE_PLAYING);
+        return;
+    }
     gst_element_set_state(pbh->playbin, GST_STATE_READY);
 }
 

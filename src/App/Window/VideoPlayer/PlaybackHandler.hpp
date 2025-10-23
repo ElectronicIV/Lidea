@@ -42,6 +42,8 @@ private:
     sigc::connection ui_refresh_conn;
     sigc::signal<void()> _signal_state_changed;
 
+    bool loop = false;
+
     // callback for error messages
     static void error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh);
     // Callback for end-of-stream messages
@@ -69,4 +71,5 @@ public:
     VideoTime &get_duration() const { return *duration; }
     VideoTime &get_current() const { return *current; }
     sigc::signal<void()> &signal_state_changed() { return _signal_state_changed; }
+    void toggle_loop() { loop = !loop; }
 };

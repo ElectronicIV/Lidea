@@ -25,6 +25,7 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
     g_assert(btn_playback);
 
     menu = Gio::Menu::create();
+    menu->append("Loop", "app.loop");
     menu->append("Toggle play/pause", "app.toggle_playback");
     menu->append("Stop", "app.stop");
     menu->append("Toggle fullscreen", "app.toggle_fullscreen");
@@ -120,6 +121,13 @@ void VideoPlayer::setup_actions() {
     );
     _app->set_accels_for_action("app.toggle_fullscreen", {"f"});
 
+    _app->add_action(
+        "loop",
+        [this]() {
+            playback_handler->toggle_loop();
+        }
+    );
+    _app->set_accels_for_action("app.loop", {"l"});
 }
 
 
