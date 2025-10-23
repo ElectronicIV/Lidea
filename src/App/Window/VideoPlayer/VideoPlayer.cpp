@@ -77,31 +77,27 @@ void VideoPlayer::toggle_playback() {
 }
 
 void VideoPlayer::setup_actions() {
-    Glib::RefPtr<Gio::SimpleAction> action_play = Gio::SimpleAction::create("toggle_playback");
-    action_play->signal_activate().connect(
-        [this](const Glib::VariantBase&) {
+    _app->add_action(
+        "toggle_playback",
+        [this]() {
             toggle_playback();
         }
     );
-    _app->add_action(action_play);
     _app->set_accels_for_action("app.toggle_playback", {"space"});
 
-    Glib::RefPtr<Gio::SimpleAction> action_stop = Gio::SimpleAction::create("stop");
-    action_stop->signal_activate().connect(
-        [this](const Glib::VariantBase&) {
+    _app->add_action("stop",
+        [this]() {
             stop();
         }
     );
-    _app->add_action(action_stop);
     _app->set_accels_for_action("app.stop", {"s"});
 
-    Glib::RefPtr<Gio::SimpleAction> action_fullscreen = Gio::SimpleAction::create("toggle_fullscreen");
-    action_fullscreen->signal_activate().connect(
-        [this](const Glib::VariantBase&) {
+    _app->add_action(
+        "toggle_fullscreen",
+        [this]() {
             toggle_fullscreen();
         }
     );
-    _app->add_action(action_fullscreen);
     _app->set_accels_for_action("app.toggle_fullscreen", {"f"});
 
 }
