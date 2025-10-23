@@ -11,7 +11,7 @@ class DbVideo {
         DbVideo();
         ~DbVideo() = default;
 
-        int InsertVideo(std::string newVideo);
+        int InsertVideoFromName(std::string newVideo);
         void DeleteVideo(Video &video);
         std::vector<Video> SelectAllVideos();
         Video SelectOneVideo(int videoId);

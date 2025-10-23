@@ -12,7 +12,7 @@ using namespace sqlite_orm;
 
 DbVideo::DbVideo(): connex(Connexion()) {}; 
 
-int DbVideo::InsertVideo(std::string newVideo) {
+int DbVideo::InsertVideoFromName(std::string newVideo) {
     nlohmann::json data = connex.searchFilmByName(newVideo);
     nlohmann::json vid{};
 

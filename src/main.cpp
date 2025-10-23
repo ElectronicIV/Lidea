@@ -9,7 +9,7 @@ int main (int argc, char **argv) {
 
     Glib::RefPtr<App> app = App::create();
     Database db("app.db");
-    db.video.InsertVideo("Shrek");
+    db.video.InsertVideoFromName("Shrek");
     std::cout << db.video.SelectOneVideo(1).description << "\n";
 
     int status = app->run(argc, argv);
