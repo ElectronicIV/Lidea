@@ -7,11 +7,9 @@ class Connexion {
         Connexion();
         ~Connexion() = default;
 
-        nlohmann::json searchByName(std::string name);
+        nlohmann::json searchFilmByName(std::string name);
     private:
        std::string URL;
        std::string bearer;
 
 };
-
-int test(std::string name);

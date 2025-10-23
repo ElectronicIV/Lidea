@@ -1,17 +1,22 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
+#include "../Request/Request.hpp"
 #include "Schema.hpp"
 
 class DbVideo {
     public:
-        DbVideo() = default;
+        DbVideo();
         ~DbVideo() = default;
 
-        int InsertVideo(Video &newVideo);
+        int InsertVideo(std::string newVideo);
         void DeleteVideo(Video &video);
         std::vector<Video> SelectAllVideos();
         Video SelectOneVideo(int videoId);
         void UpdateVideo(Video &video);
+
+    private:
+        Connexion connex;
 };
