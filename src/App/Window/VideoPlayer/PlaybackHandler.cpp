@@ -42,6 +42,8 @@ PlaybackHandler::~PlaybackHandler() {
 }
 
 bool PlaybackHandler::set_uri(const std::string &uri) {
+    duration->invalidate();
+    current->invalidate();
     g_object_set(playbin, "uri", uri.c_str(), NULL);
 
     // Try to preroll (go to PAUSED state)

@@ -23,6 +23,7 @@ public:
         _update(update),
         _playbin(playbin) {}
     bool is_valid() const { return GST_CLOCK_TIME_IS_VALID(_time); }
+    void invalidate() { _time = GST_CLOCK_TIME_NONE; }
     bool fetch() { return _update(_playbin, GST_FORMAT_TIME, &_time); }
     gint64 get() const { return _time; }
     gdouble get_seconds() const { return static_cast<gdouble>(_time) / GST_SECOND; }
