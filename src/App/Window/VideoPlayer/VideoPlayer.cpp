@@ -1,12 +1,14 @@
 #include <iostream>
 
 #include <glibmm.h>
+#include <gtkmm/gestureclick.h>
 
 #include "VideoPlayer.hpp"
 
-VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app):
+VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app, Gtk::Window *window):
     _builder(builder),
-    _app(app) {
+    _app(app),
+    _window(window) {
     // UI elements from builder
     slider = builder->get_object<Gtk::Scale>("video_slider");
     g_assert(slider);
@@ -17,8 +19,34 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
 
     videoArea = builder->get_object<Gtk::Picture>("video_area");
     g_assert(videoArea);
-    toggle_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
-    g_assert(toggle_playback);
+    {
+        Glib::RefPtr<Gtk::GestureClick> gesture = Gtk::GestureClick::create();
+        gesture->signal_pressed().connect(
+            [this](int n_press, double /*x*/, double /*y*/) {
+                static sigc::connection click_timeout;
+
+                // Cancel any pending timeout
+                if (click_timeout.connected())
+                    click_timeout.disconnect();
+
+                // Handle click after user stops spamming
+                click_timeout = Glib::signal_timeout().connect(
+                    [this, n_press]() {
+                        if (n_press & 0x1)
+                            toggle_playback();
+                        if (n_press & 0x2)
+                            toggle_fullscreen();
+                        return false;
+                    },
+                    250 // ms
+                );
+            }
+        );
+        videoArea->add_controller(gesture);
+    }
+
+    btn_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
+    g_assert(btn_playback);
 
     // Video sink
     playback_handler = std::make_unique<PlaybackHandler>(videoArea, [this]() { refresh_ui(); });
@@ -34,15 +62,25 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
     );
 }
 
+void VideoPlayer::toggle_fullscreen() {
+    if (_window->is_fullscreen())
+        _window->unfullscreen();
+    else
+        _window->fullscreen();
+}
+
+void VideoPlayer::toggle_playback() {
+    if (is_playing())
+        pause();
+    else
+        play();
+}
 
 void VideoPlayer::setup_actions() {
     Glib::RefPtr<Gio::SimpleAction> action_play = Gio::SimpleAction::create("toggle_playback");
     action_play->signal_activate().connect(
         [this](const Glib::VariantBase&) {
-            if (is_playing())
-                pause();
-            else
-                play();
+            toggle_playback();
         }
     );
     _app->add_action(action_play);
@@ -56,6 +94,16 @@ void VideoPlayer::setup_actions() {
     );
     _app->add_action(action_stop);
     _app->set_accels_for_action("app.stop", {"s"});
+
+    Glib::RefPtr<Gio::SimpleAction> action_fullscreen = Gio::SimpleAction::create("toggle_fullscreen");
+    action_fullscreen->signal_activate().connect(
+        [this](const Glib::VariantBase&) {
+            toggle_fullscreen();
+        }
+    );
+    _app->add_action(action_fullscreen);
+    _app->set_accels_for_action("app.toggle_fullscreen", {"f"});
+
 }
 
 
@@ -66,15 +114,15 @@ VideoPlayer::~VideoPlayer() {
 
 void VideoPlayer::play()  {
     playback_handler->state_play();
-    toggle_playback->set_icon_name("media-playback-start"); // ▶️
+    btn_playback->set_icon_name("media-playback-start"); // ▶️
 }
 void VideoPlayer::pause() {
     playback_handler->state_pause();
-    toggle_playback->set_icon_name("media-playback-pause"); // ⏸️
+    btn_playback->set_icon_name("media-playback-pause"); // ⏸️
 }
 void VideoPlayer::stop()  {
     playback_handler->state_stop();
-    toggle_playback->set_icon_name("media-playback-start"); // ▶️
+    btn_playback->set_icon_name("media-playback-start"); // ▶️
 }
 
 bool VideoPlayer::is_playing() const { return playback_handler->is_playing(); }

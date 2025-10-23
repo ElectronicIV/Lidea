@@ -8,7 +8,7 @@ bool Window::on_close_request() {
 }
 
 void Window::init() {
-    _player = std::make_unique<VideoPlayer>(_builder, _app);
+    _player = std::make_unique<VideoPlayer>(_builder, _app, this);
     _overlay_main = std::make_unique<OverlayMain>(_builder, this);
 
     Glib::RefPtr<Gtk::Button> button_quit = _builder->get_object<Gtk::Button>("button_quit");
