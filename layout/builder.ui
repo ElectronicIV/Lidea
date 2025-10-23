@@ -194,6 +194,11 @@
                     <property name="child">
                       <object class="GtkFrame">
                         <property name="label">Movies</property>
+                        <child>
+                          <object class="GtkListView" id="list_movies">
+                            <property name="orientation">vertical</property>
+                          </object>
+                        </child>
                       </object>
                     </property>
                     <property name="name">stack_page_movies</property>

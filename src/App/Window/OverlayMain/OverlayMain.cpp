@@ -1,3 +1,5 @@
+#include <cstdlib>
+#include <string>
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/eventcontrollerkey.h>
@@ -5,6 +7,7 @@
 #include <glibmm.h>
 
 #include "OverlayMain.hpp"
+#include "ListCategory.hpp"
 
 OverlayMain::OverlayMain(
     const Glib::RefPtr<Gtk::Builder>& builder,
@@ -20,6 +23,10 @@ OverlayMain::OverlayMain(
     _stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories");
     g_assert(_stack_cat);
     _stack_cat->init();
+
+    std::string home_path = std::getenv("HOME");
+    ListCategory category_movies(_builder, "list_movies");
+    category_movies.populate_files(home_path + "/Videos");
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();
