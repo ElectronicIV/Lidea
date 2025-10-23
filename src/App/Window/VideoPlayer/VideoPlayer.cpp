@@ -4,6 +4,7 @@
 #include <gtkmm/gestureclick.h>
 
 #include "VideoPlayer.hpp"
+#include "gdk/gdk.h"
 
 VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app, Gtk::Window *window):
     _builder(builder),
@@ -22,6 +23,13 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
 
     btn_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
     g_assert(btn_playback);
+
+    menu = Gio::Menu::create();
+    menu->append("Toggle play/pause", "app.toggle_playback");
+    menu->append("Stop", "app.stop");
+    menu->append("Toggle fullscreen", "app.toggle_fullscreen");
+    popover_menu.set_menu_model(menu);
+    popover_menu.set_parent(*videoArea);
 
     // Video sink
     playback_handler = std::make_unique<PlaybackHandler>(videoArea, [this]() { refresh_ui(); });
@@ -77,6 +85,18 @@ void VideoPlayer::setup_actions() {
         );
         videoArea->add_controller(gesture);
     }
+    {
+        Glib::RefPtr<Gtk::GestureClick> gesture = Gtk::GestureClick::create();
+        gesture->set_button(GDK_BUTTON_SECONDARY);
+        gesture->signal_pressed().connect(
+            [this](int /*n_press*/, double x, double y) {
+                popover_menu.set_pointing_to(Gdk::Rectangle{static_cast<int>(x), static_cast<int>(y), 1, 1});
+                popover_menu.popup();
+            }
+        );
+        videoArea->add_controller(gesture);
+    }
+
     _app->add_action(
         "toggle_playback",
         [this]() {

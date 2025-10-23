@@ -6,10 +6,11 @@
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/application.h>
 #include <gtkmm/builder.h>
-#include "gtkmm/button.h"
+#include <gtkmm/button.h>
+#include <gtkmm/popovermenu.h>
 #include <gtkmm/picture.h>
 #include <gtkmm/scale.h>
-#include "gtkmm/window.h"
+#include <gtkmm/window.h>
 #pragma GCC diagnostic pop
 
 #include "PlaybackHandler.hpp"
@@ -26,6 +27,8 @@ private:
     Glib::RefPtr<Gtk::Picture> videoArea;
     Glib::RefPtr<Gtk::Scale> slider;
     Glib::RefPtr<Gtk::Button> btn_playback;
+    Glib::RefPtr<Gio::Menu> menu;
+    Gtk::PopoverMenu popover_menu;
 
     void toggle_fullscreen();
     void toggle_playback();
