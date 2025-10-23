@@ -34,7 +34,6 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
 
     // Video sink
     playback_handler = std::make_unique<PlaybackHandler>(videoArea, [this]() { refresh_ui(); });
-    playback_handler->set_uri("file:///home/electronicv/Videos/Kita Ikuyo dances to doodle song.mkv");
 
     // Actions for playback control
     setup_actions();
@@ -149,8 +148,11 @@ void VideoPlayer::stop()  {
     btn_playback->set_icon_name("media-playback-start"); // ▶️
 }
 
-bool VideoPlayer::is_playing() const { return playback_handler->is_playing(); }
+void VideoPlayer::set_uri(const std::string& uri) {
+    playback_handler->set_uri(uri);
+}
 
+bool VideoPlayer::is_playing() const { return playback_handler->is_playing(); }
 
 bool VideoPlayer::refresh_ui() {
     if (!playback_handler->is_playing())

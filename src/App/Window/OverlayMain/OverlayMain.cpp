@@ -1,5 +1,5 @@
-#include <cstdlib>
-#include <string>
+#include <iostream>
+
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/eventcontrollerkey.h>
@@ -11,9 +11,11 @@
 
 OverlayMain::OverlayMain(
     const Glib::RefPtr<Gtk::Builder>& builder,
-    Gtk::ApplicationWindow *window):
+    Gtk::ApplicationWindow *window,
+    std::shared_ptr<VideoPlayer> video_player):
     _builder(builder),
-    _window(window) {
+    _window(window),
+    _video_player(video_player) {
     _box_main = _builder->get_object<Gtk::Box>("box_main");
     g_assert(_box_main);
 
@@ -25,8 +27,18 @@ OverlayMain::OverlayMain(
     _stack_cat->init();
 
     std::string home_path = std::getenv("HOME");
-    ListCategory category_movies(_builder, "list_movies");
-    category_movies.populate_files(home_path + "/Videos");
+    _category_movies = std::make_unique<ListCategory>(
+        _builder,
+        "list_movies",
+        [this](const std::string& uri) {
+            std::cerr << "Playing movie: " << uri << std::endl;
+            _video_player->stop();
+            _video_player->set_uri(uri);
+            _video_player->play();
+            ui_hide();
+        }
+    );
+    _category_movies->populate_files(home_path + "/Videos");
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();

@@ -1,15 +1,15 @@
 #include "Window.hpp"
 
 bool Window::on_close_request() {
-    _player.reset();
     _overlay_main.reset();
+    _player.reset();
     _app->quit();
     return false;
 }
 
 void Window::init() {
     _player = std::make_unique<VideoPlayer>(_builder, _app, this);
-    _overlay_main = std::make_unique<OverlayMain>(_builder, this);
+    _overlay_main = std::make_unique<OverlayMain>(_builder, this, _player);
 
     Glib::RefPtr<Gtk::Button> button_quit = _builder->get_object<Gtk::Button>("button_quit");
     g_assert(button_quit);
@@ -18,5 +18,4 @@ void Window::init() {
     });
 
     show();
-    _player->play();
 }

@@ -8,11 +8,13 @@
 #include <gtkmm/noselection.h>
 #pragma GCC diagnostic pop
 
-#include <iostream>
-
 #include "ListCategory.hpp"
 
-ListCategory::ListCategory(const Glib::RefPtr<Gtk::Builder>& builder, std::string category_name) {
+ListCategory::ListCategory(
+    const Glib::RefPtr<Gtk::Builder>& builder,
+    std::string category_name,
+    std::function<void(const std::string&)> on_item_activated):
+    _on_item_activated(on_item_activated) {
     _list_view = builder->get_object<Gtk::ListView>(category_name);
     g_assert(_list_view);
 
@@ -41,14 +43,14 @@ ListCategory::ListCategory(const Glib::RefPtr<Gtk::Builder>& builder, std::strin
     });
 
     // Bind data
-    _factory->signal_bind().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
+    _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem>& item) {
         Glib::RefPtr<ListEntry> entry = std::dynamic_pointer_cast<ListEntry>(item->get_item());
         g_assert(entry);
         Gtk::Button *button = dynamic_cast<Gtk::Button*>(item->get_child());
         g_assert(button);
         button->signal_clicked().connect(
-            [entry]() {
-                std::cout << "Clicked: " << entry->get_name() << std::endl;
+            [this, entry]() {
+                _on_item_activated(entry->get_uri());
             }
         );
         Gtk::Box *box = dynamic_cast<Gtk::Box*>(button->get_child());
@@ -81,6 +83,8 @@ ListCategory::ListCategory(const Glib::RefPtr<Gtk::Builder>& builder, std::strin
     _list_view->set_factory(_factory);
 }
 
+ListCategory::~ListCategory() = default;
+
 void ListCategory::populate_files(const std::filesystem::path& path) {
     _store->remove_all();
     for (const std::filesystem::directory_entry& f : std::filesystem::directory_iterator(path))
@@ -88,7 +92,7 @@ void ListCategory::populate_files(const std::filesystem::path& path) {
             _store->append(
                 ListEntry::create(
                     f.path().filename().string(),
-                    f.path().string(),
+                    "file://" + f.path().string(),
                     std::filesystem::file_size(f.path())
                 )
             );

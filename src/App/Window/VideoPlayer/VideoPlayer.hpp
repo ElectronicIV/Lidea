@@ -40,6 +40,7 @@ public:
     void pause();
     void stop();
     void seek();
+    void set_uri(const std::string& uri);
 
     void setup_actions();
     bool is_playing() const;
