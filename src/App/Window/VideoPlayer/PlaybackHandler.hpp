@@ -60,12 +60,20 @@ public:
     void state_pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
     void state_stop() { gst_element_set_state(playbin, GST_STATE_READY); }
     void state_null() { gst_element_set_state(playbin, GST_STATE_NULL); }
-    void seek(gdouble value) {
+    void seek(gdouble seconds) {
         gst_element_seek_simple(
             playbin,
             GST_FORMAT_TIME,
             static_cast<GstSeekFlags>(GST_SEEK_FLAG_FLUSH), // add GST_SEEK_FLAG_KEY_UNIT to seek to keyframes only
-            static_cast<gint64>(value * GST_SECOND)
+            static_cast<gint64>(seconds * GST_SECOND)
+        );
+    }
+    void seek(gint64 time_ns) {
+        gst_element_seek_simple(
+            playbin,
+            GST_FORMAT_TIME,
+            static_cast<GstSeekFlags>(GST_SEEK_FLAG_FLUSH), // add GST_SEEK_FLAG_KEY_UNIT to seek to keyframes only
+            time_ns
         );
     }
     bool is_playing() const { return state == GST_STATE_PLAYING; }

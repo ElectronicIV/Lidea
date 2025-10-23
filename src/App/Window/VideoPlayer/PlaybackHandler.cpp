@@ -1,4 +1,5 @@
 #include "PlaybackHandler.hpp"
+#include "glib.h"
 
 PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::function<void()> on_state_changed) {
     _signal_state_changed.connect(on_state_changed);
@@ -109,7 +110,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
 void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh) {
     g_print("%s%sEnd-Of-Stream reached.%s\n", CYAN, INDENT, RESET);
     if (pbh->loop) {
-        pbh->seek(0);
+        pbh->seek(static_cast<gint64>(0));
         gst_element_set_state(pbh->playbin, GST_STATE_PLAYING);
         return;
     }

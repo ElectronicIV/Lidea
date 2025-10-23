@@ -127,6 +127,35 @@ void VideoPlayer::setup_actions() {
         }
     );
     _app->set_accels_for_action("app.loop", {"l"});
+
+    _app->add_action(
+        "forward",
+        [this]() {
+            if (!playback_handler->get_current().fetch())
+                return;
+            const gint64 current = playback_handler->get_current().get();
+            playback_handler->seek(current + 5 * GST_SECOND);
+            slider->set_value(static_cast<gdouble>(current + 5 * GST_SECOND) / GST_SECOND);
+        }
+    );
+    _app->set_accels_for_action("app.forward", {"Right"});
+
+    _app->add_action(
+        "rewind",
+        [this]() {
+            if (!playback_handler->get_current().fetch())
+                return;
+            const gint64 current = playback_handler->get_current().get();
+            if (current < 5 * GST_SECOND) {
+                playback_handler->seek(static_cast<gint64>(0));
+                slider->set_value(0);
+            } else {
+                playback_handler->seek(current - 5 * GST_SECOND);
+                slider->set_value(static_cast<gdouble>(current - 5 * GST_SECOND) / GST_SECOND);
+            }
+        }
+    );
+    _app->set_accels_for_action("app.rewind", {"Left"});
 }
 
 
@@ -181,7 +210,6 @@ void VideoPlayer::seek() {
     if (!slider)
         return;
     const gdouble value = slider->get_value();
-    std::cerr << "Seeking to " << value << " seconds" << std::endl;
     playback_handler->seek(value);
 }
 
