@@ -19,31 +19,6 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
 
     videoArea = builder->get_object<Gtk::Picture>("video_area");
     g_assert(videoArea);
-    {
-        Glib::RefPtr<Gtk::GestureClick> gesture = Gtk::GestureClick::create();
-        gesture->signal_pressed().connect(
-            [this](int n_press, double /*x*/, double /*y*/) {
-                static sigc::connection click_timeout;
-
-                // Cancel any pending timeout
-                if (click_timeout.connected())
-                    click_timeout.disconnect();
-
-                // Handle click after user stops spamming
-                click_timeout = Glib::signal_timeout().connect(
-                    [this, n_press]() {
-                        if (n_press & 0x1)
-                            toggle_playback();
-                        if (n_press & 0x2)
-                            toggle_fullscreen();
-                        return false;
-                    },
-                    250 // ms
-                );
-            }
-        );
-        videoArea->add_controller(gesture);
-    }
 
     btn_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
     g_assert(btn_playback);
@@ -77,6 +52,31 @@ void VideoPlayer::toggle_playback() {
 }
 
 void VideoPlayer::setup_actions() {
+    {
+        Glib::RefPtr<Gtk::GestureClick> gesture = Gtk::GestureClick::create();
+        gesture->signal_pressed().connect(
+            [this](int n_press, double /*x*/, double /*y*/) {
+                static sigc::connection click_timeout;
+
+                // Cancel any pending timeout
+                if (click_timeout.connected())
+                    click_timeout.disconnect();
+
+                // Handle click after user stops spamming
+                click_timeout = Glib::signal_timeout().connect(
+                    [this, n_press]() {
+                        if (n_press & 0x1)
+                            toggle_playback();
+                        if (n_press & 0x2)
+                            toggle_fullscreen();
+                        return false;
+                    },
+                    250 // ms
+                );
+            }
+        );
+        videoArea->add_controller(gesture);
+    }
     _app->add_action(
         "toggle_playback",
         [this]() {
