@@ -10,16 +10,7 @@
 #include "OverlayMain.hpp"
 #include "ListCategory.hpp"
 
-OverlayMain::OverlayMain(
-    const Glib::RefPtr<Gtk::Builder>& builder,
-    Gtk::ApplicationWindow *window,
-    std::shared_ptr<VideoPlayer> video_player):
-    _builder(builder),
-    _window(window),
-    _video_player(video_player) {
-    _box_main = _builder->get_object<Gtk::Box>("box_main");
-    g_assert(_box_main);
-
+void OverlayMain::init() {
     _box_cat = _builder->get_object<Gtk::Box>("box_categories");
     g_assert(_box_cat);
 
@@ -76,8 +67,8 @@ OverlayMain::OverlayMain(
 }
 
 void OverlayMain::ui_full_hide() {
-    _box_main->hide();
-    _box_main->set_opacity(0.0);
+    hide();
+    set_opacity(0.0);
     _box_cat->set_margin_start(-_box_cat->get_width());
     _box_cat->set_margin_end(_box_cat->get_width());
     _stack_cat->set_margin_start(_stack_cat->get_width());
@@ -88,8 +79,8 @@ void OverlayMain::ui_full_hide() {
 }
 
 void OverlayMain::ui_full_show() {
-    _box_main->show();
-    _box_main->set_opacity(1.0);
+    show();
+    set_opacity(1.0);
     _box_cat->set_margin_start(0);
     _box_cat->set_margin_end(0);
     _stack_cat->set_margin_start(0);
@@ -122,7 +113,7 @@ void OverlayMain::ui_hide() {
             // video control fade in
             _video_player->set_ui_opacity(ease);
             // fade out
-            _box_main->set_opacity(1.0 - ease);
+            set_opacity(1.0 - ease);
 
             step++;
             if (step > total_steps) {
@@ -140,7 +131,7 @@ void OverlayMain::ui_show() {
     const int total_steps = 30; // 0.5 seconds
 
     // ui is hidden
-    _box_main->show();
+    show();
 
     is_animating = true;
     ui_animation_conn = Glib::signal_timeout().connect(
@@ -159,7 +150,7 @@ void OverlayMain::ui_show() {
             // video control fade out
             _video_player->set_ui_opacity(1.0 - ease);
             // fade in
-            _box_main->set_opacity(ease);
+            set_opacity(ease);
 
             step++;
             if (step > total_steps) {

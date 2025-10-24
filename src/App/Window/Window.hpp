@@ -14,8 +14,8 @@ class Window : public Gtk::ApplicationWindow {
 private:
     Glib::RefPtr<Gtk::Builder> _builder;
     Gtk::Application *_app;
-    std::shared_ptr<VideoPlayer> _player;
-    std::unique_ptr<OverlayMain> _overlay_main;
+    std::shared_ptr<VideoPlayer> player;
+    OverlayMain *overlay_main;
 
     bool on_close_request() override;
 
@@ -28,7 +28,7 @@ public:
     ~Window() = default;
 
     VideoPlayer* get_video_player() const {
-        return _player.get();
+        return player.get();
     }
 
     void init();

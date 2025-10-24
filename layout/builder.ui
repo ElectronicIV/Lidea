@@ -7,9 +7,9 @@
     <property name="default-height">600</property>
     <property name="default-width">800</property>
     <child>
-      <object class="GtkOverlay" id="overlay_main">
+      <object class="GtkOverlay">
         <child>
-          <object class="GtkOverlay" id="overlay_video">
+          <object class="GtkOverlay">
             <child type="overlay">
               <object class="GtkBox" id="video_control_bar">
                 <property name="valign">end</property>
