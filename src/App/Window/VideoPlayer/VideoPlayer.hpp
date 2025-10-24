@@ -45,7 +45,4 @@ public:
     void setup_actions();
     bool is_playing() const;
     bool refresh_ui();
-
-    void activate_buttons();
-    void deactivate_buttons();
 };

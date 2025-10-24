@@ -212,13 +212,3 @@ void VideoPlayer::seek() {
     const gdouble value = slider->get_value();
     playback_handler->seek(value);
 }
-
-void VideoPlayer::deactivate_buttons() {
-    btn_playback->set_sensitive(false);
-    slider->set_sensitive(false);
-}
-
-void VideoPlayer::activate_buttons() {
-    btn_playback->set_sensitive();
-    slider->set_sensitive();
-}

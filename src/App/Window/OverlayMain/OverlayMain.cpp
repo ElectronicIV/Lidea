@@ -90,7 +90,6 @@ void OverlayMain::ui_full_hide() {
     is_overlay_visible = false;
     _video_control_bar->show();
     _video_control_bar->set_opacity(1.0);
-    // _video_player->activate_buttons();
 }
 
 void OverlayMain::ui_full_show() {
@@ -103,7 +102,6 @@ void OverlayMain::ui_full_show() {
     is_overlay_visible = true;
     _video_control_bar->hide();
     _video_control_bar->set_opacity(0.0);
-    //_video_player->deactivate_buttons();
 }
 
 void OverlayMain::ui_hide() {
