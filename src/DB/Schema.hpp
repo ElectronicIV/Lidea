@@ -1,6 +1,5 @@
 #pragma once
 
-#include <memory>
 #include <string>
 
 #pragma GCC diagnostic push
@@ -11,6 +10,7 @@
 #pragma GCC diagnostic ignored "-Wundef"
 #include "sqlite_orm/sqlite_orm.h"
 #pragma GCC diagnostic pop
+
 using namespace sqlite_orm;
 
 struct Audio {
@@ -40,12 +40,17 @@ struct Image {
     int view_count;
 };
 
-struct User {
+struct Languages {
     int id;
     std::string name;
-    std::string password;
-    std::string languages;
-    std::string PATH;
+};
+
+struct Category {
+    int id;
+    std::string name;
+    std::string icon;
+    bool isLocal;
+    std::string uri;
 };
 
 struct Video {
@@ -63,18 +68,24 @@ struct Video {
     bool subtitles;
     std::string duration;
     std::vector<char> preview;
+
+    __attribute__((noinline)) ~Video() = default;
 };
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winline"
 inline auto initStorage(const std::string &path) {
     return make_storage(path,
-        make_table("users",
-            make_column("id", &User::id, primary_key().autoincrement()),
-            make_column("name", &User::name),
-            make_column("password", &User::password),
-            make_column("languages", &User::languages),
-            make_column("PATH", &User::PATH)
+        make_table("languages",
+            make_column("id", &Languages::id, primary_key().autoincrement()),
+            make_column("name", &Languages::name)
+        ),
+        make_table("categories",
+            make_column("id", &Category::id, primary_key().autoincrement()),
+            make_column("name", &Category::name),
+            make_column("icon", &Category::icon),
+            make_column("is_local", &Category::isLocal),
+            make_column("uri", &Category::uri)
         ),
         make_table("videos",
             make_column("id", &Video::id, primary_key().autoincrement()),

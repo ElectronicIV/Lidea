@@ -6,11 +6,11 @@
 #include "nlohmann/json_fwd.hpp"
 
 #include "Video.hpp"
-#include "CRUD/Schema.hpp"
+#include "Schema.hpp"
 
 using namespace sqlite_orm;
 
-DbVideo::DbVideo(): TMDB_conn(Connexion("https://api.themoviedb.org/3")) {}; 
+DbVideo::DbVideo(): TMDB_conn(Connexion("https://api.themoviedb.org/3")) {};
 
 int DbVideo::InsertVideoFromName(std::string newVideo) {
     auto data = TMDB_conn.searchFilmByName(newVideo);

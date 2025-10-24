@@ -16,6 +16,7 @@ Database::Database(std::string filename): file(filename) {
     DB->sync_schema();
     audio = DbAudio();
     image = DbImage();
-    user = DbUser();
     video = DbVideo();
 }
+
+Database::~Database() = default;

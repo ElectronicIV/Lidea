@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "Audio.hpp"
-#include "CRUD/Schema.hpp"
+#include "Schema.hpp"
 
 using namespace sqlite_orm;
 
