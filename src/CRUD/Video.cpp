@@ -10,13 +10,13 @@
 
 using namespace sqlite_orm;
 
-DbVideo::DbVideo(): connex(Connexion()) {}; 
+DbVideo::DbVideo(): TMDB_conn(Connexion("https://api.themoviedb.org/3")) {}; 
 
 int DbVideo::InsertVideoFromName(std::string newVideo) {
-    nlohmann::json data = connex.searchFilmByName(newVideo);
+    nlohmann::json data = TMDB_conn.searchFilmByName(newVideo);
     nlohmann::json vid{};
 
-    if (data == nlohmann::json())
+        if (!data.contains("track") || data["track"].is_null())
         std::runtime_error("fetch failed\n");
     for (size_t i = 0; i < data["results"].size(); i++) {
         std::string title = data["results"].at(i).value("title", "");

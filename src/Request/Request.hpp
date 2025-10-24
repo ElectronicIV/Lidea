@@ -4,10 +4,11 @@
 
 class Connexion {
     public:
-        Connexion();
+        Connexion(std::string baseURL);
         ~Connexion() = default;
 
         nlohmann::json searchFilmByName(std::string name);
+        nlohmann::json searchMusicByName(std::string name);
     private:
        std::string URL;
        std::string bearer;

@@ -10,8 +10,8 @@
 #include "Request.hpp"
 #include "nlohmann/json_fwd.hpp"
 
-Connexion::Connexion() {
-    URL = "https://api.themoviedb.org/3";
+Connexion::Connexion(std::string baseURL) {
+    URL = baseURL;
 
     std::ifstream file(".env");
     if (!file.is_open())
@@ -31,6 +31,9 @@ Connexion::Connexion() {
 
 
 nlohmann::json Connexion::searchFilmByName(std::string name) {
+    for (size_t i = 0; i < name.size(); i++)
+        if (name[i] == ' ')
+            name[i] = 20;
     auto response = cpr::Get(
         cpr::Url{URL + "/search/movie?query=" + name},
         cpr::Header{
@@ -38,6 +41,24 @@ nlohmann::json Connexion::searchFilmByName(std::string name) {
             {"Accept", "application/json"}
         }
     );
+    if (response.error) {
+        std::cerr << "Request error: " << response.error.message << std::endl;
+        return nlohmann::json();
+    }
+    if (response.status_code != 200) {
+        std::cerr << "HTTP error: " << response.status_code << std::endl;
+        std::cerr << "Response text: " << response.text << std::endl;
+        return nlohmann::json();
+    }
+    return nlohmann::json::parse(response.text);
+}
+
+nlohmann::json Connexion::searchMusicByName(std::string name) {
+    for (size_t i = 0; i < name.size(); i++)
+        if (name[i] == ' ')
+            name[i] = 20;
+    auto response = cpr::Get(
+        cpr::Url{URL + "/searchtrack.php?t=" + name});
     if (response.error) {
         std::cerr << "Request error: " << response.error.message << std::endl;
         return nlohmann::json();

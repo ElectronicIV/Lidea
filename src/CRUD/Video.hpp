@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "../Request/Request.hpp"
+#include "src/Request/Request.hpp"
 #include "Schema.hpp"
 
 class DbVideo {
@@ -18,5 +18,5 @@ class DbVideo {
         void UpdateVideo(Video &video);
 
     private:
-        Connexion connex;
+        Connexion TMDB_conn;
 };
