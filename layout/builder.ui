@@ -210,6 +210,28 @@
                     <property name="child">
                       <object class="GtkFrame">
                         <property name="label">Series</property>
+                        <child>
+                          <object class="GtkBox">
+                            <property name="hexpand">True</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">checkbox-symbolic</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label">movie title</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="halign">end</property>
+                                <property name="hexpand">True</property>
+                                <property name="label">12mb</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
                       </object>
                     </property>
                     <property name="name">stack_page_series</property>
@@ -239,89 +261,189 @@
                 <child>
                   <object class="GtkStackPage">
                     <property name="child">
-                      <object class="GtkFrame">
-                        <property name="label">System</property>
+                      <object class="GtkStack" id="stack_system">
                         <child>
-                          <object class="GtkBox">
-                            <property name="margin-bottom">136</property>
-                            <property name="margin-top">32</property>
-                            <property name="orientation">vertical</property>
-                            <child>
-                              <object class="GtkBox">
-                                <property name="homogeneous">True</property>
-                                <property name="margin-end">16</property>
-                                <property name="margin-start">16</property>
-                                <property name="spacing">16</property>
+                          <object class="GtkStackPage">
+                            <property name="child">
+                              <object class="GtkFrame">
+                                <property name="label">System</property>
                                 <child>
-                                  <object class="GtkAspectFrame">
-                                    <property name="obey-child">False</property>
-                                    <property name="ratio">1.75</property>
+                                  <object class="GtkBox">
+                                    <property name="margin-bottom">136</property>
+                                    <property name="margin-top">32</property>
+                                    <property name="orientation">vertical</property>
                                     <child>
-                                      <object class="GtkButton">
+                                      <object class="GtkBox">
+                                        <property name="homogeneous">True</property>
+                                        <property name="margin-end">16</property>
+                                        <property name="margin-start">16</property>
+                                        <property name="spacing">16</property>
                                         <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">vertical</property>
+                                          <object class="GtkAspectFrame">
+                                            <property name="obey-child">False</property>
+                                            <property name="ratio">1.75</property>
                                             <child>
-                                              <object class="GtkPicture">
-                                                <property name="file">folder.png</property>
+                                              <object class="GtkButton">
+                                                <child>
+                                                  <object class="GtkBox">
+                                                    <property name="orientation">vertical</property>
+                                                    <child>
+                                                      <object class="GtkPicture">
+                                                        <property name="file">folder.png</property>
+                                                      </object>
+                                                    </child>
+                                                    <child>
+                                                      <object class="GtkLabel">
+                                                        <property name="justify">center</property>
+                                                        <property name="label">Stored Data</property>
+                                                      </object>
+                                                    </child>
+                                                  </object>
+                                                </child>
                                               </object>
                                             </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkAspectFrame">
+                                            <property name="obey-child">False</property>
+                                            <property name="ratio">1.75</property>
                                             <child>
-                                              <object class="GtkLabel">
-                                                <property name="justify">center</property>
-                                                <property name="label">Stored Data</property>
+                                              <object class="GtkButton">
+                                                <child>
+                                                  <object class="GtkBox">
+                                                    <property name="orientation">vertical</property>
+                                                    <child>
+                                                      <object class="GtkPicture">
+                                                        <property name="file">settings.png</property>
+                                                      </object>
+                                                    </child>
+                                                    <child>
+                                                      <object class="GtkLabel">
+                                                        <property name="justify">center</property>
+                                                        <property name="label">system Info</property>
+                                                      </object>
+                                                    </child>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkAspectFrame">
+                                            <property name="obey-child">False</property>
+                                            <property name="ratio">1.75</property>
+                                            <child>
+                                              <object class="GtkButton">
+                                                <child>
+                                                  <object class="GtkBox">
+                                                    <property name="orientation">vertical</property>
+                                                    <child>
+                                                      <object class="GtkPicture">
+                                                        <property name="file">file.png</property>
+                                                      </object>
+                                                    </child>
+                                                    <child>
+                                                      <object class="GtkLabel">
+                                                        <property name="justify">center</property>
+                                                        <property name="label">Log</property>
+                                                      </object>
+                                                    </child>
+                                                  </object>
+                                                </child>
                                               </object>
                                             </child>
                                           </object>
                                         </child>
                                       </object>
                                     </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkAspectFrame">
-                                    <property name="obey-child">False</property>
-                                    <property name="ratio">1.75</property>
                                     <child>
-                                      <object class="GtkButton">
+                                      <object class="GtkLabel">
+                                        <property name="label">Settings</property>
+                                        <property name="valign">center</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="homogeneous">True</property>
+                                        <property name="margin-end">16</property>
+                                        <property name="margin-start">16</property>
+                                        <property name="spacing">16</property>
                                         <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">vertical</property>
+                                          <object class="GtkAspectFrame">
+                                            <property name="obey-child">False</property>
+                                            <property name="ratio">1.75</property>
                                             <child>
-                                              <object class="GtkPicture">
-                                                <property name="file">settings.png</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkLabel">
-                                                <property name="justify">center</property>
-                                                <property name="label">system Info</property>
+                                              <object class="GtkButton">
+                                                <child>
+                                                  <object class="GtkBox">
+                                                    <property name="orientation">vertical</property>
+                                                    <child>
+                                                      <object class="GtkPicture">
+                                                        <property name="file">player.png</property>
+                                                      </object>
+                                                    </child>
+                                                    <child>
+                                                      <object class="GtkLabel">
+                                                        <property name="justify">center</property>
+                                                        <property name="label">Player</property>
+                                                      </object>
+                                                    </child>
+                                                  </object>
+                                                </child>
                                               </object>
                                             </child>
                                           </object>
                                         </child>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkAspectFrame">
-                                    <property name="obey-child">False</property>
-                                    <property name="ratio">1.75</property>
-                                    <child>
-                                      <object class="GtkButton">
                                         <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">vertical</property>
+                                          <object class="GtkAspectFrame">
+                                            <property name="obey-child">False</property>
+                                            <property name="ratio">1.75</property>
                                             <child>
-                                              <object class="GtkPicture">
-                                                <property name="file">file.png</property>
+                                              <object class="GtkButton">
+                                                <child>
+                                                  <object class="GtkBox">
+                                                    <property name="orientation">vertical</property>
+                                                    <child>
+                                                      <object class="GtkPicture">
+                                                        <property name="file">media.png</property>
+                                                      </object>
+                                                    </child>
+                                                    <child>
+                                                      <object class="GtkLabel">
+                                                        <property name="justify">center</property>
+                                                        <property name="label">Media</property>
+                                                      </object>
+                                                    </child>
+                                                  </object>
+                                                </child>
                                               </object>
                                             </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkAspectFrame">
+                                            <property name="obey-child">False</property>
+                                            <property name="ratio">1.75</property>
                                             <child>
-                                              <object class="GtkLabel">
-                                                <property name="justify">center</property>
-                                                <property name="label">Log</property>
+                                              <object class="GtkButton" id="button_system_profiles">
+                                                <child>
+                                                  <object class="GtkBox">
+                                                    <property name="orientation">vertical</property>
+                                                    <child>
+                                                      <object class="GtkPicture">
+                                                        <property name="file">profiles.png</property>
+                                                      </object>
+                                                    </child>
+                                                    <child>
+                                                      <object class="GtkLabel">
+                                                        <property name="justify">center</property>
+                                                        <property name="label">Profiles</property>
+                                                      </object>
+                                                    </child>
+                                                  </object>
+                                                </child>
                                               </object>
                                             </child>
                                           </object>
@@ -331,99 +453,57 @@
                                   </object>
                                 </child>
                               </object>
-                            </child>
-                            <child>
-                              <object class="GtkLabel">
-                                <property name="label">Settings</property>
-                                <property name="valign">center</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkBox">
-                                <property name="homogeneous">True</property>
-                                <property name="margin-end">16</property>
-                                <property name="margin-start">16</property>
-                                <property name="spacing">16</property>
+                            </property>
+                            <property name="name">stack_page_system_main</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="child">
+                              <object class="GtkFrame">
+                                <property name="label">System/profiles</property>
                                 <child>
-                                  <object class="GtkAspectFrame">
-                                    <property name="obey-child">False</property>
-                                    <property name="ratio">1.75</property>
+                                  <object class="GtkBox">
+                                    <property name="margin-bottom">16</property>
+                                    <property name="margin-end">16</property>
+                                    <property name="margin-start">16</property>
+                                    <property name="margin-top">16</property>
+                                    <property name="orientation">vertical</property>
                                     <child>
-                                      <object class="GtkButton">
+                                      <object class="GtkLabel">
+                                        <property name="halign">start</property>
+                                        <property name="label">Video path</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="spacing">16</property>
                                         <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">vertical</property>
-                                            <child>
-                                              <object class="GtkPicture">
-                                                <property name="file">player.png</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkLabel">
-                                                <property name="justify">center</property>
-                                                <property name="label">Player</property>
-                                              </object>
-                                            </child>
+                                          <object class="GtkEntry" id="system_profiles_path">
+                                            <property name="hexpand">True</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="button_system_profiles_path_update">
+                                            <property name="label">update</property>
                                           </object>
                                         </child>
                                       </object>
                                     </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkAspectFrame">
-                                    <property name="obey-child">False</property>
-                                    <property name="ratio">1.75</property>
                                     <child>
-                                      <object class="GtkButton">
-                                        <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">vertical</property>
-                                            <child>
-                                              <object class="GtkPicture">
-                                                <property name="file">media.png</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkLabel">
-                                                <property name="justify">center</property>
-                                                <property name="label">Media</property>
-                                              </object>
-                                            </child>
-                                          </object>
-                                        </child>
-                                      </object>
-                                    </child>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkAspectFrame">
-                                    <property name="obey-child">False</property>
-                                    <property name="ratio">1.75</property>
-                                    <child>
-                                      <object class="GtkButton">
-                                        <child>
-                                          <object class="GtkBox">
-                                            <property name="orientation">vertical</property>
-                                            <child>
-                                              <object class="GtkPicture">
-                                                <property name="file">profiles.png</property>
-                                              </object>
-                                            </child>
-                                            <child>
-                                              <object class="GtkLabel">
-                                                <property name="justify">center</property>
-                                                <property name="label">Profiles</property>
-                                              </object>
-                                            </child>
-                                          </object>
-                                        </child>
+                                      <object class="GtkButton" id="button_system_profiles_back">
+                                        <property name="halign">end</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="label">back</property>
+                                        <property name="valign">end</property>
+                                        <property name="vexpand">True</property>
                                       </object>
                                     </child>
                                   </object>
                                 </child>
                               </object>
-                            </child>
+                            </property>
+                            <property name="name">stack_page_system_profiles</property>
                           </object>
                         </child>
                       </object>

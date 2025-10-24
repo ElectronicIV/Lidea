@@ -15,7 +15,11 @@ private:
 
     void on_clicked() override;
 public:
-    ButtonCategory(BaseObjectType* cobject, const Glib::RefPtr<Gtk::Builder>& builder, Gtk::Stack* stackCategories, const std::string &categoryName):
+    ButtonCategory(
+        BaseObjectType* cobject,
+        const Glib::RefPtr<Gtk::Builder>& builder,
+        Gtk::Stack* stackCategories,
+        const std::string &categoryName):
         Gtk::Button(cobject),
         _builder(builder),
         _stackCategories(stackCategories),

@@ -2,6 +2,7 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
+#include <gtkmm/entry.h>
 #include <gtkmm/eventcontrollerkey.h>
 #pragma GCC diagnostic pop
 #include <glibmm.h>
@@ -39,6 +40,22 @@ OverlayMain::OverlayMain(
         }
     );
     _category_movies->populate_files(home_path + "/Videos");
+
+    Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = _builder->get_object<Gtk::Button>("button_system_profiles_path_update");
+    g_assert(button_system_profiles_path_update);
+    Glib::RefPtr<Gtk::Entry> system_profiles_path = _builder->get_object<Gtk::Entry>("system_profiles_path");
+    g_assert(system_profiles_path);
+
+    button_system_profiles_path_update->signal_clicked().connect(
+        [this, system_profiles_path]() {
+            const std::string path = system_profiles_path->get_text();
+            if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
+                std::cerr << "Invalid path: " << path << std::endl;
+                return;
+            }
+            _category_movies->populate_files(std::filesystem::absolute(path).string());
+        }
+    );
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();
