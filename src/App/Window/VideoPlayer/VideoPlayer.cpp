@@ -11,6 +11,11 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
     _app(app),
     _window(window) {
     // UI elements from builder
+    control_bar = _builder->get_object<Gtk::Box>("video_control_bar");
+    g_assert(control_bar);
+    hide_ui();
+    set_ui_opacity(0.0);
+
     slider = builder->get_object<Gtk::Scale>("video_slider");
     g_assert(slider);
     slider_conn = slider->signal_value_changed().connect(
@@ -177,6 +182,13 @@ void VideoPlayer::stop()  {
     btn_playback->set_icon_name("media-playback-start"); // ▶️
 }
 
+void VideoPlayer::seek() {
+    if (!slider)
+        return;
+    const gdouble value = slider->get_value();
+    playback_handler->seek(value);
+}
+
 void VideoPlayer::set_uri(const std::string& uri) {
     playback_handler->set_uri(uri);
 }
@@ -206,9 +218,14 @@ bool VideoPlayer::refresh_ui() {
     return true;
 }
 
-void VideoPlayer::seek() {
-    if (!slider)
-        return;
-    const gdouble value = slider->get_value();
-    playback_handler->seek(value);
+void VideoPlayer::show_ui() {
+    control_bar->show();
+}
+
+void VideoPlayer::set_ui_opacity(double opacity) {
+    control_bar->set_opacity(opacity);
+}
+
+void VideoPlayer::hide_ui() {
+    control_bar->hide();
 }

@@ -19,7 +19,6 @@ private:
     Glib::RefPtr<Gtk::Box> _box_main;
     Glib::RefPtr<Gtk::Box> _box_cat;
     StackCategories *_stack_cat;
-    Glib::RefPtr<Gtk::Box> _video_control_bar;
     std::unique_ptr<ListCategory> _category_movies;
     sigc::connection ui_animation_conn;
 

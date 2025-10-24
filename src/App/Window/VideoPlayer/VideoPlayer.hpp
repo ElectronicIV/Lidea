@@ -5,6 +5,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/application.h>
+#include <gtkmm/box.h>
 #include <gtkmm/builder.h>
 #include <gtkmm/button.h>
 #include <gtkmm/popovermenu.h>
@@ -25,6 +26,7 @@ private:
     Gtk::Window *_window;
     std::unique_ptr<PlaybackHandler> playback_handler;
     Glib::RefPtr<Gtk::Picture> videoArea;
+    Glib::RefPtr<Gtk::Box> control_bar;
     Glib::RefPtr<Gtk::Scale> slider;
     Glib::RefPtr<Gtk::Button> btn_playback;
     Glib::RefPtr<Gio::Menu> menu;
@@ -45,4 +47,7 @@ public:
     void setup_actions();
     bool is_playing() const;
     bool refresh_ui();
+    void show_ui();
+    void set_ui_opacity(double opacity);
+    void hide_ui();
 };

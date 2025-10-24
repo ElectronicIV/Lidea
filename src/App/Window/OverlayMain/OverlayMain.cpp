@@ -27,11 +27,6 @@ OverlayMain::OverlayMain(
     g_assert(_stack_cat);
     _stack_cat->init();
 
-    _video_control_bar = _builder->get_object<Gtk::Box>("video_control_bar");
-    g_assert(_video_control_bar);
-    _video_control_bar->hide();
-    _video_control_bar->set_opacity(0.0);
-
     std::string home_path = std::getenv("HOME");
     _category_movies = std::make_unique<ListCategory>(
         _builder,
@@ -88,8 +83,8 @@ void OverlayMain::ui_full_hide() {
     _stack_cat->set_margin_start(_stack_cat->get_width());
     _stack_cat->set_margin_end(-_stack_cat->get_width());
     is_overlay_visible = false;
-    _video_control_bar->show();
-    _video_control_bar->set_opacity(1.0);
+    _video_player->show_ui();
+    _video_player->set_ui_opacity(1.0);
 }
 
 void OverlayMain::ui_full_show() {
@@ -100,15 +95,15 @@ void OverlayMain::ui_full_show() {
     _stack_cat->set_margin_start(0);
     _stack_cat->set_margin_end(0);
     is_overlay_visible = true;
-    _video_control_bar->hide();
-    _video_control_bar->set_opacity(0.0);
+    _video_player->hide_ui();
+    _video_player->set_ui_opacity(0.0);
 }
 
 void OverlayMain::ui_hide() {
     int step = 0;
     const int total_steps = 30; // 0.5 seconds
 
-    _video_control_bar->show();
+    _video_player->show_ui();
 
     is_animating = true;
     ui_animation_conn = Glib::signal_timeout().connect(
@@ -125,7 +120,7 @@ void OverlayMain::ui_hide() {
             _stack_cat->set_margin_start(ease * _stack_cat->get_width());
             _stack_cat->set_margin_end(-ease * _stack_cat->get_width());
             // video control fade in
-            _video_control_bar->set_opacity(ease);
+            _video_player->set_ui_opacity(ease);
             // fade out
             _box_main->set_opacity(1.0 - ease);
 
@@ -162,7 +157,7 @@ void OverlayMain::ui_show() {
             _stack_cat->set_margin_start(_stack_cat->get_width() - ease * _stack_cat->get_width());
             _stack_cat->set_margin_end(-_stack_cat->get_width() + ease * _stack_cat->get_width());
             // video control fade out
-            _video_control_bar->set_opacity(1.0 - ease);
+            _video_player->set_ui_opacity(1.0 - ease);
             // fade in
             _box_main->set_opacity(ease);
 
