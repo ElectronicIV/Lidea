@@ -17,9 +17,8 @@ int DbAudio::InsertAudio(const std::string newAudio) {
         std::cerr << " No track found for: " << newAudio << std::endl;
         return -1;
     }
-    std::string description = data.value("strDescriptionEN", "");
+    std::string description = data.value("strBiographyEN", "");
     std::string release_date = data.value("intYearReleased", "");
-
     Audio newAud = {
         1,
         newAudio,
