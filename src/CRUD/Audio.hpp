@@ -1,18 +1,22 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "Schema.hpp"
+#include "src/Request/Request.hpp"
 
 class DbAudio {
     public:
-        DbAudio() = default;
+        DbAudio();
         ~DbAudio() = default;
 
-        int InsertAudio(Audio &newAudio);
+        int InsertAudio(std::string newAudio);
         void DeleteAudio(Audio &audio);
         std::vector<Audio> SelectAllAudios();
         Audio SelectOneAudio(int audioId);
         void UpdateAudio(Audio &audio);
 
+    private:
+        Connexion TADB_conn;
 };

@@ -53,20 +53,33 @@ nlohmann::json Connexion::searchFilmByName(std::string name) {
     return nlohmann::json::parse(response.text);
 }
 
-nlohmann::json Connexion::searchMusicByName(std::string name) {
-    for (size_t i = 0; i < name.size(); i++)
-        if (name[i] == ' ')
-            name[i] = 20;
-    auto response = cpr::Get(
-        cpr::Url{URL + "/searchtrack.php?t=" + name});
-    if (response.error) {
-        std::cerr << "Request error: " << response.error.message << std::endl;
-        return nlohmann::json();
+nlohmann::json Connexion::searchMusicByName(std::string name, std::string author) {
+    auto encodedNameCpr = cpr::util::urlEncode(name);
+    std::string encodedName(encodedNameCpr.begin(), encodedNameCpr.end());
+    auto encodedAuthorCpr = cpr::util::urlEncode(author);
+    std::string encodedAuthor(encodedAuthorCpr.begin(), encodedAuthorCpr.end());
+    auto response = cpr::Get(cpr::Url{URL + "/search.php?s=" + encodedAuthor + "&t=" + encodedName});
+
+    if (response.error.code != cpr::ErrorCode::OK) {
+        std::cerr << "Request error: " << response.error.message << "\n";
+        return {};
     }
     if (response.status_code != 200) {
-        std::cerr << "HTTP error: " << response.status_code << std::endl;
-        std::cerr << "Response text: " << response.text << std::endl;
-        return nlohmann::json();
+        std::cerr << "HTTP error: " << response.status_code << "\n";
+        return {};
     }
-    return nlohmann::json::parse(response.text);
+    if (response.text.empty()) {
+        std::cerr << "Empty response body.\n";
+        return {};
+    }
+    try {
+        auto json = nlohmann::json::parse(response.text);
+        auto artist = json["artists"][0];
+        if (artist.contains("strArtist") == false || artist["strArtist"].empty() == true)
+            throw std::runtime_error("No track found.");
+        return artist;
+    } catch (const std::exception& e) {
+        std::cerr << "JSON parse or validation error: " << e.what() << "\n";
+        return {};
+    }
 }
