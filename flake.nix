@@ -24,11 +24,15 @@
           gst_all_1.gst-plugins-rs
           gst_all_1.gst-libav
           gst_all_1.gst-vaapi
+          glib-networking
           cpr
           nlohmann_json
           sqlite_orm
           libgcc
         ];
+        shellHook = ''
+          export GIO_MODULE_DIR=${pkgs.glib-networking}/lib/gio/modules
+        '';
       };
     };
   };
