@@ -7,46 +7,37 @@
 #pragma GCC diagnostic pop
 #include <glibmm.h>
 
+#include "ButtonCategory.hpp"
 #include "OverlayMain.hpp"
-#include "ListCategory.hpp"
+#include "../Window.hpp"
+#include "DB/Schema.hpp"
 
 void OverlayMain::init() {
-    _box_cat = _builder->get_object<Gtk::Box>("box_categories");
-    g_assert(_box_cat);
+    box_left = _builder->get_object<Gtk::Box>("box_left");
+    g_assert(box_left);
 
-    _stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories");
-    g_assert(_stack_cat);
-    _stack_cat->init();
+    Glib::RefPtr<Gtk::Box> box_cat = _builder->get_object<Gtk::Box>("box_categories");
+    g_assert(box_cat);
 
-    std::string home_path = std::getenv("HOME");
-    _category_movies = std::make_unique<ListCategory>(
-        _builder,
-        "list_movies",
-        [this](const std::string& uri) {
-            std::cerr << "Playing movie: " << uri << std::endl;
-            _video_player->stop();
-            _video_player->set_uri(uri);
-            _video_player->play();
-            ui_hide();
-        }
-    );
-    _category_movies->populate_files(home_path + "/Videos");
+    stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories", _window, this);
+    g_assert(stack_cat);
+    stack_cat->init();
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = _builder->get_object<Gtk::Button>("button_system_profiles_path_update");
-    g_assert(button_system_profiles_path_update);
-    Glib::RefPtr<Gtk::Entry> system_profiles_path = _builder->get_object<Gtk::Entry>("system_profiles_path");
-    g_assert(system_profiles_path);
+    std::vector<Category> categories = DB->get_all<Category>();
 
-    button_system_profiles_path_update->signal_clicked().connect(
-        [this, system_profiles_path]() {
-            const std::string path = system_profiles_path->get_text();
-            if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
-                std::cerr << "Invalid path: " << path << std::endl;
-                return;
-            }
-            _category_movies->populate_files(std::filesystem::absolute(path).string());
-        }
-    );
+    std::cout << "Categories loaded: " << categories.size() << std::endl;
+
+    for (const Category& category : categories) {
+        ButtonCategory* button_cat = Gtk::make_managed<ButtonCategory>(
+            stack_cat,
+            category
+        );
+        g_assert(button_cat);
+        box_cat->append(*button_cat);
+
+        //setup stack page
+        stack_cat->add_category_page(category);
+    }
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();
@@ -69,32 +60,32 @@ void OverlayMain::init() {
 void OverlayMain::ui_full_hide() {
     hide();
     set_opacity(0.0);
-    _box_cat->set_margin_start(-_box_cat->get_width());
-    _box_cat->set_margin_end(_box_cat->get_width());
-    _stack_cat->set_margin_start(_stack_cat->get_width());
-    _stack_cat->set_margin_end(-_stack_cat->get_width());
+    box_left->set_margin_start(-box_left->get_width());
+    box_left->set_margin_end(box_left->get_width());
+    stack_cat->set_margin_start(stack_cat->get_width());
+    stack_cat->set_margin_end(-stack_cat->get_width());
     is_overlay_visible = false;
-    _video_player->show_ui();
-    _video_player->set_ui_opacity(1.0);
+    _window->get_video_player()->show_ui();
+    _window->get_video_player()->set_ui_opacity(1.0);
 }
 
 void OverlayMain::ui_full_show() {
     show();
     set_opacity(1.0);
-    _box_cat->set_margin_start(0);
-    _box_cat->set_margin_end(0);
-    _stack_cat->set_margin_start(0);
-    _stack_cat->set_margin_end(0);
+    box_left->set_margin_start(0);
+    box_left->set_margin_end(0);
+    stack_cat->set_margin_start(0);
+    stack_cat->set_margin_end(0);
     is_overlay_visible = true;
-    _video_player->hide_ui();
-    _video_player->set_ui_opacity(0.0);
+    _window->get_video_player()->hide_ui();
+    _window->get_video_player()->set_ui_opacity(0.0);
 }
 
 void OverlayMain::ui_hide() {
     int step = 0;
     const int total_steps = 30; // 0.5 seconds
 
-    _video_player->show_ui();
+    _window->get_video_player()->show_ui();
 
     is_animating = true;
     ui_animation_conn = Glib::signal_timeout().connect(
@@ -105,13 +96,13 @@ void OverlayMain::ui_hide() {
                 : 1 - std::pow(-2 * t + 2, 3) / 2;
 
             // slide box left
-            _box_cat->set_margin_start(-ease * _box_cat->get_width());
-            _box_cat->set_margin_end(ease * _box_cat->get_width());
+            box_left->set_margin_start(-ease * box_left->get_width());
+            box_left->set_margin_end(ease * box_left->get_width());
             // slide stack right
-            _stack_cat->set_margin_start(ease * _stack_cat->get_width());
-            _stack_cat->set_margin_end(-ease * _stack_cat->get_width());
+            stack_cat->set_margin_start(ease * stack_cat->get_width());
+            stack_cat->set_margin_end(-ease * stack_cat->get_width());
             // video control fade in
-            _video_player->set_ui_opacity(ease);
+            _window->get_video_player()->set_ui_opacity(ease);
             // fade out
             set_opacity(1.0 - ease);
 
@@ -142,13 +133,13 @@ void OverlayMain::ui_show() {
                 : 1 - std::pow(-2 * t + 2, 3) / 2;
 
             // slide box right
-            _box_cat->set_margin_start(-_box_cat->get_width() + ease * _box_cat->get_width());
-            _box_cat->set_margin_end(_box_cat->get_width() - ease * _box_cat->get_width());
+            box_left->set_margin_start(-box_left->get_width() + ease * box_left->get_width());
+            box_left->set_margin_end(box_left->get_width() - ease * box_left->get_width());
             // slide stack left
-            _stack_cat->set_margin_start(_stack_cat->get_width() - ease * _stack_cat->get_width());
-            _stack_cat->set_margin_end(-_stack_cat->get_width() + ease * _stack_cat->get_width());
+            stack_cat->set_margin_start(stack_cat->get_width() - ease * stack_cat->get_width());
+            stack_cat->set_margin_end(-stack_cat->get_width() + ease * stack_cat->get_width());
             // video control fade out
-            _video_player->set_ui_opacity(1.0 - ease);
+            _window->get_video_player()->set_ui_opacity(1.0 - ease);
             // fade in
             set_opacity(ease);
 

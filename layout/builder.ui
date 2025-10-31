@@ -52,7 +52,7 @@
         <child type="overlay">
           <object class="GtkBox" id="box_main">
             <child>
-              <object class="GtkBox" id="box_categories">
+              <object class="GtkBox" id="box_left">
                 <property name="orientation">vertical</property>
                 <property name="valign">start</property>
                 <child>
@@ -102,11 +102,10 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkBox">
+                  <object class="GtkBox" id="box_categories">
                     <property name="orientation">vertical</property>
                     <child>
                       <object class="GtkButton" id="button_movies">
-                        <property name="width-request">0</property>
                         <child>
                           <object class="GtkBox">
                             <property name="spacing">8</property>
@@ -210,28 +209,6 @@
                     <property name="child">
                       <object class="GtkFrame">
                         <property name="label">Series</property>
-                        <child>
-                          <object class="GtkBox">
-                            <property name="hexpand">True</property>
-                            <child>
-                              <object class="GtkImage">
-                                <property name="icon-name">checkbox-symbolic</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkLabel">
-                                <property name="label">movie title</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkLabel">
-                                <property name="halign">end</property>
-                                <property name="hexpand">True</property>
-                                <property name="label">12mb</property>
-                              </object>
-                            </child>
-                          </object>
-                        </child>
                       </object>
                     </property>
                     <property name="name">stack_page_series</property>

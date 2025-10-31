@@ -9,7 +9,7 @@ bool Window::on_close_request() {
 void Window::init() {
     player = std::make_unique<VideoPlayer>(_builder, _app, this);
 
-    overlay_main = _builder->get_widget_derived<OverlayMain>(_builder, "box_main", this, player);
+    overlay_main = _builder->get_widget_derived<OverlayMain>(_builder, "box_main", this);
     g_assert(overlay_main);
     overlay_main->init();
 
