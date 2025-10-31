@@ -1,6 +1,8 @@
+#include <cstddef>
 #include <iostream>
 #include <memory>
 #include <nlohmann/json.hpp>
+#include <vector>
 #include "nlohmann/json_fwd.hpp"
 
 #include "Audio.hpp"
@@ -17,6 +19,7 @@ int DbAudio::InsertAudio(const std::string newAudio) {
         std::cerr << " No track found for: " << newAudio << std::endl;
         return -1;
     }
+
     std::string description = data.value("strBiographyEN", "");
     std::string release_date = data.value("intYearReleased", "");
     Audio newAud = {
@@ -33,6 +36,12 @@ int DbAudio::InsertAudio(const std::string newAudio) {
         "action",
         ""
     };
+
+    std::vector<Audio> content = SelectAllAudios();
+    for (size_t i = 0; i < content.size(); i++)
+        if (content[i].name == newAud.name)
+            return content[i].id;
+
     return DB->insert<Audio>(newAud);
 }
 

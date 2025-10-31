@@ -3,6 +3,12 @@
 using namespace sqlite_orm;
 
 int DbImage::InsertImage(Image &newImage) {
+    std::vector<Image> content = SelectAllImages();
+
+    for (size_t i = 0; i < content.size(); i++)
+        if (content[i].name == newImage.name)
+            return content[i].id;
+
     return DB->insert<Image>(newImage);
 }
 

@@ -54,6 +54,11 @@ int DbVideo::InsertVideoFromName(std::string newVideo) {
         posterVec
     };
 
+    std::vector<Video> content = SelectAllVideos();
+    for (size_t i = 0; i < content.size(); i++)
+        if (content[i].name == newVid.name)
+            return content[i].id;
+
     return DB->insert<Video>(newVid);
 }
 
