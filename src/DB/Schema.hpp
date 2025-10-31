@@ -26,6 +26,8 @@ struct Audio {
     std::string languages;
     std::string genres;
     std::string duration;
+
+    __attribute__((noinline)) ~Audio() = default;
 };
 
 struct Image {
@@ -38,11 +40,15 @@ struct Image {
     bool isAdult;
     std::string date;
     int view_count;
+
+    __attribute__((noinline)) ~Image() = default;
 };
 
 struct Languages {
     int id;
     std::string name;
+
+    __attribute__((noinline)) ~Languages() = default;
 };
 
 struct Category {
@@ -51,6 +57,8 @@ struct Category {
     std::string icon;
     bool isLocal;
     std::string uri;
+
+    __attribute__((noinline)) ~Category() = default;
 };
 
 struct Video {
