@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/box.h>
@@ -30,12 +31,15 @@ namespace LSC {
             return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(category));
         }
 
-        Category get_category() const { return _category; }
+        const Category &get_category() const { return _category; }
     };
 
     class ListRow : public Gtk::Box {
     public:
+        size_t index;
+
         Gtk::Image* icon_link;
+        Gtk::Entry* entry_name;
         Gtk::DropDown* uri_header;
         Gtk::Entry* uri_content;
         Gtk::Button* button_delete;
@@ -49,13 +53,17 @@ class ListCategories : public Gtk::ListView {
 private:
     Glib::RefPtr<Gio::ListStore<LSC::ListEntry>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
+    Glib::RefPtr<Gtk::Builder> _builder;
+    Glib::RefPtr<Gtk::Button> button_add;
 
     void signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry, LSC::ListRow *row);
 public:
     ListCategories(
         BaseObjectType* cobject,
-        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
-        Gtk::ListView(cobject){}
+        const Glib::RefPtr<Gtk::Builder>& builder) :
+        Gtk::ListView(cobject),
+        _builder(builder)
+    {}
     ~ListCategories();
 
     void init();

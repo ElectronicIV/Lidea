@@ -1,6 +1,3 @@
-#include <algorithm>
-#include <cstddef>
-#include <iostream>
 #include <vector>
 
 #pragma GCC diagnostic push
@@ -21,33 +18,74 @@ LSC::ListRow::ListRow() : Gtk::Box() {
     icon_link->set_from_icon_name("emblem-symbolic-link");
     append(*icon_link);
 
+    entry_name = Gtk::make_managed<Gtk::Entry>();
+    entry_name->set_text("Category Name");
+    entry_name->signal_changed().connect(
+        [this]() {
+            Category category = {
+                static_cast<int>(index),
+                entry_name->get_text(),
+                "emblem-symbolic-link",
+                (uri_header->get_selected() == 0),
+                (uri_header->get_selected() == 0 ? "file://" : "https://") + uri_content->get_text(),
+            };
+            DB->update<Category>(category);
+        }
+    );
+    append(*entry_name);
+
     const std::vector<Glib::ustring> uri_options = {
         "file://",
         "https://"
     };
     uri_header = Gtk::make_managed<Gtk::DropDown>(uri_options);
+    uri_header->property_selected_item().signal_changed().connect(
+        [this]() {
+            switch (uri_header->get_selected()) {
+                case 0:
+                    icon_link->set_from_icon_name("folder-symbolic");
+                    break;
+                case 1:
+                    icon_link->set_from_icon_name("network-server-symbolic");
+                    break;
+                default:
+                    icon_link->set_from_icon_name("emblem-symbolic-link");
+                    break;
+            }
+
+            Category category = {
+                static_cast<int>(index),
+                entry_name->get_text(),
+                "emblem-symbolic-link",
+                uri_header->get_selected() == 0,
+                (uri_header->get_selected() == 0 ? "file://" : "https://") + uri_content->get_text(),
+            };
+            DB->update<Category>(category);
+        }
+    );
     append(*uri_header);
 
     uri_content = Gtk::make_managed<Gtk::Entry>();
     uri_content->set_hexpand(true);
     uri_content->set_placeholder_text("ex: ~/Videos");
+    uri_content->signal_changed().connect(
+        [this]() {
+            Category category = {
+                static_cast<int>(index),
+                entry_name->get_text(),
+                "emblem-symbolic-link",
+                uri_header->get_selected() == 0,
+                (uri_header->get_selected() == 0 ? "file://" : "https://") + uri_content->get_text(),
+            };
+            DB->update<Category>(category);
+        }
+    );
     append(*uri_content);
 
     button_delete = Gtk::make_managed<Gtk::Button>();
     button_delete->set_icon_name("edit-delete-symbolic");
     button_delete->signal_clicked().connect(
         [this]() {
-            std::cout << "Delete button clicked" << std::endl;
-            // index in parent box
-            const Gtk::Box *parent_box = dynamic_cast<Gtk::Box*>(this->get_parent());
-            g_assert(parent_box);
-            const size_t index = std::distance(
-                parent_box->get_children().begin(),
-                std::find(
-                    parent_box->get_children().begin(),
-                    parent_box->get_children().end(),
-                    this)
-            );
             DB->remove<Category>(index);
         }
     );
@@ -79,13 +117,31 @@ void ListCategories::init() {
     set_factory(_factory);
 
     populate_categories();
+
+    button_add = _builder->get_object<Gtk::Button>("button_system_categories_add");
+    g_assert(button_add);
+    button_add->signal_clicked().connect(
+        [this]() {
+            Category new_category = {
+                1,
+                "New Category",
+                "file://",
+                true,
+                "file://"
+            };
+            DB->insert<Category>(new_category);
+            populate_categories();
+        }
+    );
 }
 
 ListCategories::~ListCategories() = default;
 
 void ListCategories::signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry, LSC::ListRow *row) {
     const bool is_local = entry->get_category().isLocal;
-    row->icon_link->set_from_icon_name(is_local ? "folder-symbolic" : "network-server-symbolic");
+    row->index = entry->get_category().id;
+    row->icon_link->set_from_icon_name(entry->get_category().icon);
+    row->entry_name->set_text(entry->get_category().name);
     row->uri_header->set_selected(is_local ? 0 : 1);
     const std::string uri_short = entry->get_category().uri.substr(sizeof("file://") - 1);
     row->uri_content->set_text(uri_short);
