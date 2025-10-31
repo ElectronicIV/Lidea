@@ -11,7 +11,7 @@
 
 #include "ListCategory.hpp"
 
-ListRow::ListRow() : Gtk::Button() {
+LC::ListRow::ListRow() : Gtk::Button() {
     box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
     set_child(*box);
 
@@ -29,22 +29,22 @@ ListRow::ListRow() : Gtk::Button() {
 }
 
 void ListCategory::init() {
-    _store = Gio::ListStore<ListEntry>::create();
+    _store = Gio::ListStore<LC::ListEntry>::create();
     g_assert(_store);
     _factory = Gtk::SignalListItemFactory::create();
     g_assert(_factory);
 
     // Setup widget creation
     _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
-        ListRow *row = Gtk::make_managed<ListRow>();
+        LC::ListRow *row = Gtk::make_managed<LC::ListRow>();
         item->set_child(*row);
     });
 
     // Bind data
     _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem>& item) {
-        Glib::RefPtr<ListEntry> entry = std::dynamic_pointer_cast<ListEntry>(item->get_item());
+        Glib::RefPtr<LC::ListEntry> entry = std::dynamic_pointer_cast<LC::ListEntry>(item->get_item());
         g_assert(entry);
-        ListRow *row = dynamic_cast<ListRow*>(item->get_child());
+        LC::ListRow *row = dynamic_cast<LC::ListRow*>(item->get_child());
         g_assert(row);
         signal_bind_data(entry, row);
     });
@@ -74,7 +74,7 @@ std::string format_file_size(size_t file_size) {
         return std::format("{:.2f} GB", file_size / static_cast<double>(GB));
 }
 
-void ListCategory::signal_bind_data(const Glib::RefPtr<ListEntry> &entry, ListRow *row) {
+void ListCategory::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
     row->signal_clicked().connect(
         [this, entry]() {
             _on_item_activated(entry->get_uri());
@@ -94,7 +94,7 @@ void ListCategory::populate_files(const std::filesystem::path& path) {
     for (const std::filesystem::directory_entry& f : dir)
         if (f.is_regular_file())
             _store->append(
-                ListEntry::create(
+                LC::ListEntry::create(
                     f.path().filename().string(),
                     "file://" + f.path().string(),
                     std::filesystem::file_size(f.path())

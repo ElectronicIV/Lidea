@@ -17,47 +17,52 @@
 
 #include "DB/Schema.hpp"
 
-class ListEntry : public Glib::Object {
-private:
-    Glib::ustring _name;
-    std::string _uri;
-    size_t _file_size;
-public:
-    ListEntry(const Glib::ustring& name, const std::string& uri, size_t file_size = 0):
-        _name(name),
-        _uri(uri),
-        _file_size(file_size) {}
+// LIST_CATEGORIES
+namespace LC {
 
-    static Glib::RefPtr<ListEntry> create(const Glib::ustring& name, const std::string& file_path, size_t file_size = 0) {
-        return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(name, file_path, file_size));
-    }
+    class ListEntry : public Glib::Object {
+    private:
+        Glib::ustring _name;
+        std::string _uri;
+        size_t _file_size;
+    public:
+        ListEntry(const Glib::ustring& name, const std::string& uri, size_t file_size = 0):
+            _name(name),
+            _uri(uri),
+            _file_size(file_size) {}
 
-    Glib::ustring get_name() const { return _name; }
-    std::string get_uri() const { return _uri; }
-    size_t get_file_size() const { return _file_size; }
-};
+        static Glib::RefPtr<ListEntry> create(const Glib::ustring& name, const std::string& file_path, size_t file_size = 0) {
+            return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(name, file_path, file_size));
+        }
 
-class ListRow : public Gtk::Button {
-public:
-    Gtk::Box* box;
-    Gtk::Image* viewed_check;
-    Gtk::Label* title;
-    Gtk::Label* file_size;
+        Glib::ustring get_name() const { return _name; }
+        std::string get_uri() const { return _uri; }
+        size_t get_file_size() const { return _file_size; }
+    };
 
-    ListRow();
-};
+    class ListRow : public Gtk::Button {
+    public:
+        Gtk::Box* box;
+        Gtk::Image* viewed_check;
+        Gtk::Label* title;
+        Gtk::Label* file_size;
+
+        ListRow();
+    };
+
+}
 
 typedef class StackCategories StackCategories;
 
 class ListCategory : public Gtk::ListView {
 private:
     StackCategories *_stack;
-    Glib::RefPtr<Gio::ListStore<ListEntry>> _store;
+    Glib::RefPtr<Gio::ListStore<LC::ListEntry>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
     std::function<void(const std::string&)> _on_item_activated;
     Category _category;
 
-    void signal_bind_data(const Glib::RefPtr<ListEntry> &entry, ListRow *row);
+    void signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row);
 public:
     ListCategory(
         StackCategories *stack,
