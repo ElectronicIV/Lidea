@@ -137,7 +137,7 @@
                                             <property name="obey-child">False</property>
                                             <property name="ratio">1.75</property>
                                             <child>
-                                              <object class="GtkButton">
+                                              <object class="GtkButton" id="button_system_categories">
                                                 <child>
                                                   <object class="GtkBox">
                                                     <property name="orientation">vertical</property>
@@ -149,7 +149,7 @@
                                                     <child>
                                                       <object class="GtkLabel">
                                                         <property name="justify">center</property>
-                                                        <property name="label">Stored Data</property>
+                                                        <property name="label">Categories</property>
                                                       </object>
                                                     </child>
                                                   </object>
@@ -315,7 +315,7 @@
                           <object class="GtkStackPage">
                             <property name="child">
                               <object class="GtkFrame">
-                                <property name="label">System/profiles</property>
+                                <property name="label">System/Profiles</property>
                                 <child>
                                   <object class="GtkBox">
                                     <property name="margin-bottom">16</property>
@@ -358,6 +358,37 @@
                               </object>
                             </property>
                             <property name="name">stack_page_system_profiles</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="child">
+                              <object class="GtkFrame">
+                                <property name="label">System/Categories</property>
+                                <child>
+                                  <object class="GtkBox">
+                                    <property name="margin-bottom">16</property>
+                                    <property name="margin-end">16</property>
+                                    <property name="margin-start">16</property>
+                                    <property name="margin-top">16</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkListView" id="list_system_categories">
+                                        <property name="vexpand">True</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkButton" id="button_system_categories_back">
+                                        <property name="halign">end</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="label">Back</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                              </object>
+                            </property>
+                            <property name="name">stack_page_system_categories</property>
                           </object>
                         </child>
                       </object>
