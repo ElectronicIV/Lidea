@@ -20,4 +20,5 @@ void Window::init() {
     });
 
     show();
+    player->set_yt_uri("https://www.youtube.com/watch?v=VDVqJpRfpa8");
 }

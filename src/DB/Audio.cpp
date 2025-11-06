@@ -2,6 +2,7 @@
 #include <iostream>
 #include <memory>
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <vector>
 
 #include "Audio.hpp"
@@ -11,12 +12,12 @@ using namespace sqlite_orm;
 
 DbAudio::DbAudio() : TADB_conn("https://www.theaudiodb.com/api/v1/json/2") {};
 
-int DbAudio::InsertAudio(const std::string newAudio) {
+std::optional<int> DbAudio::InsertAudio(const std::string newAudio) {
     auto data = TADB_conn.searchMusicByName(newAudio, "Linkin Park");
 
     if (!data || !data->contains("strArtist") || (*data)["strArtist"].is_null()) {
         std::cerr << " No track found for: " << newAudio << std::endl;
-        return -1;
+        return std::nullopt;
     }
 
     std::string description = data->value("strBiographyEN", "");

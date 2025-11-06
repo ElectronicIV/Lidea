@@ -12,8 +12,10 @@ int main (int argc, char **argv) {
     std::jthread test([&](){
         auto j = db.video.InsertVideoFromName("Shrek");
         auto i = db.audio.InsertAudio("Castle of Glass");
-        std::cout << db.video.SelectOneVideo(j.value()).description << "\n";
-        std::cout << db.audio.SelectOneAudio(i.value()).description << "\n";
+        if (j.has_value())
+            std::cout << db.video.SelectOneVideo(j.value()).description << "\n";
+        if (i.has_value())
+            std::cout << db.audio.SelectOneAudio(i.value()).description << "\n";
     });
     if (!DB->count<Category>()) {
         Category cat = Category{
@@ -26,7 +28,7 @@ int main (int argc, char **argv) {
         DB->insert<Category>(cat);
     }
 
-    gst_init (&argc, &argv);
+    gst_init(&argc, &argv);
 
     Glib::RefPtr<App> app = App::create();
     int status = app->run(argc, argv);
