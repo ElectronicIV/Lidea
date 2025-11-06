@@ -30,10 +30,10 @@ Connexion::Connexion(std::string baseURL) {
 }
 
 
-nlohmann::json Connexion::searchFilmByName(std::string name) {
+std::optional<nlohmann::json> Connexion::searchFilmByName(std::string name) {
     for (size_t i = 0; i < name.size(); i++)
         if (name[i] == ' ')
-            name[i] = 20;
+            name[i] = ' ';
     auto response = cpr::Get(
         cpr::Url{URL + "/search/movie?query=" + name},
         cpr::Header{
@@ -43,17 +43,17 @@ nlohmann::json Connexion::searchFilmByName(std::string name) {
     );
     if (response.error) {
         std::cerr << "Request error: " << response.error.message << std::endl;
-        return nlohmann::json();
+        return std::nullopt;
     }
     if (response.status_code != 200) {
         std::cerr << "HTTP error: " << response.status_code << std::endl;
         std::cerr << "Response text: " << response.text << std::endl;
-        return nlohmann::json();
+        return std::nullopt;
     }
     return nlohmann::json::parse(response.text);
 }
 
-nlohmann::json Connexion::searchMusicByName(std::string name, std::string author) {
+std::optional<nlohmann::json> Connexion::searchMusicByName(std::string name, std::string author) {
     auto encodedNameCpr = cpr::util::urlEncode(name);
     std::string encodedName(encodedNameCpr.begin(), encodedNameCpr.end());
     auto encodedAuthorCpr = cpr::util::urlEncode(author);
@@ -62,15 +62,15 @@ nlohmann::json Connexion::searchMusicByName(std::string name, std::string author
 
     if (response.error.code != cpr::ErrorCode::OK) {
         std::cerr << "Request error: " << response.error.message << "\n";
-        return {};
+        return std::nullopt;
     }
     if (response.status_code != 200) {
         std::cerr << "HTTP error: " << response.status_code << "\n";
-        return {};
+        return std::nullopt;
     }
     if (response.text.empty()) {
         std::cerr << "Empty response body.\n";
-        return {};
+        return std::nullopt;
     }
     try {
         auto json = nlohmann::json::parse(response.text);
@@ -80,6 +80,6 @@ nlohmann::json Connexion::searchMusicByName(std::string name, std::string author
         return artist;
     } catch (const std::exception& e) {
         std::cerr << "JSON parse or validation error: " << e.what() << "\n";
-        return {};
+        return std::nullopt;
     }
 }

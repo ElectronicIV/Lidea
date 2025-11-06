@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "Schema.hpp"
-#include "src/Request/Request.hpp"
+#include "Request/Request.hpp"
 
 class DbAudio {
     public:

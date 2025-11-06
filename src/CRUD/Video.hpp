@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "src/Request/Request.hpp"
+#include "Request/Request.hpp"
 #include "Schema.hpp"
 
 class DbVideo {

@@ -6,27 +6,27 @@
 #include "nlohmann/json_fwd.hpp"
 
 #include "Video.hpp"
-#include "src/CRUD/Schema.hpp"
+#include "CRUD/Schema.hpp"
 
 using namespace sqlite_orm;
 
 DbVideo::DbVideo(): TMDB_conn(Connexion("https://api.themoviedb.org/3")) {}; 
 
 int DbVideo::InsertVideoFromName(std::string newVideo) {
-    nlohmann::json data = TMDB_conn.searchFilmByName(newVideo);
+    auto data = TMDB_conn.searchFilmByName(newVideo);
     nlohmann::json vid{};
 
-        if (!data.contains("track") || data["track"].is_null())
+    if (!data || !data->contains("track") || (*data)["track"].is_null())
         std::runtime_error("fetch failed\n");
-    for (size_t i = 0; i < data["results"].size(); i++) {
-        std::string title = data["results"].at(i).value("title", "");
+    for (size_t i = 0; i < (*data)["results"].size(); i++) {
+        std::string title = (*data)["results"].at(i).value("title", "");
         bool x = std::equal(
             title.begin(), title.end(),
             newVideo.begin(), newVideo.end(),
             [](unsigned char a, unsigned char b) {
                 return std::tolower(a) == std::tolower(b);});
         if (x == true) {
-            vid = data["results"].at(i);
+            vid = (*data)["results"].at(i);
             break;
         }
     }
