@@ -50,4 +50,6 @@ public:
     void show_ui();
     void set_ui_opacity(double opacity);
     void hide_ui();
+
+    void set_yt_uri(const std::string& uri);
 };

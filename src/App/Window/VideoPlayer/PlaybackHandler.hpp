@@ -81,4 +81,7 @@ public:
     VideoTime &get_current() const { return *current; }
     sigc::signal<void()> &signal_state_changed() { return _signal_state_changed; }
     void toggle_loop() { loop = !loop; }
+
+    std::string get_yt_url(std::string url);
+    int run_yt_url(std::string url);
 };

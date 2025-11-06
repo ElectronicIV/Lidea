@@ -229,3 +229,7 @@ void VideoPlayer::set_ui_opacity(double opacity) {
 void VideoPlayer::hide_ui() {
     control_bar->hide();
 }
+
+void VideoPlayer::set_yt_uri(const std::string& uri) {
+    playback_handler->run_yt_url(uri);
+}

@@ -1,5 +1,6 @@
 #include "PlaybackHandler.hpp"
 #include "glib.h"
+#include <stdexcept>
 
 PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::function<void()> on_state_changed) {
     _signal_state_changed.connect(on_state_changed);
@@ -128,4 +129,33 @@ void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, Playbac
         if (old_state == GST_STATE_READY && new_state == GST_STATE_PAUSED)
             pbh->_signal_state_changed.emit();
     }
+}
+
+
+std::string PlaybackHandler::get_yt_url(std::string url) {
+    const std::string& format = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
+    std::string cmd = "yt-dlp -f '" + format + "' -g \"" + url + "\"";
+    std::array<char, 4096> buffer{};
+    std::string output;
+    std::unique_ptr<FILE, decltype(&pclose)> pipe(popen(cmd.c_str(), "r"), pclose);
+
+    if (!pipe)
+        throw std::runtime_error("Failed to run yt-dlp command.");
+
+    while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr)
+        output += buffer.data();
+
+    if (output.empty())
+        throw std::runtime_error("yt-dlp did not return a valid URL.");
+
+    // Trim newline characters
+    output.erase(output.find_last_not_of("\r\n") + 1);
+    return output;
+}
+
+int PlaybackHandler::run_yt_url(std::string url) {
+    std::string direct_url = get_yt_url(url);
+    if (!set_uri(direct_url))
+        g_printerr("couldn't set uri.");
+    return 0;
 }
