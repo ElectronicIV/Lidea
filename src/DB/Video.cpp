@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <memory>
 #include <nlohmann/json.hpp>
-#include <stdexcept>
+#include <optional>
 #include "nlohmann/json_fwd.hpp"
 
 #include "Video.hpp"
@@ -12,12 +12,12 @@ using namespace sqlite_orm;
 
 DbVideo::DbVideo(): TMDB_conn(Connexion("https://api.themoviedb.org/3")) {};
 
-int DbVideo::InsertVideoFromName(std::string newVideo) {
+std::optional<int> DbVideo::InsertVideoFromName(std::string newVideo) {
     auto data = TMDB_conn.searchFilmByName(newVideo);
     nlohmann::json vid{};
 
     if (!data || !data->contains("track") || (*data)["track"].is_null())
-        std::runtime_error("fetch failed\n");
+        return std::nullopt;
     for (size_t i = 0; i < (*data)["results"].size(); i++) {
         std::string title = (*data)["results"].at(i).value("title", "");
         bool x = std::equal(

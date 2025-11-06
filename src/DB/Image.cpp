@@ -1,8 +1,9 @@
 #include "Image.hpp"
+#include <optional>
 
 using namespace sqlite_orm;
 
-int DbImage::InsertImage(Image &newImage) {
+std::optional<int> DbImage::InsertImage(Image &newImage) {
     std::vector<Image> content = SelectAllImages();
 
     for (size_t i = 0; i < content.size(); i++)

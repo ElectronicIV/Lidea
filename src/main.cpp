@@ -10,10 +10,10 @@ int main (int argc, char **argv) {
     std::string home_path = std::getenv("HOME");
     Database db("app.db");
     std::jthread test([&](){
-        int j = db.video.InsertVideoFromName("Shrek");
-        int i = db.audio.InsertAudio("Castle of Glass");
-        std::cout << db.video.SelectOneVideo(j).description << "\n";
-        std::cout << db.audio.SelectOneAudio(i).description << "\n";
+        auto j = db.video.InsertVideoFromName("Shrek");
+        auto i = db.audio.InsertAudio("Castle of Glass");
+        std::cout << db.video.SelectOneVideo(j.value()).description << "\n";
+        std::cout << db.audio.SelectOneAudio(i.value()).description << "\n";
     });
     if (!DB->count<Category>()) {
         Category cat = Category{

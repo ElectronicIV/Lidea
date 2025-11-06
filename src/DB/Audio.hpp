@@ -11,7 +11,7 @@ class DbAudio {
         DbAudio();
         ~DbAudio() = default;
 
-        int InsertAudio(std::string newAudio);
+        std::optional<int> InsertAudio(std::string newAudio);
         void DeleteAudio(Audio &audio);
         std::vector<Audio> SelectAllAudios();
         Audio SelectOneAudio(int audioId);
