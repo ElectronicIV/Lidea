@@ -159,7 +159,7 @@ std::optional<std::string> PlaybackHandler::get_yt_url(std::string url) {
     std::string cmd = "yt-dlp -f '" + format + "' -g \"" + url + "\"";
     std::array<char, 4096> buffer{};
     std::string output;
-    std::unique_ptr<FILE, decltype(&pclose)> pipe(popen(cmd.c_str(), "r"), pclose);
+    std::unique_ptr<FILE, int(*)(FILE*)> pipe(popen(cmd.c_str(), "r"), pclose);
 
     if (!pipe)
         return std::nullopt;
