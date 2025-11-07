@@ -5,9 +5,16 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Enable multithreading for all builds
+if(NOT DEFINED CMAKE_BUILD_PARALLEL_LEVEL)
+    include(ProcessorCount)
+    ProcessorCount(N)
+    set(CMAKE_BUILD_PARALLEL_LEVEL ${N})
+endif()
+
 # ---- Compiler flags ----
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG")
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -DDEBUG_MODE")
 
 # ---- Dependencies ----
 find_package(PkgConfig REQUIRED)
@@ -74,6 +81,12 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 # ---- Custom targets ----
+add_custom_target(debug
+    COMMAND ${CMAKE_COMMAND} -DCMAKE_BUILD_TYPE=Debug ${CMAKE_SOURCE_DIR}
+    COMMAND ${CMAKE_COMMAND} --build . -- -j
+    COMMENT "Building in debug mode with DEBUG_MODE defined"
+)
+
 add_custom_target(re
     COMMAND ${CMAKE_COMMAND} --build . --target clean
     COMMAND ${CMAKE_COMMAND} --build . --target all -- -j
