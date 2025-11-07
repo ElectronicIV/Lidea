@@ -1,5 +1,6 @@
 #include <cctype>
 #include <cstddef>
+#include <iostream>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -16,7 +17,7 @@ std::optional<int> DbVideo::InsertVideoFromName(std::string newVideo) {
     auto data = TMDB_conn.searchFilmByName(newVideo);
     nlohmann::json vid{};
 
-    if (!data || !data->contains("track") || (*data)["track"].is_null())
+    if (!data || !data->contains("results") || (*data)["results"].is_null())
         return std::nullopt;
     for (size_t i = 0; i < (*data)["results"].size(); i++) {
         std::string title = (*data)["results"].at(i).value("title", "");
