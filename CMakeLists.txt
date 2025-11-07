@@ -75,6 +75,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     nlohmann_json::nlohmann_json
 )
 
+# ---- Inject project root path into code ----
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    PROJECT_ROOT_PATH="${CMAKE_SOURCE_DIR}/"
+)
+
 # ---- Installation ----
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION bin
