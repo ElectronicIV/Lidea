@@ -46,7 +46,13 @@ PlaybackHandler::~PlaybackHandler() {
 bool PlaybackHandler::set_uri(const std::string &uri) {
     duration->invalidate();
     current->invalidate();
-    g_object_set(playbin, "uri", uri.c_str(), NULL);
+    std::string url = uri;
+    if (uri.starts_with("https://www.youtube.com/")) {
+        url = get_yt_url(uri).value();
+        if (url.empty())
+            return false;
+    }
+    g_object_set(playbin, "uri", url.c_str(), NULL);
 
     // Try to preroll (go to PAUSED state)
     GstStateChangeReturn ret = gst_element_set_state(playbin, GST_STATE_PAUSED);
@@ -151,11 +157,4 @@ std::optional<std::string> PlaybackHandler::get_yt_url(std::string url) {
     // Trim newline characters
     output.erase(output.find_last_not_of("\r\n") + 1);
     return output;
-}
-
-bool PlaybackHandler::run_yt_url(std::string url) {
-    std::string direct_url = get_yt_url(url)->data();
-    if (!set_uri(direct_url))
-        false;
-    return true;
 }

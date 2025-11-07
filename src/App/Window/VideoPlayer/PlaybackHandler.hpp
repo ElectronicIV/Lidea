@@ -83,5 +83,4 @@ public:
     void toggle_loop() { loop = !loop; }
 
     std::optional<std::string> get_yt_url(std::string url);
-    bool run_yt_url(std::string url);
 };

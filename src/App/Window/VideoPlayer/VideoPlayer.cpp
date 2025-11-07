@@ -231,5 +231,5 @@ void VideoPlayer::hide_ui() {
 }
 
 void VideoPlayer::set_yt_uri(const std::string& uri) {
-    playback_handler->run_yt_url(uri);
+    playback_handler->set_uri(uri);
 }
