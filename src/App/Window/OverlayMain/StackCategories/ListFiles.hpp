@@ -54,7 +54,7 @@ namespace LC {
 
 typedef class StackCategories StackCategories;
 
-class ListCategoryFile : public Gtk::ListView {
+class ListFile : public Gtk::ListView {
 private:
     StackCategories *_stack;
     Glib::RefPtr<Gio::ListStore<LC::ListEntry>> _store;
@@ -64,14 +64,14 @@ private:
 
     void signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row);
 public:
-    ListCategoryFile(
+    ListFile(
         StackCategories *stack,
         std::function<void(const std::string&)> on_item_activated,
         const Category &category) :
         _stack(stack),
         _on_item_activated(on_item_activated),
         _category(category) {}
-    ListCategoryFile(
+    ListFile(
         BaseObjectType* cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/,
         StackCategories *stack,
@@ -81,7 +81,7 @@ public:
         _stack(stack),
         _on_item_activated(on_item_activated),
         _category(category) {}
-    ~ListCategoryFile();
+    ~ListFile();
 
     void init();
     void populate_files(const std::filesystem::path& path);

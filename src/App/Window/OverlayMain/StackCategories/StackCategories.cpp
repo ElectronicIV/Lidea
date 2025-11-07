@@ -8,7 +8,7 @@
 #include "StackCategories.hpp"
 #include "../OverlayMain.hpp"
 #include "../../Window.hpp"
-#include "ListCategoryFiles.hpp"
+#include "ListFiles.hpp"
 #include "StackSystem/StackSystem.hpp"
 #include "Logger.hpp"
 
@@ -23,7 +23,7 @@ void StackCategories::add_category_page(const Category &data) {
 
     Glib::RefPtr<Gtk::StackPage> p = this->add(*frame, std::format("stack_category_{}", data.id));
 
-    ListCategoryFile *category = Gtk::make_managed<ListCategoryFile>(
+    ListFile *category = Gtk::make_managed<ListFile>(
         this,
         [this](const std::string& uri) {
             LOG_PINFO("Playing media: {}", uri);

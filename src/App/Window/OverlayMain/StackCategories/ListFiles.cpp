@@ -8,7 +8,7 @@
 #include <gtkmm/noselection.h>
 #pragma GCC diagnostic pop
 
-#include "ListCategoryFiles.hpp"
+#include "ListFiles.hpp"
 #include "Logger.hpp"
 
 LC::ListRow::ListRow() : Gtk::Button() {
@@ -28,7 +28,7 @@ LC::ListRow::ListRow() : Gtk::Button() {
     box->append(*file_size);
 }
 
-void ListCategoryFile::init() {
+void ListFile::init() {
     _store = Gio::ListStore<LC::ListEntry>::create();
     g_assert(_store);
     _factory = Gtk::SignalListItemFactory::create();
@@ -56,7 +56,7 @@ void ListCategoryFile::init() {
     populate_files(_category.uri.substr(uri_header_size));
 }
 
-ListCategoryFile::~ListCategoryFile() = default;
+ListFile::~ListFile() = default;
 
 static
 std::string format_file_size(size_t file_size) {
@@ -74,7 +74,7 @@ std::string format_file_size(size_t file_size) {
         return std::format("{:.2f} GB", file_size / static_cast<double>(GB));
 }
 
-void ListCategoryFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
+void ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
     row->signal_clicked().connect(
         [this, entry]() {
             _on_item_activated(entry->get_uri());
@@ -84,7 +84,7 @@ void ListCategoryFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry
     row->file_size->set_text(format_file_size(entry->get_file_size()));
 }
 
-void ListCategoryFile::populate_files(const std::filesystem::path& path) {
+void ListFile::populate_files(const std::filesystem::path& path) {
     _store->remove_all();
     if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
         LOG_PERROR("Invalid path: {}", path.c_str());
