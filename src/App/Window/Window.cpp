@@ -1,4 +1,5 @@
 #include "Window.hpp"
+#include "global.hpp"
 
 bool Window::on_close_request() {
     player.reset();
@@ -20,5 +21,6 @@ void Window::init() {
     });
 
     show();
-    player->set_yt_uri("https://www.youtube.com/watch?v=VDVqJpRfpa8");
+    if (s)
+        player->set_uri(*s);
 }
