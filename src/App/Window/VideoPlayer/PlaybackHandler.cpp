@@ -1,7 +1,10 @@
-#include "PlaybackHandler.hpp"
-#include "glib.h"
 #include <cstddef>
 #include <optional>
+
+#include <glib.h>
+
+#include "PlaybackHandler.hpp"
+#include "Logger.hpp"
 
 static
 std::array<std::string, 10> list_YT_urls = {
@@ -74,7 +77,7 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
     GstStateChangeReturn ret = gst_element_set_state(playbin, GST_STATE_PAUSED);
 
     if (ret == GST_STATE_CHANGE_FAILURE) {
-        g_printerr("Failed to set pipeline to PAUSED for URI\n");
+        LOG_PERROR("Failed to set pipeline to PAUSED for URI {}", uri.c_str());
         return false;
     }
 
@@ -84,23 +87,15 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
     ret = gst_element_get_state(playbin, &state2, &pending, GST_SECOND);
 
     if (ret == GST_STATE_CHANGE_FAILURE) {
-        g_printerr("GStreamer failed to open URI\n");
+        LOG_PERROR("GStreamer failed to open URI {}", uri.c_str());
         return false;
     }
 
     if (state2 < GST_STATE_READY) {
-        g_printerr("URI not accepted (state: %s)\n", gst_element_state_get_name(state2));
+        LOG_PERROR("URI not accepted (state: {})", gst_element_state_get_name(state2));
         return false;
     }
     return true;
-}
-
-namespace {
-    constexpr const char* RED    = "\x1b[31m";
-    constexpr const char* YELLOW = "\x1b[33m";
-    constexpr const char* CYAN   = "\x1b[36m";
-    constexpr const char* RESET  = "\x1b[0m";
-    constexpr const char* INDENT = "\t";
 }
 
 void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
@@ -109,11 +104,14 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
     gst_message_parse_error(msg, &err, &debug_info);
 
 
-    g_printerr("%sERROR:%s\n", RED, RESET);
-    g_printerr("%s- source : %s\n", INDENT, GST_OBJECT_NAME(msg->src));
-    g_printerr("%s- message: %s\n", INDENT, err ? err->message : "unknown");
+    LOG_PERROR(
+        "Playback error:\n"
+        "\t- source :{}\n"
+        "\t- message: {}\n",
+            GST_OBJECT_NAME(msg->src),
+            err ? err->message : "unknown");
 
-    g_printerr("%s- debug  :\n", INDENT);
+    LOG_DEBUG("\t- debug info:\n");
     std::vector<std::string> lines;
     std::istringstream stream(debug_info ? debug_info : "none");
     std::string line;
@@ -121,7 +119,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
         lines.push_back(line);
 
     for (const std::string& s : lines)
-        g_printerr("%s%s%s\n", INDENT, INDENT, s.c_str());
+        LOG_PDEBUG("\t\t{}\n", s);
 
     g_clear_error(&err);
     g_free(debug_info);
@@ -131,7 +129,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
 }
 
 void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh) {
-    g_print("%s%sEnd-Of-Stream reached.%s\n", CYAN, INDENT, RESET);
+    LOG_INFO("End-Of-Stream reached.");
     if (pbh->loop) {
         pbh->seek(static_cast<gint64>(0));
         gst_element_set_state(pbh->playbin, GST_STATE_PLAYING);
@@ -145,9 +143,13 @@ void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, Playbac
     gst_message_parse_state_changed(msg, &old_state, &new_state, &pending_state);
     if (GST_MESSAGE_SRC(msg) == GST_OBJECT(pbh->playbin)) {
         pbh->state = new_state;
-        g_print("%sSTATE CHANGE:%s\n", YELLOW, RESET);
-        g_print("%s- from: %s\n", INDENT, gst_element_state_get_name(old_state));
-        g_print("%s- to:   %s\n", INDENT, gst_element_state_get_name(new_state));
+        LOG_PINFO(
+            "STATE CHANGE:\n"
+            "\t- from: {}\n"
+            "\t- to:   {}\n",
+            gst_element_state_get_name(old_state),
+            gst_element_state_get_name(new_state)
+        );
         if (old_state == GST_STATE_READY && new_state == GST_STATE_PAUSED)
             pbh->_signal_state_changed.emit();
     }

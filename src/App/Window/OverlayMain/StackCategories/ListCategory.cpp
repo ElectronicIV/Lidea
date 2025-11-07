@@ -1,5 +1,4 @@
 #include <cstddef>
-#include <iostream>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
@@ -10,6 +9,7 @@
 #pragma GCC diagnostic pop
 
 #include "ListCategory.hpp"
+#include "Logger.hpp"
 
 LC::ListRow::ListRow() : Gtk::Button() {
     box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
@@ -87,7 +87,7 @@ void ListCategory::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC
 void ListCategory::populate_files(const std::filesystem::path& path) {
     _store->remove_all();
     if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
-        std::cerr << "Invalid path: " << path << std::endl;
+        LOG_PERROR("Invalid path: {}", path.c_str());
         return;
     }
     std::filesystem::directory_iterator dir(path);

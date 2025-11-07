@@ -1,14 +1,14 @@
-#include <iostream>
+#include <string>
+
 #include <cpr/api.h>
 #include <cpr/cprtypes.h>
 #include <cpr/curl_container.h>
 #include <nlohmann/detail/conversions/from_json.hpp>
-
 #include <nlohmann/json.hpp>
-#include <string>
-
-#include "Request.hpp"
 #include "nlohmann/json_fwd.hpp"
+
+#include "Logger.hpp"
+#include "Request.hpp"
 
 Connexion::Connexion(std::string baseURL) {
     URL = baseURL;
@@ -42,12 +42,12 @@ std::optional<nlohmann::json> Connexion::searchFilmByName(std::string name) {
         }
     );
     if (response.error) {
-        std::cerr << "Request error: " << response.error.message << std::endl;
+        LOG_PERROR("Request error: {}", response.error.message);
         return std::nullopt;
     }
     if (response.status_code != 200) {
-        std::cerr << "HTTP error: " << response.status_code << std::endl;
-        std::cerr << "Response text: " << response.text << std::endl;
+        LOG_PERROR("HTTP error: {}", response.status_code);
+        LOG_PERROR("Response text: {}", response.text);
         return std::nullopt;
     }
     return nlohmann::json::parse(response.text);
@@ -61,15 +61,15 @@ std::optional<nlohmann::json> Connexion::searchMusicByName(std::string name, std
     auto response = cpr::Get(cpr::Url{URL + "/search.php?s=" + encodedAuthor + "&t=" + encodedName});
 
     if (response.error.code != cpr::ErrorCode::OK) {
-        std::cerr << "Request error: " << response.error.message << "\n";
+        LOG_PERROR("Request error: {}", response.error.message);
         return std::nullopt;
     }
     if (response.status_code != 200) {
-        std::cerr << "HTTP error: " << response.status_code << "\n";
+        LOG_PERROR("HTTP error: {}", response.status_code);
         return std::nullopt;
     }
     if (response.text.empty()) {
-        std::cerr << "Empty response body.\n";
+        LOG_ERROR("Empty response body.");
         return std::nullopt;
     }
     try {
@@ -79,7 +79,7 @@ std::optional<nlohmann::json> Connexion::searchMusicByName(std::string name, std
             throw std::runtime_error("No track found.");
         return artist;
     } catch (const std::exception& e) {
-        std::cerr << "JSON parse or validation error: " << e.what() << "\n";
+        LOG_PERROR("JSON parse or validation error: {}", e.what());
         return std::nullopt;
     }
 }

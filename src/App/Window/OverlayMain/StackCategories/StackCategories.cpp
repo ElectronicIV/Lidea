@@ -1,6 +1,3 @@
-#include "gtkmm/stack.h"
-#include <iostream>
-
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/button.h>
@@ -13,6 +10,7 @@
 #include "../../Window.hpp"
 #include "ListCategory.hpp"
 #include "StackSystem/StackSystem.hpp"
+#include "Logger.hpp"
 
 void StackCategories::init() {
     StackSystem *stack_system = _builder->get_widget_derived<StackSystem>(_builder, "stack_system", this);
@@ -28,7 +26,7 @@ void StackCategories::add_category_page(const Category &data) {
     ListCategory *category = Gtk::make_managed<ListCategory>(
         this,
         [this](const std::string& uri) {
-            std::cerr << "Playing media: " << uri << std::endl;
+            LOG_PINFO("Playing media: {}", uri);
             _window->get_video_player()->stop();
             _window->get_video_player()->set_uri(uri);
             _window->get_video_player()->play();

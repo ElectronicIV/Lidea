@@ -1,10 +1,9 @@
-#include <iostream>
-
 #include <glibmm.h>
 #include <gtkmm/gestureclick.h>
 
 #include "VideoPlayer.hpp"
 #include "gdk/gdk.h"
+#include "Logger.hpp"
 
 VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app, Gtk::Window *window):
     _builder(builder),
@@ -201,8 +200,9 @@ bool VideoPlayer::refresh_ui() {
 
     if (!playback_handler->get_duration().is_valid()) {
         if (!playback_handler->get_duration().fetch())
-            g_printerr("Could not query current duration.\n");
-        std::cerr << "Video Duration: " << playback_handler->get_duration().get_seconds() << " seconds" << std::endl;
+            LOG_ERROR("Could not query current duration.");
+
+        LOG_PINFO("Video Duration: {} seconds", playback_handler->get_duration().get_seconds());
         slider->set_range(0, playback_handler->get_duration().get_seconds());
     }
     if (playback_handler->get_current().fetch()) {
@@ -211,9 +211,9 @@ bool VideoPlayer::refresh_ui() {
             slider->set_value(static_cast<gdouble>(playback_handler->get_current().get()) / GST_SECOND);
             slider_conn.unblock();
         } else
-            std::cerr << "slider connection not established" << std::endl;
+            LOG_ERROR("slider connection not established");
     } else
-        std::cerr << "could not query current position" << std::endl;
+        LOG_ERROR("could not query current position");
 
     return true;
 }

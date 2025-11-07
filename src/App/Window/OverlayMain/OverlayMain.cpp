@@ -1,5 +1,3 @@
-#include <iostream>
-
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/entry.h>
@@ -11,6 +9,7 @@
 #include "OverlayMain.hpp"
 #include "../Window.hpp"
 #include "DB/Schema.hpp"
+#include "Logger.hpp"
 
 void OverlayMain::init() {
     box_left = _builder->get_object<Gtk::Box>("box_left");
@@ -25,7 +24,7 @@ void OverlayMain::init() {
 
     std::vector<Category> categories = DB->get_all<Category>();
 
-    std::cout << "Categories loaded: " << categories.size() << std::endl;
+    LOG_PINFO("Categories loaded: {}", categories.size());
 
     for (const Category& category : categories) {
         ButtonCategory* button_cat = Gtk::make_managed<ButtonCategory>(

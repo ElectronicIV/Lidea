@@ -1,5 +1,4 @@
 #include <cstddef>
-#include <iostream>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -7,6 +6,7 @@
 
 #include "Audio.hpp"
 #include "Schema.hpp"
+#include "Logger.hpp"
 
 using namespace sqlite_orm;
 
@@ -16,7 +16,7 @@ std::optional<int> DbAudio::InsertAudio(const std::string newAudio) {
     auto data = TADB_conn.searchMusicByName(newAudio, "Linkin Park");
 
     if (!data || !data->contains("strArtist") || (*data)["strArtist"].is_null()) {
-        std::cerr << " No track found for: " << newAudio << std::endl;
+        LOG_PERROR("No track found for: {}", newAudio);
         return std::nullopt;
     }
 
