@@ -4,7 +4,7 @@
 #include <optional>
 
 static
-std::vector<std::string> list_YT_urls = {
+std::array<std::string, 10> list_YT_urls = {
     "http://www.youtube.com/",
     "http://youtube.com/",
     "http://m.youtube.com/",
@@ -62,8 +62,8 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
     duration->invalidate();
     current->invalidate();
     std::string url = uri;
-    for (size_t i = 0; i < list_YT_urls.size(); i++)
-        if (uri.starts_with(list_YT_urls[i])) {
+    for (std::string s : list_YT_urls)
+        if (uri.starts_with(s)) {
             url = get_yt_url(uri).value();
             if (url.empty())
                 return false;
