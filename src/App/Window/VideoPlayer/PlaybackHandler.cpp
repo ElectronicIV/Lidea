@@ -1,6 +1,21 @@
 #include "PlaybackHandler.hpp"
 #include "glib.h"
+#include <cstddef>
 #include <optional>
+
+static
+std::vector<std::string> list_YT_urls = {
+    "http://www.youtube.com/",
+    "http://youtube.com/",
+    "http://m.youtube.com/",
+    "https://www.youtube.com/",
+    "https://youtube.com/",
+    "https://m.youtube.com/",
+    "http://youtu.be/",
+    "https://youtu.be/",
+    "http://www.youtube-nocookie.com/",
+    "https://www.youtube-nocookie.com/",
+};
 
 PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::function<void()> on_state_changed) {
     _signal_state_changed.connect(on_state_changed);
@@ -47,11 +62,12 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
     duration->invalidate();
     current->invalidate();
     std::string url = uri;
-    if (uri.starts_with("https://www.youtube.com/")) {
-        url = get_yt_url(uri).value();
-        if (url.empty())
-            return false;
-    }
+    for (size_t i = 0; i < list_YT_urls.size(); i++)
+        if (uri.starts_with(list_YT_urls[i])) {
+            url = get_yt_url(uri).value();
+            if (url.empty())
+                return false;
+        }
     g_object_set(playbin, "uri", url.c_str(), NULL);
 
     // Try to preroll (go to PAUSED state)
