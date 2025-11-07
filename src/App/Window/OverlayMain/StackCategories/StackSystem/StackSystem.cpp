@@ -44,6 +44,6 @@ void StackSystem::init() {
         }
     );
 
-    ListCategories *list_system_profiles = _builder->get_widget_derived<ListCategories>(_builder, "list_system_categories");
-    list_system_profiles->init();
+    ListCategories *list_system_categories = _builder->get_widget_derived<ListCategories>(_builder, "list_system_categories");
+    list_system_categories->init();
 }
