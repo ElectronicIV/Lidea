@@ -28,7 +28,10 @@ void StackCategories::add_category_page(const Category &data) {
         [this](const std::string& uri) {
             LOG_PINFO("Playing media: {}", uri);
             _window->get_video_player()->stop();
-            _window->get_video_player()->set_uri(uri);
+            if (!_window->get_video_player()->set_uri(uri)) {
+                LOG_PERROR("Failed to set URI: {}", uri);
+                return;
+            }
             _window->get_video_player()->play();
             _overlay_main->ui_hide();
         },

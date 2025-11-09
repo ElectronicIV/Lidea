@@ -188,8 +188,8 @@ void VideoPlayer::seek() {
     playback_handler->seek(value);
 }
 
-void VideoPlayer::set_uri(const std::string& uri) {
-    playback_handler->set_uri(uri);
+bool VideoPlayer::set_uri(const std::string& uri) {
+    return playback_handler->set_uri(uri);
 }
 
 bool VideoPlayer::is_playing() const { return playback_handler->is_playing(); }

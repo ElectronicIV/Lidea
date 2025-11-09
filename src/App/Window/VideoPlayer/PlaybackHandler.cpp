@@ -1,7 +1,9 @@
 #include <cstddef>
+#include <format>
 #include <optional>
 
 #include <glib.h>
+#include <string_view>
 
 #include "PlaybackHandler.hpp"
 #include "Logger.hpp"
@@ -64,14 +66,16 @@ PlaybackHandler::~PlaybackHandler() {
 bool PlaybackHandler::set_uri(const std::string &uri) {
     duration->invalidate();
     current->invalidate();
-    std::string url = uri;
+    std::optional<std::string> url = uri;
     for (std::string s : list_YT_urls)
         if (uri.starts_with(s)) {
-            url = get_yt_url(uri).value();
-            if (url.empty())
+            url = get_yt_url(uri);
+            if (!url)
+                return false;
+            if (url->empty())
                 return false;
         }
-    g_object_set(playbin, "uri", url.c_str(), NULL);
+    g_object_set(playbin, "uri", url->c_str(), NULL);
 
     // Try to preroll (go to PAUSED state)
     GstStateChangeReturn ret = gst_element_set_state(playbin, GST_STATE_PAUSED);
@@ -155,14 +159,13 @@ void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, Playbac
     }
 }
 
-
 std::optional<std::string> PlaybackHandler::get_yt_url(std::string url) {
-    const std::string& format = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
-    std::string cmd = "yt-dlp -f '" + format + "' -g \"" + url + "\"";
+    const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
+    std::string cmd = std::format("yt-dlp -f '{}' -g '{}'", opts, url);
     std::array<char, 4096> buffer{};
     std::string output;
-    std::unique_ptr<FILE, int(*)(FILE*)> pipe(popen(cmd.c_str(), "r"), pclose);
 
+    std::unique_ptr<FILE, int(*)(FILE*)> pipe(popen(cmd.c_str(), "r"), pclose);
     if (!pipe)
         return std::nullopt;
 

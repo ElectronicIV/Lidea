@@ -1,5 +1,6 @@
 #include "Window.hpp"
 #include "global.hpp"
+#include "Logger.hpp"
 
 bool Window::on_close_request() {
     player.reset();
@@ -22,5 +23,6 @@ void Window::init() {
 
     show();
     if (s)
-        player->set_uri(*s);
+        if (!player->set_uri(*s))
+            LOG_PERROR("Could not set video uri: {}", *s);
 }
