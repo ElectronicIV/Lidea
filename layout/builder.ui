@@ -373,7 +373,12 @@
                                     <property name="margin-top">16</property>
                                     <property name="orientation">vertical</property>
                                     <child>
-                                      <object class="GtkListView" id="list_system_categories">
+                                      <object class="GtkScrolledWindow">
+                                        <property name="child">
+                                          <object class="GtkListView" id="list_system_categories">
+                                            <property name="orientation">vertical</property>
+                                          </object>
+                                        </property>
                                         <property name="vexpand">True</property>
                                       </object>
                                     </child>
