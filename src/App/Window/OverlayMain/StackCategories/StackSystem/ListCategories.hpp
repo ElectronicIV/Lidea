@@ -35,6 +35,9 @@ namespace LSC {
     };
 
     class ListRow : public Gtk::Box {
+    private:
+        void update_category();
+        void on_uri_header_changed();
     public:
         size_t index;
 
@@ -56,6 +59,7 @@ private:
     Glib::RefPtr<Gtk::Builder> _builder;
     Glib::RefPtr<Gtk::Button> button_add;
 
+    void add_category();
     void signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry, LSC::ListRow *row);
 public:
     ListCategories(
@@ -69,4 +73,3 @@ public:
     void init();
     void populate_categories();
 };
-
