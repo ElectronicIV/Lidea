@@ -4,7 +4,6 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
-#pragma GCC diagnostic ignored "-Winline"
 #pragma GCC diagnostic ignored "-Wunused-but-set-parameter"
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
 #pragma GCC diagnostic ignored "-Wundef"
@@ -26,8 +25,6 @@ struct Audio {
     std::string languages;
     std::string genres;
     std::string duration;
-
-    __attribute__((noinline)) ~Audio() = default;
 };
 
 struct Image {
@@ -40,15 +37,11 @@ struct Image {
     bool isAdult;
     std::string date;
     int view_count;
-
-    __attribute__((noinline)) ~Image() = default;
 };
 
 struct Languages {
     int id;
     std::string name;
-
-    __attribute__((noinline)) ~Languages() = default;
 };
 
 struct Category {
@@ -57,8 +50,6 @@ struct Category {
     std::string icon;
     bool isLocal;
     std::string uri;
-
-    __attribute__((noinline)) ~Category() = default;
 };
 
 struct Video {
@@ -76,12 +67,8 @@ struct Video {
     bool subtitles;
     std::string duration;
     std::vector<char> preview;
-
-    __attribute__((noinline)) ~Video() = default;
 };
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winline"
 inline auto initStorage(const std::string &path) {
     return make_storage(path,
         make_table("languages",
@@ -138,6 +125,5 @@ inline auto initStorage(const std::string &path) {
         )
     );
 }
-#pragma GCC diagnostic pop
 
 extern std::unique_ptr<decltype(initStorage(""))> DB;

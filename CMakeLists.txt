@@ -55,7 +55,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
 # ---- Compiler warnings ----
 target_compile_options(${PROJECT_NAME} PRIVATE
-    -Wall -Wextra -Winit-self -Winline -Wredundant-decls
+    -Wall -Wextra -Winit-self -Wredundant-decls
     -Wshadow -Wstrict-overflow=2 -Wundef -Wunreachable-code
     -Wwrite-strings -pedantic --param max-inline-insns-single=200
     ${GTKMM_CFLAGS_OTHER}
