@@ -15,12 +15,6 @@ void Window::init() {
     g_assert(overlay_main);
     overlay_main->init();
 
-    Glib::RefPtr<Gtk::Button> button_quit = _builder->get_object<Gtk::Button>("button_quit");
-    g_assert(button_quit);
-    button_quit->signal_clicked().connect([this]() {
-        this->close();
-    });
-
     show();
     if (s)
         if (!player->set_uri(*s))

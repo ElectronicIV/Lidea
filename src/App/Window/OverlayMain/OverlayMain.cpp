@@ -12,6 +12,12 @@ void OverlayMain::init() {
     box_left = _builder->get_object<Gtk::Box>("box_left");
     g_assert(box_left);
 
+    Glib::RefPtr<Gtk::Button> button_quit = _builder->get_object<Gtk::Button>("button_quit");
+    g_assert(button_quit);
+    button_quit->signal_clicked().connect([this]() {
+        _window->close();
+    });
+
     stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories", _window, this);
     g_assert(stack_cat);
     stack_cat->init();
