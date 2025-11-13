@@ -54,7 +54,6 @@
             <child>
               <object class="GtkBox" id="box_left">
                 <property name="orientation">vertical</property>
-                <property name="valign">start</property>
                 <child>
                   <object class="GtkBox">
                     <property name="homogeneous">True</property>
@@ -102,8 +101,13 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkBox" id="box_categories">
-                    <property name="orientation">vertical</property>
+                  <object class="GtkScrolledWindow">
+                    <property name="child">
+                      <object class="GtkListView" id="list_button_categories">
+                        <property name="orientation">vertical</property>
+                      </object>
+                    </property>
+                    <property name="vexpand">True</property>
                   </object>
                 </child>
               </object>

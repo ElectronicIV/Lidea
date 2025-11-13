@@ -7,6 +7,7 @@
 #pragma GCC diagnostic pop
 
 #include "StackCategories/StackCategories.hpp"
+#include "ListButtonCategory/ListButtonCategory.hpp"
 
 typedef class Window Window;
 
@@ -15,6 +16,7 @@ private:
     Glib::RefPtr<Gtk::Builder> _builder;
     Window *_window;
     Glib::RefPtr<Gtk::Box> box_left;
+    ListButtonCategory *list_button_category;
     StackCategories *stack_cat;
     sigc::connection ui_animation_conn;
 

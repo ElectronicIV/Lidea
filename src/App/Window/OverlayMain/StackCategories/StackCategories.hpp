@@ -16,6 +16,8 @@ private:
     Glib::RefPtr<Gtk::Builder> _builder;
     Window *_window;
     OverlayMain *_overlay_main;
+
+    void add_category_page(const Category &c);
 public:
     StackCategories(
         BaseObjectType* cobject,
@@ -29,5 +31,5 @@ public:
     ~StackCategories() = default;
 
     void init();
-    void add_category_page(const Category &c);
+    void populate();
 };

@@ -5,38 +5,22 @@
 #pragma GCC diagnostic pop
 #include <glibmm.h>
 
-#include "ButtonCategory.hpp"
 #include "OverlayMain.hpp"
 #include "../Window.hpp"
-#include "DB/Schema.hpp"
-#include "Logger.hpp"
 
 void OverlayMain::init() {
     box_left = _builder->get_object<Gtk::Box>("box_left");
     g_assert(box_left);
 
-    Glib::RefPtr<Gtk::Box> box_cat = _builder->get_object<Gtk::Box>("box_categories");
-    g_assert(box_cat);
-
     stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories", _window, this);
     g_assert(stack_cat);
     stack_cat->init();
+    stack_cat->populate();
 
-    std::vector<Category> categories = DB->get_all<Category>();
-
-    LOG_PINFO("Categories loaded: {}", categories.size());
-
-    for (const Category& category : categories) {
-        ButtonCategory* button_cat = Gtk::make_managed<ButtonCategory>(
-            stack_cat,
-            category
-        );
-        g_assert(button_cat);
-        box_cat->append(*button_cat);
-
-        //setup stack page
-        stack_cat->add_category_page(category);
-    }
+    list_button_category = _builder->get_widget_derived<ListButtonCategory>(_builder, "list_button_categories", stack_cat);
+    g_assert(list_button_category);
+    list_button_category->init();
+    list_button_category->populate();
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();
