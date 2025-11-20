@@ -119,6 +119,69 @@
                 <child>
                   <object class="GtkStackPage">
                     <property name="child">
+                      <object class="GtkFrame">
+                        <property name="child">
+                          <object class="GtkBox">
+                            <property name="orientation">vertical</property>
+                            <property name="valign">center</property>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="justify">center</property>
+                                <property name="label">&lt;span size="200%"&gt;Welcome to Lidea&lt;/span&gt;</property>
+                                <property name="use-markup">True</property>
+                                <attributes/>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="justify">fill</property>
+                                <property name="label">Lidea is a friendly, all-in-one media player crafted during our 3rd-year EPITECH project, built to make enjoying your content simple and fun.
+
+Whether you want to watch &lt;b&gt;videos&lt;/b&gt;, browse through your &lt;b&gt;images&lt;/b&gt;, or relax with your &lt;b&gt;music&lt;/b&gt;, Lidea brings everything together in one clean and intuitive place.
+
+You can even &lt;i&gt;play&lt;/i&gt; and &lt;i&gt;download&lt;/i&gt; YouTube videos directly inside the app.
+
+To make your library feel alive, Lidea automatically fetches rich details from &lt;b&gt;The Movie Database&lt;/b&gt; and &lt;b&gt;TheAudioDB&lt;/b&gt;, giving you artwork, summaries, artist info, and more.
+
+A smooth, smart, and welcoming media hub — that’s Lidea.</property>
+                                <property name="margin-end">64</property>
+                                <property name="margin-start">64</property>
+                                <property name="use-markup">True</property>
+                                <property name="wrap">True</property>
+                                <attributes/>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="halign">center</property>
+                                <child>
+                                  <object class="GtkPicture">
+                                    <property name="file">video-x-generic.png</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkPicture">
+                                    <property name="file">image-x-generic.png</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkPicture">
+                                    <property name="file">audio-x-generic.png</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                        <property name="label">Home</property>
+                      </object>
+                    </property>
+                    <property name="name">stack_page_home</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="child">
                       <object class="GtkStack" id="stack_system">
                         <child>
                           <object class="GtkStackPage">
