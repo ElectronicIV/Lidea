@@ -39,7 +39,7 @@
                 <child>
                   <object class="GtkButton" id="button_fullscreen">
                     <property name="action-name">app.toggle_fullscreen</property>
-                    <property name="icon-name">view-fullscreen</property>
+                    <property name="icon-name">view-fullscreen-symbolic</property>
                   </object>
                 </child>
               </object>
