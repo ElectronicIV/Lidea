@@ -72,10 +72,11 @@ PlaybackHandler::~PlaybackHandler() {
     }
 }
 
-bool PlaybackHandler::set_uri(const std::string &uri) {
+bool PlaybackHandler::set_uri(std::string uri) {
     GError *err = nullptr;
     duration->invalidate();
     current->invalidate();
+    {
     std::optional<std::string> url = uri;
     for (std::string s : list_YT_urls)
         if (uri.starts_with(s)) {
@@ -84,7 +85,10 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
                 return false;
             if (url->empty())
                 return false;
+            uri = *url;
+            break;
         }
+    }
     if (disc)
         gst_object_unref(disc);
     if (info)
@@ -92,15 +96,15 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
     if (sinfo)
         gst_object_unref(sinfo);
     disc = gst_discoverer_new(5 * GST_SECOND, &err);
-    info = gst_discoverer_discover_uri(disc, url->c_str(), &err);
+    info = gst_discoverer_discover_uri(disc, uri.c_str(), &err);
     sinfo = gst_discoverer_info_get_stream_info(info);
-    g_object_set(playbin, "uri", url->c_str(), NULL);
+    g_object_set(playbin, "uri", uri.c_str(), NULL);
 
     // Try to preroll (go to PAUSED state)
     GstStateChangeReturn ret = gst_element_set_state(playbin, GST_STATE_PAUSED);
 
     if (ret == GST_STATE_CHANGE_FAILURE) {
-        LOG_PERROR("Failed to set pipeline to PAUSED for URI {}", uri.c_str());
+        LOG_PERROR("Failed to set pipeline to PAUSED for URI {}", uri);
         return false;
     }
 
@@ -110,7 +114,7 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
     ret = gst_element_get_state(playbin, &state2, &pending, GST_SECOND);
 
     if (ret == GST_STATE_CHANGE_FAILURE) {
-        LOG_PERROR("GStreamer failed to open URI {}", uri.c_str());
+        LOG_PERROR("GStreamer failed to open URI {}", uri);
         return false;
     }
 

@@ -60,7 +60,7 @@ public:
     ~PlaybackHandler();
 
     [[nodiscard]]
-    bool set_uri(const std::string &uri);
+    bool set_uri(std::string uri);
     void state_play() { gst_element_set_state(playbin, GST_STATE_PLAYING); }
     void state_pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
     void state_stop() { gst_element_set_state(playbin, GST_STATE_READY); }
