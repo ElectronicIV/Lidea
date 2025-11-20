@@ -242,11 +242,7 @@ bool VideoPlayer::refresh_ui() {
             slider_conn.block();
             slider->set_value(cur);
             slider_conn.unblock();
-            std::string dur_text = time_to_string(dur);
-            std::string cur_text = time_to_string(cur);
-            for (size_t i = cur_text.size(); i < dur_text.size(); i++)
-                cur_text = " " + cur_text;
-            std::string s = std::format("{}/{}", cur_text, dur_text);
+            std::string s = std::format("{}/{}", time_to_string(cur), time_to_string(dur));
             duration->set_label(s);
         } else
             LOG_ERROR("slider connection not established");
