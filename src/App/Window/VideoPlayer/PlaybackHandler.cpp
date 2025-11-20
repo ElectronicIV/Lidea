@@ -8,6 +8,7 @@
 #include "PlaybackHandler.hpp"
 #include "Logger.hpp"
 #include "glib-object.h"
+#include "gst/gstobject.h"
 #include "gst/pbutils/gstdiscoverer.h"
 
 static
@@ -54,6 +55,12 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::func
 }
 
 PlaybackHandler::~PlaybackHandler() {
+    if (disc)
+        gst_object_unref(disc);
+    if (info)
+        gst_object_unref(info);
+    if (sinfo)
+        gst_object_unref(sinfo);
     if (playbin) {
         state_null();
         gst_object_unref(playbin);
@@ -78,6 +85,12 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
             if (url->empty())
                 return false;
         }
+    if (disc)
+        gst_object_unref(disc);
+    if (info)
+        gst_object_unref(info);
+    if (sinfo)
+        gst_object_unref(sinfo);
     disc = gst_discoverer_new(5 * GST_SECOND, &err);
     info = gst_discoverer_discover_uri(disc, url->c_str(), &err);
     sinfo = gst_discoverer_info_get_stream_info(info);
