@@ -1,5 +1,7 @@
 #pragma once
 
+#include "glibmm/refptr.h"
+#include "gtkmm/label.h"
 #include <memory>
 
 #pragma GCC diagnostic push
@@ -28,6 +30,7 @@ private:
     Glib::RefPtr<Gtk::Picture> videoArea;
     Glib::RefPtr<Gtk::Box> control_bar;
     Glib::RefPtr<Gtk::Scale> slider;
+    Glib::RefPtr<Gtk::Label> duration;
     Glib::RefPtr<Gtk::Button> btn_playback;
     Glib::RefPtr<Gio::Menu> menu;
     Gtk::PopoverMenu popover_menu;

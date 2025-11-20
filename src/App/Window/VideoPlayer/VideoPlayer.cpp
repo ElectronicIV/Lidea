@@ -1,9 +1,13 @@
+#include <cstddef>
+#include <format>
 #include <glibmm.h>
 #include <gtkmm/gestureclick.h>
+#include <string>
 
 #include "VideoPlayer.hpp"
 #include "gdk/gdk.h"
 #include "Logger.hpp"
+#include "gtkmm/label.h"
 
 VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app, Gtk::Window *window):
     _builder(builder),
@@ -21,6 +25,10 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
         [this]() { seek(); },
         false
     );
+
+    duration = builder->get_object<Gtk::Label>("video_timer");
+    g_assert(duration);
+    duration->set_label("0");
 
     videoArea = builder->get_object<Gtk::Picture>("video_area");
     g_assert(videoArea);
@@ -188,6 +196,26 @@ void VideoPlayer::seek() {
     playback_handler->seek(value);
 }
 
+static
+std::string time_to_string(size_t time) {
+    size_t hours = time / 3600;
+    time %= 3600;
+    size_t minutes = time / 60;
+    time %= 60;
+    size_t seconds = time;
+    std::string output = "";
+
+    if (hours) {
+        output += std::format("{}:", hours);
+        if (!minutes)
+            output += "00:";
+    }
+    if (minutes)
+        output += std::format("{}:", minutes);
+    output += std::format("{}", seconds);
+    return output;
+}
+
 bool VideoPlayer::set_uri(const std::string& uri) {
     return playback_handler->set_uri(uri);
 }
@@ -209,9 +237,17 @@ bool VideoPlayer::refresh_ui() {
             }
     if (playback_handler->get_current().fetch()) {
         if (slider_conn.connected()) {
+            size_t dur = playback_handler->get_duration().get_seconds();
+            size_t cur = playback_handler->get_current().get_seconds();
             slider_conn.block();
-            slider->set_value(static_cast<gdouble>(playback_handler->get_current().get()) / GST_SECOND);
+            slider->set_value(cur);
             slider_conn.unblock();
+            std::string dur_text = time_to_string(dur);
+            std::string cur_text = time_to_string(cur);
+            for (size_t i = cur_text.size(); i < dur_text.size(); i++)
+                cur_text = " " + cur_text;
+            std::string s = std::format("{}/{}", cur_text, dur_text);
+            duration->set_label(s);
         } else
             LOG_ERROR("slider connection not established");
     } else
