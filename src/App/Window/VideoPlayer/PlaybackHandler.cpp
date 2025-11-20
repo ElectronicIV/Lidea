@@ -49,7 +49,7 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::func
     bus = gst_element_get_bus(playbin);
     gst_bus_add_signal_watch(bus);
     g_signal_connect(G_OBJECT(bus), "message::error",         G_CALLBACK(error_cb),         this);
-    //g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
+    g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
     g_signal_connect(G_OBJECT(bus), "message::state-changed", G_CALLBACK(state_changed_cb), this);
 }
 
@@ -140,7 +140,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
 
 void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh) {
     LOG_INFO("End-Of-Stream reached.");
-    if(GST_IS_DISCOVERER_VIDEO_INFO(sinfo) && gst_discoverer_info_get_duration(info) == 0) {
+    if(GST_IS_DISCOVERER_VIDEO_INFO(pbh->get_stream_info()) && gst_discoverer_info_get_duration(pbh->info) == 0) {
         pbh->seek(static_cast<gint64>(0));
         gst_element_set_state(pbh->playbin, GST_STATE_PLAYING);
         return;

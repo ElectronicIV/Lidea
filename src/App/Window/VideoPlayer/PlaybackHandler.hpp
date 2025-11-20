@@ -52,7 +52,7 @@ private:
     // callback for error messages
     static void error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh);
     // Callback for end-of-stream messages
-    void eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh);
+    static void eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh);
     // Callback for state-changed messages
     static void state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh);
 public:
