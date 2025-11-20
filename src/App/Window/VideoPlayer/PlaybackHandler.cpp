@@ -7,6 +7,8 @@
 
 #include "PlaybackHandler.hpp"
 #include "Logger.hpp"
+#include "glib-object.h"
+#include "gst/pbutils/gstdiscoverer.h"
 
 static
 std::array<std::string, 10> list_YT_urls = {
@@ -47,7 +49,7 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::func
     bus = gst_element_get_bus(playbin);
     gst_bus_add_signal_watch(bus);
     g_signal_connect(G_OBJECT(bus), "message::error",         G_CALLBACK(error_cb),         this);
-    g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
+    //g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
     g_signal_connect(G_OBJECT(bus), "message::state-changed", G_CALLBACK(state_changed_cb), this);
 }
 
@@ -64,6 +66,7 @@ PlaybackHandler::~PlaybackHandler() {
 }
 
 bool PlaybackHandler::set_uri(const std::string &uri) {
+    GError *err = nullptr;
     duration->invalidate();
     current->invalidate();
     std::optional<std::string> url = uri;
@@ -75,6 +78,9 @@ bool PlaybackHandler::set_uri(const std::string &uri) {
             if (url->empty())
                 return false;
         }
+    disc = gst_discoverer_new(5 * GST_SECOND, &err);
+    info = gst_discoverer_discover_uri(disc, url->c_str(), &err);
+    sinfo = gst_discoverer_info_get_stream_info(info);
     g_object_set(playbin, "uri", url->c_str(), NULL);
 
     // Try to preroll (go to PAUSED state)
@@ -134,6 +140,11 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
 
 void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh) {
     LOG_INFO("End-Of-Stream reached.");
+    if(GST_IS_DISCOVERER_VIDEO_INFO(sinfo) && gst_discoverer_info_get_duration(info) == 0) {
+        pbh->seek(static_cast<gint64>(0));
+        gst_element_set_state(pbh->playbin, GST_STATE_PLAYING);
+        return;
+    }
     if (pbh->loop) {
         pbh->seek(static_cast<gint64>(0));
         gst_element_set_state(pbh->playbin, GST_STATE_PLAYING);

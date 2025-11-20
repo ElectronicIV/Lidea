@@ -198,13 +198,15 @@ bool VideoPlayer::refresh_ui() {
     if (!playback_handler->is_playing())
         return true;
 
-    if (!playback_handler->get_duration().is_valid()) {
-        if (!playback_handler->get_duration().fetch())
-            LOG_ERROR("Could not query current duration.");
+    if (!GST_IS_DISCOVERER_VIDEO_INFO(playback_handler->get_stream_info())
+        && gst_discoverer_info_get_duration(playback_handler->get_info()) != 0)
+            if (!playback_handler->get_duration().is_valid()) {
+                if (!playback_handler->get_duration().fetch())
+                    LOG_ERROR("Could not query current duration.");
 
-        LOG_PINFO("Video Duration: {} seconds", playback_handler->get_duration().get_seconds());
-        slider->set_range(0, playback_handler->get_duration().get_seconds());
-    }
+                LOG_PINFO("Video Duration: {} seconds", playback_handler->get_duration().get_seconds());
+                slider->set_range(0, playback_handler->get_duration().get_seconds());
+            }
     if (playback_handler->get_current().fetch()) {
         if (slider_conn.connected()) {
             slider_conn.block();

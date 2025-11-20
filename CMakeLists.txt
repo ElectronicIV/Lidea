@@ -22,6 +22,7 @@ find_package(PkgConfig REQUIRED)
 # GTK / GStreamer / SQLite via pkg-config
 pkg_check_modules(GTKMM REQUIRED gtkmm-4.0)
 pkg_check_modules(GSTREAMER REQUIRED gstreamer-1.0)
+pkg_check_modules(GSTREAMER REQUIRED gstreamer-pbutils-1.0)
 # gstgtk4 package doesn't exist in nixpkgs
 pkg_check_modules(SQLITE3 REQUIRED sqlite3)
 

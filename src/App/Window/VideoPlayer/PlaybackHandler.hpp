@@ -9,6 +9,7 @@
 #include <sigc++/sigc++.h>
 #pragma GCC diagnostic pop
 #include <gst/gst.h>
+#include <gst/pbutils/pbutils.h>
 #include <gdk/gdk.h>
 
 typedef std::function<bool(GstElement *element, GstFormat format, gint64 *cur)> func_update_t;
@@ -36,6 +37,9 @@ private:
     GstElement *playbin = nullptr;
     GdkPaintable *paintable = nullptr;
     GstState state = GST_STATE_NULL;
+    GstDiscoverer *disc = nullptr;
+    GstDiscovererInfo *info = nullptr;
+    GstDiscovererStreamInfo *sinfo;
     std::unique_ptr<VideoTime> duration;
     std::unique_ptr<VideoTime> current;
     GstBus *bus = nullptr;
@@ -48,7 +52,7 @@ private:
     // callback for error messages
     static void error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh);
     // Callback for end-of-stream messages
-    static void eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh);
+    void eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh);
     // Callback for state-changed messages
     static void state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh);
 public:
@@ -82,6 +86,8 @@ public:
     VideoTime &get_current() const { return *current; }
     sigc::signal<void()> &signal_state_changed() { return _signal_state_changed; }
     void toggle_loop() { loop = !loop; }
+    GstDiscovererInfo *get_info() { return info; }
+    GstDiscovererStreamInfo *get_stream_info() { return sinfo; }
 
     std::optional<std::string> get_yt_url(std::string url);
 };
