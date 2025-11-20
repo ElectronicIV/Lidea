@@ -37,6 +37,9 @@
                   </object>
                 </child>
                 <child>
+                  <object class="GtkLabel" id="video_timer"/>
+                </child>
+                <child>
                   <object class="GtkButton" id="button_fullscreen">
                     <property name="action-name">app.toggle_fullscreen</property>
                     <property name="icon-name">view-fullscreen-symbolic</property>
