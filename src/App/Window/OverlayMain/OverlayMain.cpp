@@ -14,9 +14,19 @@ void OverlayMain::init() {
 
     Glib::RefPtr<Gtk::Button> button_quit = _builder->get_object<Gtk::Button>("button_quit");
     g_assert(button_quit);
-    button_quit->signal_clicked().connect([this]() {
-        _window->close();
-    });
+    button_quit->signal_clicked().connect(
+        [this]() {
+            _window->close();
+        }
+    );
+
+    Glib::RefPtr<Gtk::Button> button_search = _builder->get_object<Gtk::Button>("button_search");
+    g_assert(button_search);
+    button_search->signal_clicked().connect(
+        [this]() {
+            stack_cat->set_visible_child("stack_page_search");
+        }
+    );
 
     stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories", _window, this);
     g_assert(stack_cat);

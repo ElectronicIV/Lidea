@@ -7,17 +7,33 @@
 #include <gtkmm/scrolledwindow.h>
 #pragma GCC diagnostic pop
 
-#include "StackCategories.hpp"
-#include "../OverlayMain.hpp"
-#include "../../Window.hpp"
-#include "ListFiles.hpp"
-#include "StackSystem/StackSystem.hpp"
 #include "Logger.hpp"
+#include "ListFiles.hpp"
+#include "../OverlayMain.hpp"
+#include "Search.hpp"
+#include "StackCategories.hpp"
+#include "StackSystem/StackSystem.hpp"
+#include "../../Window.hpp"
 
 void StackCategories::init() {
     StackSystem *stack_system = _builder->get_widget_derived<StackSystem>(_builder, "stack_system", this);
     g_assert(stack_system);
     stack_system->init();
+
+    Search *search = _builder->get_widget_derived<Search>(_builder, "box_search_bar", _window,
+        [this](const std::string& uri) {
+            LOG_PINFO("Playing media from search: {}", uri);
+            _window->get_video_player()->stop();
+            if (!_window->get_video_player()->set_uri(uri)) {
+                LOG_PERROR("Failed to set URI: {}", uri);
+                return;
+            }
+            _window->get_video_player()->play();
+            _overlay_main->ui_hide();
+        }
+    );
+    g_assert(search);
+    search->init();
 }
 
 void StackCategories::add_category_page(const Category &data) {
