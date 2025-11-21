@@ -154,3 +154,14 @@ void OverlayMain::ui_show() {
         },
         16); // 16ms = 60 FPS
 }
+
+void OverlayMain::play_media(const std::string& uri) {
+    LOG_INFO("Playing media: {}", uri);
+    _window->get_video_player()->stop();
+    if (!_window->get_video_player()->set_uri(uri)) {
+        LOG_ERROR("Failed to set URI: {}", uri);
+        return;
+    }
+    _window->get_video_player()->play();
+    ui_hide();
+}

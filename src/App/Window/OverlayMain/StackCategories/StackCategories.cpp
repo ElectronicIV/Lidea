@@ -22,16 +22,7 @@ void StackCategories::init() {
     stack_system->init();
 
     Search *search = _builder->get_widget_derived<Search>(_builder, "box_search_bar", _window,
-        [this](const std::string& uri) {
-            LOG_INFO("Playing media from search: {}", uri);
-            _window->get_video_player()->stop();
-            if (!_window->get_video_player()->set_uri(uri)) {
-                LOG_ERROR("Failed to set URI: {}", uri);
-                return;
-            }
-            _window->get_video_player()->play();
-            _overlay_main->ui_hide();
-        }
+        [this](const std::string& uri) { _overlay_main->play_media(uri); }
     );
     LOG_ASSERT(search);
     search->init();
@@ -52,16 +43,7 @@ void StackCategories::add_category_page(const Category &data) {
 
     ListFile *list = Gtk::make_managed<ListFile>(
         this,
-        [this](const std::string& uri) {
-            LOG_INFO("Playing media: {}", uri);
-            _window->get_video_player()->stop();
-            if (!_window->get_video_player()->set_uri(uri)) {
-                LOG_ERROR("Failed to set URI: {}", uri);
-                return;
-            }
-            _window->get_video_player()->play();
-            _overlay_main->ui_hide();
-        },
+        [this](const std::string& media) { _overlay_main->play_media(media); },
         data
     );
     LOG_ASSERT(list);

@@ -40,4 +40,5 @@ public:
     void init();
     void ui_hide();
     void ui_show();
+    void play_media(const std::string& uri);
 };
