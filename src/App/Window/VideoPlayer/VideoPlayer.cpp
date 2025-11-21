@@ -15,26 +15,26 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
     _window(window) {
     // UI elements from builder
     control_bar = _builder->get_object<Gtk::Box>("video_control_bar");
-    g_assert(control_bar);
+    LOG_ASSERT(control_bar);
     hide_ui();
     set_ui_opacity(0.0);
 
     slider = builder->get_object<Gtk::Scale>("video_slider");
-    g_assert(slider);
+    LOG_ASSERT(slider);
     slider_conn = slider->signal_value_changed().connect(
         [this]() { seek(); },
         false
     );
 
     duration = builder->get_object<Gtk::Label>("video_timer");
-    g_assert(duration);
+    LOG_ASSERT(duration);
     duration->set_label("0");
 
     videoArea = builder->get_object<Gtk::Picture>("video_area");
-    g_assert(videoArea);
+    LOG_ASSERT(videoArea);
 
     btn_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
-    g_assert(btn_playback);
+    LOG_ASSERT(btn_playback);
 
     menu = Gio::Menu::create();
     menu->append("Loop", "app.loop");

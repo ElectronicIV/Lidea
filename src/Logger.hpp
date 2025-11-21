@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string_view>
 #if defined(DEBUG_MODE)
     #include <print>
 
@@ -33,8 +34,27 @@
     #define LOG_WARN(...)  LOG_PRINTLN(_LOG_WARN  __VA_ARGS__)
     #define LOG_ERROR(...) LOG_PRINTLN(_LOG_ERROR __VA_ARGS__)
 
+    #include <glibmm.h>
+    template<typename T>
+    inline void log_assert(std::string_view ptr_name, Glib::RefPtr<T> p) {
+        if (!p) {
+            LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)p.get());
+            std::abort();
+        }
+    }
+
+    inline void log_assert(std::string_view ptr_name, void *p) {
+        if (!p) {
+            LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)p);
+            std::abort();
+        }
+    }
+
+    #define LOG_ASSERT(p) log_assert(#p, p)
 #else
+    #define LOG_DEBUG(...)
     #define LOG_INFO(...)
     #define LOG_WARN(...)
     #define LOG_ERROR(...)
+    #define LOG_ASSERT(p)
 #endif

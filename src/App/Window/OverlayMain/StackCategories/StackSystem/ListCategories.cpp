@@ -8,6 +8,8 @@
 #include <gtkmm/noselection.h>
 #pragma GCC diagnostic pop
 
+#include "Logger.hpp"
+
 #include "ListCategories.hpp"
 #include "DB/Schema.hpp"
 
@@ -94,9 +96,9 @@ ListCategories::~ListCategories() = default;
 
 void ListCategories::init() {
     _store = Gio::ListStore<LSC::ListEntry>::create();
-    g_assert(_store);
+    LOG_ASSERT(_store);
     _factory = Gtk::SignalListItemFactory::create();
-    g_assert(_factory);
+    LOG_ASSERT(_factory);
 
     // Setup widget creation
     _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
@@ -107,9 +109,9 @@ void ListCategories::init() {
     // Bind data
     _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem>& item) {
         Glib::RefPtr<LSC::ListEntry> entry = std::dynamic_pointer_cast<LSC::ListEntry>(item->get_item());
-        g_assert(entry);
+        LOG_ASSERT(entry);
         LSC::ListRow *row = dynamic_cast<LSC::ListRow*>(item->get_child());
-        g_assert(row);
+        LOG_ASSERT(row);
         signal_bind_data(entry, row);
     });
 
@@ -119,7 +121,7 @@ void ListCategories::init() {
     populate_categories();
 
     button_add = _builder->get_object<Gtk::Button>("button_system_categories_add");
-    g_assert(button_add);
+    LOG_ASSERT(button_add);
     button_add->signal_clicked().connect(
         sigc::mem_fun(*this, &ListCategories::add_category)
     );

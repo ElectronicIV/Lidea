@@ -29,10 +29,10 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::func
     _signal_state_changed.connect(on_state_changed);
 
     GstElement *sink = gst_element_factory_make("gtk4paintablesink", "gtk_sink");
-    g_assert(sink);
+    LOG_ASSERT(sink);
 
     playbin = gst_element_factory_make("playbin", "player");
-    g_assert(playbin);
+    LOG_ASSERT(playbin);
 
     // setup VideoTime instances for duration and current position
     duration = std::make_unique<VideoTime>(&gst_element_query_duration, playbin);
@@ -43,7 +43,7 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::func
 
     // Get the paintable from the sink and set it to the videoArea
     g_object_get(sink, "paintable", &paintable, NULL);
-    g_assert(paintable);
+    LOG_ASSERT(paintable);
     videoArea->set_paintable(Glib::wrap(paintable, true));
 
     // Bus setup

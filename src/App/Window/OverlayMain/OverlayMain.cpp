@@ -5,15 +5,17 @@
 #pragma GCC diagnostic pop
 #include <glibmm.h>
 
+#include "Logger.hpp"
+
 #include "OverlayMain.hpp"
 #include "../Window.hpp"
 
 void OverlayMain::init() {
     box_left = _builder->get_object<Gtk::Box>("box_left");
-    g_assert(box_left);
+    LOG_ASSERT(box_left);
 
     Glib::RefPtr<Gtk::Button> button_quit = _builder->get_object<Gtk::Button>("button_quit");
-    g_assert(button_quit);
+    LOG_ASSERT(button_quit);
     button_quit->signal_clicked().connect(
         [this]() {
             _window->close();
@@ -21,7 +23,7 @@ void OverlayMain::init() {
     );
 
     Glib::RefPtr<Gtk::Button> button_search = _builder->get_object<Gtk::Button>("button_search");
-    g_assert(button_search);
+    LOG_ASSERT(button_search);
     button_search->signal_clicked().connect(
         [this]() {
             stack_cat->set_visible_child("stack_page_search");
@@ -29,12 +31,12 @@ void OverlayMain::init() {
     );
 
     stack_cat = _builder->get_widget_derived<StackCategories>(_builder, "stack_categories", _window, this);
-    g_assert(stack_cat);
+    LOG_ASSERT(stack_cat);
     stack_cat->init();
     stack_cat->populate();
 
     list_button_category = _builder->get_widget_derived<ListButtonCategory>(_builder, "list_button_categories", stack_cat);
-    g_assert(list_button_category);
+    LOG_ASSERT(list_button_category);
     list_button_category->init();
     list_button_category->populate();
 

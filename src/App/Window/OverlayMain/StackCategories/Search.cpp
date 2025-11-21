@@ -7,14 +7,16 @@
 #pragma GCC diagnostic pop
 #include <gdkmm/cursor.h>
 
+#include "Logger.hpp"
+
 #include "Search.hpp"
 
 void Search::init() {
     entry_search = _builder->get_object<Gtk::Entry>("entry_search");
-    g_assert(entry_search);
+    LOG_ASSERT(entry_search);
 
     button_play = _builder->get_object<Gtk::Button>("button_search_play");
-    g_assert(button_play);
+    LOG_ASSERT(button_play);
     button_play->signal_clicked().connect(
         [this]() {
             _play(entry_search->get_text());
@@ -22,7 +24,7 @@ void Search::init() {
     );
 
     button_download = _builder->get_object<Gtk::Button>("button_search_download");
-    g_assert(button_download);
+    LOG_ASSERT(button_download);
     button_download->signal_clicked().connect([this]() {
         Glib::RefPtr<Gdk::Cursor> cursor = Gdk::Cursor::create("wait");
         _window->set_cursor(cursor);

@@ -8,6 +8,7 @@
 #pragma GCC diagnostic pop
 
 #include "Logger.hpp"
+
 #include "ListFiles.hpp"
 #include "../OverlayMain.hpp"
 #include "Search.hpp"
@@ -17,7 +18,7 @@
 
 void StackCategories::init() {
     StackSystem *stack_system = _builder->get_widget_derived<StackSystem>(_builder, "stack_system", this);
-    g_assert(stack_system);
+    LOG_ASSERT(stack_system);
     stack_system->init();
 
     Search *search = _builder->get_widget_derived<Search>(_builder, "box_search_bar", _window,
@@ -32,20 +33,20 @@ void StackCategories::init() {
             _overlay_main->ui_hide();
         }
     );
-    g_assert(search);
+    LOG_ASSERT(search);
     search->init();
 }
 
 void StackCategories::add_category_page(const Category &data) {
     Gtk::Frame *frame = Gtk::make_managed<Gtk::Frame>(data.name);
-    g_assert(frame);
+    LOG_ASSERT(frame);
 
     Glib::RefPtr<Gtk::StackPage> page = this->add(*frame, std::format("stack_category_{}", data.id));
-    g_assert(page);
+    LOG_ASSERT(page);
     LOG_INFO("Added category page: '{}'", data.name);
 
     Gtk::ScrolledWindow *scrolled_window = Gtk::make_managed<Gtk::ScrolledWindow>();
-    g_assert(scrolled_window);
+    LOG_ASSERT(scrolled_window);
     scrolled_window->set_vexpand(true);
     frame->set_child(*scrolled_window);
 
@@ -63,14 +64,14 @@ void StackCategories::add_category_page(const Category &data) {
         },
         data
     );
-    g_assert(list);
+    LOG_ASSERT(list);
     scrolled_window->set_child(*list);
     list->init();
 
     Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = _builder->get_object<Gtk::Button>("button_system_profiles_path_update");
-    g_assert(button_system_profiles_path_update);
+    LOG_ASSERT(button_system_profiles_path_update);
     Glib::RefPtr<Gtk::Entry> system_profiles_path = _builder->get_object<Gtk::Entry>("system_profiles_path");
-    g_assert(system_profiles_path);
+    LOG_ASSERT(system_profiles_path);
 
     button_system_profiles_path_update->signal_clicked().connect(
         [list, system_profiles_path]() {

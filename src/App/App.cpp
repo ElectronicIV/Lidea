@@ -8,6 +8,8 @@
 #include <gtkmm/settings.h>
 #pragma GCC diagnostic pop
 
+#include "Logger.hpp"
+
 #include "App.hpp"
 #include "Window/Window.hpp"
 
@@ -19,7 +21,7 @@ void App::on_activate() {
     _builder = Gtk::Builder::create_from_file("layout/builder.ui");
 
     Glib::RefPtr<Gtk::CssProvider> css_provider = Gtk::CssProvider::create();
-    g_assert(css_provider);
+    LOG_ASSERT(css_provider);
     css_provider->load_from_path("layout/style.css");
     Gtk::StyleContext::add_provider_for_display(
         Gdk::Display::get_default(),
@@ -28,7 +30,7 @@ void App::on_activate() {
     );
 
     Window *_window = _builder->get_widget_derived<Window>(_builder, "window_main", this);
-    g_assert(_window);
+    LOG_ASSERT(_window);
     add_window(*_window);
 
     _window->init();
