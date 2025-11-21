@@ -13,14 +13,6 @@ std::optional<std::string> s = std::nullopt;
 int main (int argc, char **argv) {
     std::string home_path = std::getenv("HOME");
     Database db("app.db");
-    std::jthread test([&](){
-        auto j = db.video.InsertVideoFromName("Shrek");
-        auto i = db.audio.InsertAudio("Castle of Glass");
-        if (j.has_value())
-            std::cout << db.video.SelectOneVideo(j.value()).description << "\n";
-        if (i.has_value())
-            std::cout << db.audio.SelectOneAudio(i.value()).description << "\n";
-    });
     if (!DB->count<Category>()) {
         Category cat = Category{
             0,

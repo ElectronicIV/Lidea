@@ -24,7 +24,8 @@ std::optional<int> DbVideo::InsertVideoFromName(std::string newVideo) {
             title.begin(), title.end(),
             newVideo.begin(), newVideo.end(),
             [](unsigned char a, unsigned char b) {
-                return std::tolower(a) == std::tolower(b);});
+                return std::tolower(a) == std::tolower(b);
+            });
         if (x == true) {
             vid = (*data)["results"].at(i);
             break;

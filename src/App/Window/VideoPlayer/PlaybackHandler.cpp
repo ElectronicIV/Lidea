@@ -138,7 +138,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
             GST_OBJECT_NAME(msg->src),
             err ? err->message : "unknown");
 
-    LOG_DEBUG("\t- debug info:\n");
+    LOG_PRINT("\t- debug info:\n");
     std::vector<std::string> lines;
     std::istringstream stream(debug_info ? debug_info : "none");
     std::string line;
@@ -146,7 +146,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
         lines.push_back(line);
 
     for (const std::string& s : lines)
-        LOG_DEBUG("\t\t{}\n", s);
+        LOG_PRINT("\t\t{}\n", s);
 
     g_clear_error(&err);
     g_free(debug_info);
