@@ -107,6 +107,10 @@ void VideoPlayer::setup_actions() {
             [this](double /*x*/, double /*y*/) {
                 static sigc::connection click_timeout;
 
+                // Cancel any pending timeout
+                if (click_timeout.connected())
+                    click_timeout.disconnect();
+
                 click_timeout = Glib::signal_timeout().connect(
                     [this]() {
                         hide_ui();
@@ -135,6 +139,7 @@ void VideoPlayer::setup_actions() {
     _app->add_action(
         "toggle_playback",
         [this]() {
+            show_ui();
             toggle_playback();
         }
     );
@@ -142,6 +147,7 @@ void VideoPlayer::setup_actions() {
 
     _app->add_action("stop",
         [this]() {
+            show_ui();
             stop();
         }
     );
@@ -150,6 +156,7 @@ void VideoPlayer::setup_actions() {
     _app->add_action(
         "toggle_fullscreen",
         [this]() {
+            show_ui();
             toggle_fullscreen();
         }
     );
@@ -158,6 +165,7 @@ void VideoPlayer::setup_actions() {
     _app->add_action(
         "loop",
         [this]() {
+            show_ui();
             playback_handler->toggle_loop();
         }
     );
@@ -166,6 +174,7 @@ void VideoPlayer::setup_actions() {
     _app->add_action(
         "forward",
         [this]() {
+            show_ui();
             if (!playback_handler->get_current().fetch())
                 return;
             const gint64 current = playback_handler->get_current().get();
@@ -178,6 +187,7 @@ void VideoPlayer::setup_actions() {
     _app->add_action(
         "rewind",
         [this]() {
+            show_ui();
             if (!playback_handler->get_current().fetch())
                 return;
             const gint64 current = playback_handler->get_current().get();
