@@ -18,5 +18,5 @@ void Window::init() {
     show();
     if (s)
         if (!player->set_uri(*s))
-            LOG_PERROR("Could not set video uri: {}", *s);
+            LOG_ERROR("Could not set video uri: {}", *s);
 }

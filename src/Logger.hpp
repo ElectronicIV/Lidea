@@ -1,56 +1,40 @@
 #pragma once
 
-class Logger {
-};
-
-extern Logger LOG;
-
 #if defined(DEBUG_MODE)
     #include <print>
 
-    namespace {
-        #define RED    "\x1b[31m"
-        #define YELLOW "\x1b[33m"
-        #define CYAN   "\x1b[36m"
-        #define RESET  "\x1b[0m"
+    #define RED    "\x1b[31m"
+    #define ORANGE "\x1b[35m"
+    #define YELLOW "\x1b[33m"
+    #define CYAN   "\x1b[36m"
+    #define RESET  "\x1b[0m"
 
-        __attribute__((noinline)) constexpr std::string_view make_project_path(std::string_view full_path) {
-        #ifdef PROJECT_ROOT_PATH
-            constexpr std::string_view root = PROJECT_ROOT_PATH;
-            const size_t pos = full_path.find(root);
-            if (pos == std::string_view::npos)
-                return full_path;
-            return full_path.substr(pos + root.size());
-        #else
-            return full_path; // fallback if macro missing
-        #endif
-        }
+    #ifdef PROJECT_ROOT_PATH
+        #define RELATIVE_FILE (&__FILE__[sizeof(PROJECT_ROOT_PATH) - 1])
+    #else
+        #define RELATIVE_FILE __FILE__
+    #endif
 
-        #define STRINGIFY(x) #x
-        #define MTS(x) STRINGIFY(x) // macro to string
+    #define _STRINGIFY(x) #x
+    #define _MTS(x) _STRINGIFY(x) // macro to string
 
-        #define BASE(s)  " {}:" MTS(__LINE__) " -> " RESET s "\n", make_project_path(__FILE__)
-        #define INFO(s)  CYAN   "[INFO] " BASE(s)
-        #define WARN(s)  YELLOW "[WARN] " BASE(s)
-        #define ERROR(s) RED    "[ERROR]" BASE(s)
-    }
+    #define _LOG_BASE  __FILE_NAME__ ":" _MTS(__LINE__) " -> " RESET
+    #define _LOG_DEBUG ORANGE "[DEBUG] " _LOG_BASE
+    #define _LOG_INFO  CYAN   "[INFO] "  _LOG_BASE
+    #define _LOG_WARN  YELLOW "[WARN] "  _LOG_BASE
+    #define _LOG_ERROR RED    "[ERROR] " _LOG_BASE
 
     // \n needs to be added manually to format strings
-    #define LOG_PDEBUG(s, ...) std::print(stderr, s, __VA_ARGS__)
-    // \n needs to be added manually to format strings
-    #define LOG_DEBUG(s)       std::print(stderr, s)
+    #define LOG_PRINT(...)   std::print(stderr, __VA_ARGS__)
+    #define LOG_PRINTLN(...) std::println(stderr, __VA_ARGS__)
 
-    #define LOG_PINFO(s, ...)  LOG_PDEBUG(INFO(s), __VA_ARGS__)
-    #define LOG_INFO(s)        LOG_DEBUG(INFO(s))
-    #define LOG_PWARN(s, ...)  LOG_PDEBUG(WARN(s), __VA_ARGS__)
-    #define LOG_WARN(s)        LOG_DEBUG(WARN(s))
-    #define LOG_PERROR(s, ...) LOG_PDEBUG(ERROR (s), __VA_ARGS__)
-    #define LOG_ERROR(s)       LOG_DEBUG(ERROR (s))
+    #define LOG_DEBUG(...) LOG_PRINTLN(_LOG_DEBUG __VA_ARGS__)
+    #define LOG_INFO(...)  LOG_PRINTLN(_LOG_INFO  __VA_ARGS__)
+    #define LOG_WARN(...)  LOG_PRINTLN(_LOG_WARN  __VA_ARGS__)
+    #define LOG_ERROR(...) LOG_PRINTLN(_LOG_ERROR __VA_ARGS__)
+
 #else
-    #define LOG_PINFO(s, ...)
-    #define LOG_INFO(s)
-    #define LOG_PWARN(s, ...)
-    #define LOG_WARN(s)
-    #define LOG_PERROR(s, ...)
-    #define LOG_ERROR(s)
+    #define LOG_INFO(...)
+    #define LOG_WARN(...)
+    #define LOG_ERROR(...)
 #endif

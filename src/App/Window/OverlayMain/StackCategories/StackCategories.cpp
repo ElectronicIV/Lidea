@@ -22,10 +22,10 @@ void StackCategories::init() {
 
     Search *search = _builder->get_widget_derived<Search>(_builder, "box_search_bar", _window,
         [this](const std::string& uri) {
-            LOG_PINFO("Playing media from search: {}", uri);
+            LOG_INFO("Playing media from search: {}", uri);
             _window->get_video_player()->stop();
             if (!_window->get_video_player()->set_uri(uri)) {
-                LOG_PERROR("Failed to set URI: {}", uri);
+                LOG_ERROR("Failed to set URI: {}", uri);
                 return;
             }
             _window->get_video_player()->play();
@@ -42,7 +42,7 @@ void StackCategories::add_category_page(const Category &data) {
 
     Glib::RefPtr<Gtk::StackPage> page = this->add(*frame, std::format("stack_category_{}", data.id));
     g_assert(page);
-    LOG_PINFO("Added category page: '{}'", data.name);
+    LOG_INFO("Added category page: '{}'", data.name);
 
     Gtk::ScrolledWindow *scrolled_window = Gtk::make_managed<Gtk::ScrolledWindow>();
     g_assert(scrolled_window);
@@ -52,10 +52,10 @@ void StackCategories::add_category_page(const Category &data) {
     ListFile *list = Gtk::make_managed<ListFile>(
         this,
         [this](const std::string& uri) {
-            LOG_PINFO("Playing media: {}", uri);
+            LOG_INFO("Playing media: {}", uri);
             _window->get_video_player()->stop();
             if (!_window->get_video_player()->set_uri(uri)) {
-                LOG_PERROR("Failed to set URI: {}", uri);
+                LOG_ERROR("Failed to set URI: {}", uri);
                 return;
             }
             _window->get_video_player()->play();

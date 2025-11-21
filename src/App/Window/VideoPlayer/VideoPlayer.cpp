@@ -232,7 +232,7 @@ bool VideoPlayer::refresh_ui() {
                 if (!playback_handler->get_duration().fetch())
                     LOG_ERROR("Could not query current duration.");
 
-                LOG_PINFO("Video Duration: {} seconds", playback_handler->get_duration().get_seconds());
+                LOG_INFO("Video Duration: {} seconds", playback_handler->get_duration().get_seconds());
                 slider->set_range(0, playback_handler->get_duration().get_seconds());
             }
     if (playback_handler->get_current().fetch()) {

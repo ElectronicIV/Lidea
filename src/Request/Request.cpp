@@ -42,12 +42,12 @@ std::optional<nlohmann::json> Connexion::searchFilmByName(std::string name) {
         }
     );
     if (response.error) {
-        LOG_PERROR("Request error: {}", response.error.message);
+        LOG_ERROR("Request error: {}", response.error.message);
         return std::nullopt;
     }
     if (response.status_code != 200) {
-        LOG_PERROR("HTTP error: {}", response.status_code);
-        LOG_PERROR("Response text: {}", response.text);
+        LOG_ERROR("HTTP error: {}", response.status_code);
+        LOG_ERROR("Response text: {}", response.text);
         return std::nullopt;
     }
     return nlohmann::json::parse(response.text);
@@ -61,11 +61,11 @@ std::optional<nlohmann::json> Connexion::searchMusicByName(std::string name, std
     auto response = cpr::Get(cpr::Url{URL + "/search.php?s=" + encodedAuthor + "&t=" + encodedName});
 
     if (response.error.code != cpr::ErrorCode::OK) {
-        LOG_PERROR("Request error: {}", response.error.message);
+        LOG_ERROR("Request error: {}", response.error.message);
         return std::nullopt;
     }
     if (response.status_code != 200) {
-        LOG_PERROR("HTTP error: {}", response.status_code);
+        LOG_ERROR("HTTP error: {}", response.status_code);
         return std::nullopt;
     }
     if (response.text.empty()) {
@@ -79,7 +79,7 @@ std::optional<nlohmann::json> Connexion::searchMusicByName(std::string name, std
             throw std::runtime_error("No track found.");
         return artist;
     } catch (const std::exception& e) {
-        LOG_PERROR("JSON parse or validation error: {}", e.what());
+        LOG_ERROR("JSON parse or validation error: {}", e.what());
         return std::nullopt;
     }
 }

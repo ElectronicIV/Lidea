@@ -16,7 +16,7 @@ std::optional<int> DbAudio::InsertAudio(const std::string newAudio) {
     auto data = TADB_conn.searchMusicByName(newAudio, "Linkin Park");
 
     if (!data || !data->contains("strArtist") || (*data)["strArtist"].is_null()) {
-        LOG_PERROR("No track found for: {}", newAudio);
+        LOG_ERROR("No track found for: {}", newAudio);
         return std::nullopt;
     }
 

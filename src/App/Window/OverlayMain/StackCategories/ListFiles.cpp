@@ -87,7 +87,7 @@ void ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::Li
 void ListFile::populate_files(const std::filesystem::path& path) {
     _store->remove_all();
     if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
-        LOG_PERROR("Invalid path: {}", path.c_str());
+        LOG_ERROR("Invalid path: {}", path.c_str());
         return;
     }
     std::filesystem::directory_iterator dir(path);

@@ -104,7 +104,7 @@ bool PlaybackHandler::set_uri(std::string uri) {
     GstStateChangeReturn ret = gst_element_set_state(playbin, GST_STATE_PAUSED);
 
     if (ret == GST_STATE_CHANGE_FAILURE) {
-        LOG_PERROR("Failed to set pipeline to PAUSED for URI {}", uri);
+        LOG_ERROR("Failed to set pipeline to PAUSED for URI {}", uri);
         return false;
     }
 
@@ -114,12 +114,12 @@ bool PlaybackHandler::set_uri(std::string uri) {
     ret = gst_element_get_state(playbin, &state2, &pending, GST_SECOND);
 
     if (ret == GST_STATE_CHANGE_FAILURE) {
-        LOG_PERROR("GStreamer failed to open URI {}", uri);
+        LOG_ERROR("GStreamer failed to open URI {}", uri);
         return false;
     }
 
     if (state2 < GST_STATE_READY) {
-        LOG_PERROR("URI not accepted (state: {})", gst_element_state_get_name(state2));
+        LOG_ERROR("URI not accepted (state: {})", gst_element_state_get_name(state2));
         return false;
     }
     return true;
@@ -131,7 +131,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
     gst_message_parse_error(msg, &err, &debug_info);
 
 
-    LOG_PERROR(
+    LOG_ERROR(
         "Playback error:\n"
         "\t- source :{}\n"
         "\t- message: {}\n",
@@ -146,7 +146,7 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
         lines.push_back(line);
 
     for (const std::string& s : lines)
-        LOG_PDEBUG("\t\t{}\n", s);
+        LOG_DEBUG("\t\t{}\n", s);
 
     g_clear_error(&err);
     g_free(debug_info);
@@ -175,7 +175,7 @@ void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, Playbac
     gst_message_parse_state_changed(msg, &old_state, &new_state, &pending_state);
     if (GST_MESSAGE_SRC(msg) == GST_OBJECT(pbh->playbin)) {
         pbh->state = new_state;
-        LOG_PINFO(
+        LOG_INFO(
             "STATE CHANGE:\n"
             "\t- from: {}\n"
             "\t- to:   {}\n",
