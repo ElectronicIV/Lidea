@@ -2,7 +2,9 @@
 
 #include "glibmm/refptr.h"
 #include "gtkmm/label.h"
+#include "sigc++/connection.h"
 #include <memory>
+#include <utility>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
@@ -22,6 +24,8 @@ class VideoPlayer {
 private:
     sigc::connection slider_conn;
     sigc::connection ui_refresh_conn;
+    sigc::connection timer;
+    std::pair<double, double> coord = {-1, -1};
 
     Glib::RefPtr<Gtk::Builder> _builder;
     Gtk::Application *_app;

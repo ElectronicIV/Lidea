@@ -7,7 +7,7 @@
 #include "VideoPlayer.hpp"
 #include "gdk/gdk.h"
 #include "Logger.hpp"
-#include "gtk/gtk.h"
+#include "gtkmm/eventcontrollerkey.h"
 #include "gtkmm/eventcontrollermotion.h"
 #include "gtkmm/label.h"
 #include "sigc++/connection.h"
@@ -102,16 +102,14 @@ void VideoPlayer::setup_actions() {
         videoArea->add_controller(gesture);
     }
     {
-        auto motion = Gtk::EventControllerMotion::create();
-        motion->signal_motion().connect(
-            [this](double /*x*/, double /*y*/) {
-                static sigc::connection click_timeout;
-
+        auto gesture = Gtk::GestureClick::create();
+        gesture->signal_pressed().connect(
+            [this](int /*n_press*/, double /*x*/, double /*y*/) {
                 // Cancel any pending timeout
-                if (click_timeout.connected())
-                    click_timeout.disconnect();
+                if (timer.connected())
+                    timer.disconnect();
 
-                click_timeout = Glib::signal_timeout().connect(
+                timer = Glib::signal_timeout().connect(
                     [this]() {
                         hide_ui();
                         return false;
@@ -121,7 +119,49 @@ void VideoPlayer::setup_actions() {
             }
         );
 
+        videoArea->add_controller(gesture);
+    }
+    {
+        auto motion = Gtk::EventControllerMotion::create();
+        motion->signal_motion().connect(
+            [this](double x, double y) {
+                // Cancel any pending timeout
+                if (timer.connected())
+                    timer.disconnect();
+                if (x == coord.first && y == coord.second)
+                    timer = Glib::signal_timeout().connect(
+                        [this]() {
+                            hide_ui();
+                            return false;
+                        },
+                        2000  // ms
+                    );
+                coord.first = x;
+                coord.second = y;
+            }
+        );
+
         videoArea->add_controller(motion);
+    }
+    {
+        auto key = Gtk::EventControllerKey::create();
+        key->signal_key_pressed().connect(
+            [this](guint /*x*/, guint /*y*/, Gdk::ModifierType /*type*/) {
+                // Cancel any pending timeout
+                if (timer.connected())
+                    timer.disconnect();
+
+                timer = Glib::signal_timeout().connect(
+                    [this]() {
+                        hide_ui();
+                        return false;
+                    }, 2000
+                );
+                return false;
+            }, false
+        );
+
+        videoArea->add_controller(key);
     }
     {
         Glib::RefPtr<Gtk::GestureClick> gesture = Gtk::GestureClick::create();
@@ -211,11 +251,11 @@ VideoPlayer::~VideoPlayer() {
 
 void VideoPlayer::play()  {
     playback_handler->state_play();
-    btn_playback->set_icon_name("media-playback-start"); // ▶️
+    btn_playback->set_icon_name("media-playback-pause"); // ▶️
 }
 void VideoPlayer::pause() {
     playback_handler->state_pause();
-    btn_playback->set_icon_name("media-playback-pause"); // ⏸️
+    btn_playback->set_icon_name("media-playback-start"); // ⏸️
 }
 void VideoPlayer::stop()  {
     playback_handler->state_stop();
