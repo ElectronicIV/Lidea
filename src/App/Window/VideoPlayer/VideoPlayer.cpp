@@ -7,7 +7,10 @@
 #include "VideoPlayer.hpp"
 #include "gdk/gdk.h"
 #include "Logger.hpp"
+#include "gtk/gtk.h"
+#include "gtkmm/eventcontrollermotion.h"
 #include "gtkmm/label.h"
+#include "sigc++/connection.h"
 
 VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app, Gtk::Window *window):
     _builder(builder),
@@ -85,6 +88,7 @@ void VideoPlayer::setup_actions() {
                 // Handle click after user stops spamming
                 click_timeout = Glib::signal_timeout().connect(
                     [this, n_press]() {
+                        show_ui();
                         if (n_press & 0x1)
                             toggle_playback();
                         if (n_press & 0x2)
@@ -98,10 +102,29 @@ void VideoPlayer::setup_actions() {
         videoArea->add_controller(gesture);
     }
     {
+        auto motion = Gtk::EventControllerMotion::create();
+        motion->signal_motion().connect(
+            [this](double /*x*/, double /*y*/) {
+                static sigc::connection click_timeout;
+
+                click_timeout = Glib::signal_timeout().connect(
+                    [this]() {
+                        hide_ui();
+                        return false;
+                    },
+                    2000  // ms
+                );
+            }
+        );
+
+        videoArea->add_controller(motion);
+    }
+    {
         Glib::RefPtr<Gtk::GestureClick> gesture = Gtk::GestureClick::create();
         gesture->set_button(GDK_BUTTON_SECONDARY);
         gesture->signal_pressed().connect(
             [this](int /*n_press*/, double x, double y) {
+                show_ui();
                 popover_menu.set_pointing_to(Gdk::Rectangle{static_cast<int>(x), static_cast<int>(y), 1, 1});
                 popover_menu.popup();
             }
