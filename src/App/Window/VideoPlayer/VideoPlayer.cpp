@@ -111,8 +111,9 @@ void VideoPlayer::setup_actions() {
 
                 timer = Glib::signal_timeout().connect(
                     [this]() {
+                        LOG_PRINT("click\n");
                         hide_ui();
-                        return false;
+                        return true;
                     },
                     2000  // ms
                 );
@@ -125,22 +126,26 @@ void VideoPlayer::setup_actions() {
         auto motion = Gtk::EventControllerMotion::create();
         motion->signal_motion().connect(
             [this](double x, double y) {
-                // Cancel any pending timeout
-                if (timer.connected())
-                    timer.disconnect();
-                if (x == coord.first && y == coord.second)
-                    timer = Glib::signal_timeout().connect(
-                        [this]() {
-                            hide_ui();
-                            return false;
-                        },
-                        2000  // ms
-                    );
-                coord.first = x;
-                coord.second = y;
-            }
-        );
 
+                if (coord.first == -1)
+                    coord.first = x;
+                if (coord.second == -1)
+                    coord.second = y;
+
+                coord_chk.first = x;
+                coord_chk.second = y;
+
+                timer = Glib::signal_timeout().connect(
+                    [this]() {
+                        if (coord == coord_chk)
+                            hide_ui();
+                        return false;
+                    },
+                    2000  // ms
+                    );
+                coord = coord_chk;
+                }
+            );
         videoArea->add_controller(motion);
     }
     {
@@ -154,7 +159,7 @@ void VideoPlayer::setup_actions() {
                 timer = Glib::signal_timeout().connect(
                     [this]() {
                         hide_ui();
-                        return false;
+                        return true;
                     }, 2000
                 );
                 return false;

@@ -26,6 +26,7 @@ private:
     sigc::connection ui_refresh_conn;
     sigc::connection timer;
     std::pair<double, double> coord = {-1, -1};
+    std::pair<double, double> coord_chk = {-1, -1};
 
     Glib::RefPtr<Gtk::Builder> _builder;
     Gtk::Application *_app;
