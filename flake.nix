@@ -16,7 +16,11 @@
           sqlite
           curl
           openssl
-          sysprof
+          libsysprof-capture
+          pcre2
+          libunwind
+          elfutils
+          orc
           gtkmm4
           gst_all_1.gstreamer
           gst_all_1.gst-plugins-base
@@ -32,6 +36,7 @@
         ];
         shellHook = ''
           export GIO_MODULE_DIR=${pkgs.glib-networking}/lib/gio/modules
+          export PKG_CONFIG_PATH="${pkgs.libsysprof-capture}/lib/pkgconfig:${pkgs.pcre2.dev}/lib/pkgconfig:${pkgs.libunwind}/lib/pkgconfig:${pkgs.elfutils}/lib/pkgconfig:${pkgs.orc}/lib/pkgconfig:$PKG_CONFIG_PATH"
         '';
       };
     };
