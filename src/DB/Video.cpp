@@ -55,26 +55,10 @@ std::optional<int> DbVideo::InsertVideoFromName(std::string newVideo) {
         posterVec
     };
 
-    std::vector<Video> content = SelectAllVideos();
+    std::vector<Video> content = DB->get_all<Video>();
     for (size_t i = 0; i < content.size(); i++)
         if (content[i].name == newVid.name)
             return content[i].id;
 
     return DB->insert<Video>(newVid);
-}
-
-void DbVideo::DeleteVideo(Video &video) {
-    DB->remove<Video>(video.id);
-}
-
-std::vector<Video> DbVideo::SelectAllVideos() {
-    return DB->get_all<Video>();
-}
-
-Video DbVideo::SelectOneVideo(int videoId) {
-    return DB->get<Video>(videoId);
-}
-
-void DbVideo::UpdateVideo(Video &video) {
-    DB->update(video);
 }

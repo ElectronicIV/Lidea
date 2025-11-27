@@ -37,26 +37,10 @@ std::optional<int> DbAudio::InsertAudio(const std::string newAudio) {
         ""
     };
 
-    std::vector<Audio> content = SelectAllAudios();
+    std::vector<Audio> content = DB->get_all<Audio>();
     for (size_t i = 0; i < content.size(); i++)
         if (content[i].name == newAud.name)
             return content[i].id;
 
     return DB->insert<Audio>(newAud);
-}
-
-void DbAudio::DeleteAudio(Audio &audio) {
-    DB->remove<Audio>(audio.id);
-}
-
-std::vector<Audio> DbAudio::SelectAllAudios() {
-    return DB->get_all<Audio>();
-}
-
-Audio DbAudio::SelectOneAudio(int audioId) {
-    return DB->get<Audio>(audioId);
-}
-
-void DbAudio::UpdateAudio(Audio &audio) {
-    DB->update(audio);
 }
