@@ -16,7 +16,4 @@ void Window::init() {
     overlay_main->init();
 
     show();
-    if (s)
-        if (!player->set_uri(*s))
-            LOG_ERROR("Could not set video uri: {}", *s);
 }
