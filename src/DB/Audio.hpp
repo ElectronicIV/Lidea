@@ -6,7 +6,7 @@
 
 class DbAudio {
     private:
-        Connexion TADB_conn;
+        APIClient TADB_conn;
 
     public:
         DbAudio();

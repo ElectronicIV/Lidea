@@ -6,7 +6,7 @@
 
 class DbVideo {
     private:
-        Connexion TMDB_conn;
+        APIClient TMDB_conn;
 
 
     public:

@@ -10,27 +10,17 @@
 #include "Logger.hpp"
 #include "Request.hpp"
 
-Connexion::Connexion(std::string baseURL) {
+APIClient::APIClient(std::string baseURL) {
     URL = baseURL;
 
-    std::ifstream file(".env");
-    if (!file.is_open())
-        throw std::runtime_error(".env file not found");
-    std::string line;
-    while (std::getline(file, line)) {
-        auto pos = line.find('=');
-        if (pos == std::string::npos) continue;
-        std::string key = line.substr(0, pos);
-        std::string value = line.substr(pos + 1);
-        if (!value.empty() && value.front() == '"' && value.back() == '"')
-            value = value.substr(1, value.size() - 2);
-        setenv(key.c_str(), value.c_str(), 1);
-    }
-    bearer = std::getenv("BEARER");
+    std::ifstream file("conf.json");
+    file.open("config.json");
+    auto json = nlohmann::json::parse(file);
+    bearer = json["BEARER"];
 }
 
 
-std::optional<nlohmann::json> Connexion::searchFilmByName(std::string name) {
+std::optional<nlohmann::json> APIClient::searchFilmByName(std::string name) {
     for (size_t i = 0; i < name.size(); i++)
         if (name[i] == ' ')
             name[i] = ' ';
@@ -53,7 +43,7 @@ std::optional<nlohmann::json> Connexion::searchFilmByName(std::string name) {
     return nlohmann::json::parse(response.text);
 }
 
-std::optional<nlohmann::json> Connexion::searchMusicByName(std::string name, std::string author) {
+std::optional<nlohmann::json> APIClient::searchMusicByName(std::string name, std::string author) {
     auto encodedNameCpr = cpr::util::urlEncode(name);
     std::string encodedName(encodedNameCpr.begin(), encodedNameCpr.end());
     auto encodedAuthorCpr = cpr::util::urlEncode(author);

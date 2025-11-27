@@ -10,7 +10,7 @@
 
 using namespace sqlite_orm;
 
-DbVideo::DbVideo(): TMDB_conn(Connexion("https://api.themoviedb.org/3")) {};
+DbVideo::DbVideo(): TMDB_conn("https://api.themoviedb.org/3") {};
 
 std::optional<int> DbVideo::InsertVideoFromName(std::string newVideo) {
     auto data = TMDB_conn.searchFilmByName(newVideo);

@@ -4,10 +4,10 @@
 #include <optional>
 #include <string>
 
-class Connexion {
+class APIClient {
     public:
-        Connexion(std::string baseURL);
-        ~Connexion() = default;
+        APIClient(std::string baseURL);
+        ~APIClient() = default;
 
         std::optional<nlohmann::json> searchFilmByName(std::string name);
         std::optional<nlohmann::json> searchMusicByName(std::string name, std::string author);
