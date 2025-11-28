@@ -17,3 +17,5 @@ class Database {
     private:
         std::string file;
 };
+
+Database create_db();

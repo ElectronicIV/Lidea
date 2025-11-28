@@ -7,18 +7,7 @@
 std::unique_ptr<App> APP;
 
 int main (int argc, char **argv) {
-    std::string home_path = std::getenv("HOME");
-    Database db("app.db");
-    if (!DB->count<Category>()) {
-        Category cat = Category{
-            0,
-            "Movies",
-            "video-x-generic",
-            true,
-            "file://" + home_path + "/Videos"
-        };
-        DB->insert<Category>(cat);
-    }
+    Database database = create_db();
 
     gst_init(&argc, &argv);
 
