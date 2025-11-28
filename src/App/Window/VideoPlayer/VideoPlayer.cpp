@@ -1,42 +1,41 @@
 #include <cstddef>
 #include <format>
-#include <glibmm.h>
-#include <gtkmm/gestureclick.h>
 #include <string>
 
-#include "VideoPlayer.hpp"
-#include "gdk/gdk.h"
-#include "Logger.hpp"
-#include "gtkmm/eventcontrollerkey.h"
-#include "gtkmm/eventcontrollermotion.h"
-#include "gtkmm/label.h"
-#include "sigc++/connection.h"
+#include <gdk/gdk.h>
+#include <glibmm.h>
+#include <gtkmm/gestureclick.h>
+#include <gtkmm/eventcontrollerkey.h>
+#include <gtkmm/eventcontrollermotion.h>
+#include <sigc++/connection.h>
 
-VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app, Gtk::Window *window):
-    _builder(builder),
-    _app(app),
-    _window(window) {
-    // UI elements from builder
-    control_bar = _builder->get_object<Gtk::Box>("video_control_bar");
+#include "global.hpp"
+#include "Logger.hpp"
+
+#include "VideoPlayer.hpp"
+
+VideoPlayer::VideoPlayer() {
+    // UI elements from BUILDER
+    control_bar = BUILDER->get_object<Gtk::Box>("video_control_bar");
     LOG_ASSERT(control_bar);
     hide_ui();
     set_ui_opacity(0.0);
 
-    slider = builder->get_object<Gtk::Scale>("video_slider");
+    slider = BUILDER->get_object<Gtk::Scale>("video_slider");
     LOG_ASSERT(slider);
     slider_conn = slider->signal_value_changed().connect(
-        [this]() { seek(); },
+        sigc::mem_fun(*this, &VideoPlayer::seek),
         false
     );
 
-    duration = builder->get_object<Gtk::Label>("video_timer");
+    duration = BUILDER->get_object<Gtk::Label>("video_timer");
     LOG_ASSERT(duration);
     duration->set_label("0");
 
-    videoArea = builder->get_object<Gtk::Picture>("video_area");
+    videoArea = BUILDER->get_object<Gtk::Picture>("video_area");
     LOG_ASSERT(videoArea);
 
-    btn_playback = builder->get_object<Gtk::Button>("button_toggle_playback");
+    btn_playback = BUILDER->get_object<Gtk::Button>("button_toggle_playback");
     LOG_ASSERT(btn_playback);
 
     menu = Gio::Menu::create();
@@ -55,16 +54,16 @@ VideoPlayer::VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *a
 
     // Periodic UI refresh;
     ui_refresh_conn = Glib::signal_timeout().connect(
-        [this]() { return refresh_ui(); },
+        sigc::mem_fun(*this, &VideoPlayer::refresh_ui),
         1000
     );
 }
 
 void VideoPlayer::toggle_fullscreen() {
-    if (_window->is_fullscreen())
-        _window->unfullscreen();
+    if (WINDOW->is_fullscreen())
+        WINDOW->unfullscreen();
     else
-        _window->fullscreen();
+        WINDOW->fullscreen();
 }
 
 void VideoPlayer::toggle_playback() {
@@ -181,42 +180,42 @@ void VideoPlayer::setup_actions() {
         videoArea->add_controller(gesture);
     }
 
-    _app->add_action(
+    APP->add_action(
         "toggle_playback",
         [this]() {
             show_ui();
             toggle_playback();
         }
     );
-    _app->set_accels_for_action("app.toggle_playback", {"space"});
+    APP->set_accels_for_action("app.toggle_playback", {"space"});
 
-    _app->add_action("stop",
+    APP->add_action("stop",
         [this]() {
             show_ui();
             stop();
         }
     );
-    _app->set_accels_for_action("app.stop", {"s"});
+    APP->set_accels_for_action("app.stop", {"s"});
 
-    _app->add_action(
+    APP->add_action(
         "toggle_fullscreen",
         [this]() {
             show_ui();
             toggle_fullscreen();
         }
     );
-    _app->set_accels_for_action("app.toggle_fullscreen", {"f"});
+    APP->set_accels_for_action("app.toggle_fullscreen", {"f"});
 
-    _app->add_action(
+    APP->add_action(
         "loop",
         [this]() {
             show_ui();
             playback_handler->toggle_loop();
         }
     );
-    _app->set_accels_for_action("app.loop", {"l"});
+    APP->set_accels_for_action("app.loop", {"l"});
 
-    _app->add_action(
+    APP->add_action(
         "forward",
         [this]() {
             show_ui();
@@ -227,9 +226,9 @@ void VideoPlayer::setup_actions() {
             slider->set_value(static_cast<gdouble>(current + 5 * GST_SECOND) / GST_SECOND);
         }
     );
-    _app->set_accels_for_action("app.forward", {"Right"});
+    APP->set_accels_for_action("app.forward", {"Right"});
 
-    _app->add_action(
+    APP->add_action(
         "rewind",
         [this]() {
             show_ui();
@@ -245,13 +244,14 @@ void VideoPlayer::setup_actions() {
             }
         }
     );
-    _app->set_accels_for_action("app.rewind", {"Left"});
+    APP->set_accels_for_action("app.rewind", {"Left"});
 }
 
 
 VideoPlayer::~VideoPlayer() {
     if (ui_refresh_conn.connected())
         ui_refresh_conn.disconnect();
+    popover_menu.unparent();
 }
 
 void VideoPlayer::play()  {

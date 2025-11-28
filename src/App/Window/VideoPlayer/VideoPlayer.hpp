@@ -28,9 +28,6 @@ private:
     std::pair<double, double> coord = {-1, -1};
     std::pair<double, double> coord_chk = {-1, -1};
 
-    Glib::RefPtr<Gtk::Builder> _builder;
-    Gtk::Application *_app;
-    Gtk::Window *_window;
     std::unique_ptr<PlaybackHandler> playback_handler;
     Glib::RefPtr<Gtk::Picture> videoArea;
     Glib::RefPtr<Gtk::Box> control_bar;
@@ -43,7 +40,7 @@ private:
     void toggle_fullscreen();
     void toggle_playback();
 public:
-    VideoPlayer(Glib::RefPtr<Gtk::Builder> builder, Gtk::Application *app, Gtk::Window *window);
+    VideoPlayer();
     ~VideoPlayer();
 
     void play();

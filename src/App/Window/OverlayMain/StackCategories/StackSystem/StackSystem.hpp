@@ -8,20 +8,12 @@
 
 #include "DB/Schema.hpp"
 
-typedef class StackCategories StackCategories;
-
 class StackSystem : public Gtk::Stack {
-private:
-    Glib::RefPtr<Gtk::Builder> _builder;
-    StackCategories *_stack_categories;
 public:
     StackSystem(
         BaseObjectType* cobject,
-        const Glib::RefPtr<Gtk::Builder>& builder,
-        StackCategories * stack_categories) :
-        Gtk::Stack(cobject),
-        _builder(builder),
-        _stack_categories(stack_categories) {};
+        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
+        Gtk::Stack(cobject) {};
     ~StackSystem() = default;
 
     void init();

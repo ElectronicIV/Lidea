@@ -8,12 +8,8 @@
 
 class App : public Gtk::Application {
 private:
-    Glib::RefPtr<Gtk::Builder> _builder;
-    App() : Gtk::Application("eu.epitech.lidea") {}
-
     void on_activate() override;
 public:
-    static Glib::RefPtr<App> create() {
-        return Glib::RefPtr<App>(new App());
-    }
+    App() : Gtk::Application("eu.epitech.lidea") {}
+    ~App() = default;
 };

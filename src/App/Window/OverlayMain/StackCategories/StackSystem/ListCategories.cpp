@@ -8,6 +8,7 @@
 #include <gtkmm/noselection.h>
 #pragma GCC diagnostic pop
 
+#include "global.hpp"
 #include "Logger.hpp"
 
 #include "ListCategories.hpp"
@@ -120,7 +121,7 @@ void ListCategories::init() {
 
     populate_categories();
 
-    button_add = _builder->get_object<Gtk::Button>("button_system_categories_add");
+    button_add = BUILDER->get_object<Gtk::Button>("button_system_categories_add");
     LOG_ASSERT(button_add);
     button_add->signal_clicked().connect(
         sigc::mem_fun(*this, &ListCategories::add_category)

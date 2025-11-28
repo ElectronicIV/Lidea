@@ -6,6 +6,7 @@
 #include <gtkmm/noselection.h>
 #pragma GCC diagnostic pop
 
+#include "global.hpp"
 #include "Logger.hpp"
 
 #include "ListButtonCategory.hpp"
@@ -13,7 +14,6 @@
 
 LBC::ListRow::ListRow():
     Gtk::Button(),
-    //index(0),
     box(Gtk::Orientation::HORIZONTAL, 8) {
     set_child(box);
 
@@ -25,7 +25,7 @@ LBC::ListRow::ListRow():
 }
 
 void LBC::ListRow::on_clicked() {
-    stackCategories->set_visible_child(std::format("stack_category_{}", index));
+    STACK_CATEGORIES->set_visible_child(std::format("stack_category_{}", index));
 }
 
 void ListButtonCategory::init() {
@@ -62,7 +62,6 @@ void ListButtonCategory::init() {
 ListButtonCategory::~ListButtonCategory() = default;
 
 void ListButtonCategory::signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row) {
-    row->stackCategories = _stackCategories;
     row->index = entry->get_category().id;
     row->icon.set_from_icon_name(entry->get_category().icon);
     row->name.set_text(entry->get_category().name);

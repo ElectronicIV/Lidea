@@ -1,21 +1,23 @@
+#include "global.hpp"
 #include <format>
 #include <thread>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/alertdialog.h>
-#pragma GCC diagnostic pop
 #include <gdkmm/cursor.h>
+#pragma GCC diagnostic pop
 
+#include "global.hpp"
 #include "Logger.hpp"
 
 #include "Search.hpp"
 
 void Search::init() {
-    entry_search = _builder->get_object<Gtk::Entry>("entry_search");
+    entry_search = BUILDER->get_object<Gtk::Entry>("entry_search");
     LOG_ASSERT(entry_search);
 
-    button_play = _builder->get_object<Gtk::Button>("button_search_play");
+    button_play = BUILDER->get_object<Gtk::Button>("button_search_play");
     LOG_ASSERT(button_play);
     button_play->signal_clicked().connect(
         [this]() {
@@ -23,11 +25,11 @@ void Search::init() {
         }
     );
 
-    button_download = _builder->get_object<Gtk::Button>("button_search_download");
+    button_download = BUILDER->get_object<Gtk::Button>("button_search_download");
     LOG_ASSERT(button_download);
     button_download->signal_clicked().connect([this]() {
         Glib::RefPtr<Gdk::Cursor> cursor = Gdk::Cursor::create("wait");
-        _window->set_cursor(cursor);
+        WINDOW->set_cursor(cursor);
 
         worker = std::thread([this]() {
             std::string cmd =
@@ -47,7 +49,7 @@ void Search::init() {
     });
 
     dispatcher.connect([this]() {
-        _window->set_cursor();
+        WINDOW->set_cursor();
         std::string log_output = std::format(
             "Download finished:\n"
             "{}",

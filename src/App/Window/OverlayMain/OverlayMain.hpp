@@ -6,18 +6,12 @@
 #include <gtkmm/box.h>
 #pragma GCC diagnostic pop
 
-#include "StackCategories/StackCategories.hpp"
 #include "ListButtonCategory/ListButtonCategory.hpp"
-
-typedef class Window Window;
 
 class OverlayMain : public Gtk::Box{
 private:
-    Glib::RefPtr<Gtk::Builder> _builder;
-    Window *_window;
     Glib::RefPtr<Gtk::Box> box_left;
     ListButtonCategory *list_button_category;
-    StackCategories *stack_cat;
     sigc::connection ui_animation_conn;
 
     bool is_animating = false;
@@ -28,11 +22,8 @@ private:
 public:
     OverlayMain(
         BaseObjectType* cobject,
-        const Glib::RefPtr<Gtk::Builder>& builder,
-        Window *window):
-        Gtk::Box(cobject),
-        _builder(builder),
-        _window(window) {};
+        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
+        Gtk::Box(cobject) {};
     ~OverlayMain() {
         ui_animation_conn.disconnect();
     }

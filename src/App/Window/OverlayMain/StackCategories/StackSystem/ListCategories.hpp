@@ -56,7 +56,6 @@ class ListCategories : public Gtk::ListView {
 private:
     Glib::RefPtr<Gio::ListStore<LSC::ListEntry>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
-    Glib::RefPtr<Gtk::Builder> _builder;
     Glib::RefPtr<Gtk::Button> button_add;
 
     void add_category();
@@ -64,10 +63,8 @@ private:
 public:
     ListCategories(
         BaseObjectType* cobject,
-        const Glib::RefPtr<Gtk::Builder>& builder) :
-        Gtk::ListView(cobject),
-        _builder(builder)
-    {}
+        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
+        Gtk::ListView(cobject) {}
     ~ListCategories();
 
     void init();

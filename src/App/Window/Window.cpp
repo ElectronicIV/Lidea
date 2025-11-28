@@ -1,19 +1,19 @@
-#include "Window.hpp"
+#include <memory>
+
 #include "global.hpp"
-#include "Logger.hpp"
+
+OverlayMain *OVERLAY_MAIN;
+
+void Window::init() {
+    player = std::make_unique<VideoPlayer>();
+    OVERLAY_MAIN = BUILDER->get_widget_derived<OverlayMain>(BUILDER, "box_main");
+    OVERLAY_MAIN->init();
+
+    show();
+}
 
 bool Window::on_close_request() {
     player.reset();
-    _app->quit();
+    APP->quit();
     return false;
-}
-
-void Window::init() {
-    player = std::make_unique<VideoPlayer>(_builder, _app, this);
-
-    overlay_main = _builder->get_widget_derived<OverlayMain>(_builder, "box_main", this);
-    LOG_ASSERT(overlay_main);
-    overlay_main->init();
-
-    show();
 }

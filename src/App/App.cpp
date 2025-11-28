@@ -1,7 +1,6 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/applicationwindow.h>
-#include <gtkmm/builder.h>
 #include <gtkmm/button.h>
 #include <gtkmm/stack.h>
 #include <gtkmm/cssprovider.h>
@@ -10,15 +9,17 @@
 
 #include "Logger.hpp"
 
-#include "App.hpp"
-#include "Window/Window.hpp"
+#include "global.hpp"
+
+Glib::RefPtr<Gtk::Builder> BUILDER;
+Window *WINDOW;
 
 void App::on_activate() {
-    auto settings = Gtk::Settings::get_default();
+    Glib::RefPtr<Gtk::Settings> settings = Gtk::Settings::get_default();
     settings->property_gtk_theme_name() = "Adwaita";
     settings->property_gtk_application_prefer_dark_theme() = true;
 
-    _builder = Gtk::Builder::create_from_file("layout/builder.ui");
+    BUILDER = Gtk::Builder::create_from_file("layout/builder.ui");
 
     Glib::RefPtr<Gtk::CssProvider> css_provider = Gtk::CssProvider::create();
     LOG_ASSERT(css_provider);
@@ -29,9 +30,8 @@ void App::on_activate() {
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
     );
 
-    Window *_window = _builder->get_widget_derived<Window>(_builder, "window_main", this);
-    LOG_ASSERT(_window);
-    add_window(*_window);
+    WINDOW = BUILDER->get_widget_derived<Window>(BUILDER, "window_main");
+    add_window(*WINDOW);
 
-    _window->init();
+    WINDOW->init();
 }

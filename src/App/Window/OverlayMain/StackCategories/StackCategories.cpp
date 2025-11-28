@@ -1,4 +1,3 @@
-#include "glib.h"
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/button.h>
@@ -7,22 +6,20 @@
 #include <gtkmm/scrolledwindow.h>
 #pragma GCC diagnostic pop
 
+#include "global.hpp"
 #include "Logger.hpp"
 
 #include "ListFiles.hpp"
-#include "../OverlayMain.hpp"
 #include "Search.hpp"
 #include "StackCategories.hpp"
 #include "StackSystem/StackSystem.hpp"
-#include "../../Window.hpp"
 
 void StackCategories::init() {
-    StackSystem *stack_system = _builder->get_widget_derived<StackSystem>(_builder, "stack_system", this);
-    LOG_ASSERT(stack_system);
+    StackSystem *stack_system(BUILDER->get_widget_derived<StackSystem>(BUILDER, "stack_system"));
     stack_system->init();
 
-    Search *search = _builder->get_widget_derived<Search>(_builder, "box_search_bar", _window,
-        [this](const std::string& uri) { _overlay_main->play_media(uri); }
+    Search *search = BUILDER->get_widget_derived<Search>(BUILDER, "box_search_bar",
+        [](const std::string& uri) { OVERLAY_MAIN->play_media(uri); }
     );
     LOG_ASSERT(search);
     search->init();
@@ -32,7 +29,7 @@ void StackCategories::add_category_page(const Category &data) {
     Gtk::Frame *frame = Gtk::make_managed<Gtk::Frame>(data.name);
     LOG_ASSERT(frame);
 
-    Glib::RefPtr<Gtk::StackPage> page = this->add(*frame, std::format("stack_category_{}", data.id));
+    Glib::RefPtr<Gtk::StackPage> page = add(*frame, std::format("stack_category_{}", data.id));
     LOG_ASSERT(page);
     LOG_INFO("Added category page: '{}'", data.name);
 
@@ -43,16 +40,16 @@ void StackCategories::add_category_page(const Category &data) {
 
     ListFile *list = Gtk::make_managed<ListFile>(
         this,
-        [this](const std::string& media) { _overlay_main->play_media(media); },
+        [](const std::string& media) { OVERLAY_MAIN->play_media(media); },
         data
     );
     LOG_ASSERT(list);
     scrolled_window->set_child(*list);
     list->init();
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = _builder->get_object<Gtk::Button>("button_system_profiles_path_update");
+    Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = BUILDER->get_object<Gtk::Button>("button_system_profiles_path_update");
     LOG_ASSERT(button_system_profiles_path_update);
-    Glib::RefPtr<Gtk::Entry> system_profiles_path = _builder->get_object<Gtk::Entry>("system_profiles_path");
+    Glib::RefPtr<Gtk::Entry> system_profiles_path = BUILDER->get_object<Gtk::Entry>("system_profiles_path");
     LOG_ASSERT(system_profiles_path);
 
     button_system_profiles_path_update->signal_clicked().connect(

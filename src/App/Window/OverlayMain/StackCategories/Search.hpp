@@ -17,11 +17,9 @@
 
 class Search : public Gtk::Box {
 private:
-    Glib::RefPtr<Gtk::Builder> _builder;
     Glib::RefPtr<Gtk::Entry> entry_search;
     Glib::RefPtr<Gtk::Button> button_play;
     Glib::RefPtr<Gtk::Button> button_download;
-    Gtk::Window *_window;
     Glib::Dispatcher dispatcher;
     std::thread worker;
     std::vector<std::string> output;
@@ -29,12 +27,9 @@ private:
     std::function<void(const std::string&)> _play;
 public:
     Search(BaseObjectType* cobject,
-        const Glib::RefPtr<Gtk::Builder>& builder,
-        Gtk::Window *window,
+        const Glib::RefPtr<Gtk::Builder>& /*builder*/,
         std::function<void(const std::string&)> play) :
             Gtk::Box(cobject),
-            _builder(builder),
-            _window(window),
             _play(play) {};
     ~Search() = default;
 

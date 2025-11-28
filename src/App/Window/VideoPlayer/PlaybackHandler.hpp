@@ -34,15 +34,14 @@ class PlaybackHandler {
 public:
     using type_signal_custom = sigc::signal<void, int>;
 private:
-    GstElement *playbin = nullptr;
-    GdkPaintable *paintable = nullptr;
+    std::unique_ptr<GstElement, decltype(&gst_object_unref)> playbin {nullptr, &gst_object_unref};
+    std::unique_ptr<GdkPaintable, decltype(&g_object_unref)> paintable {nullptr, &g_object_unref};
     GstState state = GST_STATE_NULL;
-    GstDiscoverer *disc = nullptr;
-    GstDiscovererInfo *info = nullptr;
-    GstDiscovererStreamInfo *sinfo;
+    std::unique_ptr<GstDiscoverer, decltype(&gst_object_unref)> disc {nullptr, &gst_object_unref};
+    std::unique_ptr<GstDiscovererInfo, decltype(&gst_object_unref)> info {nullptr, &gst_object_unref};
+    std::unique_ptr<GstDiscovererStreamInfo, decltype(&gst_object_unref)> sinfo {nullptr, &gst_object_unref};
     std::unique_ptr<VideoTime> duration;
     std::unique_ptr<VideoTime> current;
-    GstBus *bus = nullptr;
 
     sigc::connection ui_refresh_conn;
     sigc::signal<void()> _signal_state_changed;
@@ -57,17 +56,17 @@ private:
     static void state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh);
 public:
     PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::function<void()> on_state_changed);
-    ~PlaybackHandler();
+    ~PlaybackHandler() = default;
 
     [[nodiscard]]
     bool set_uri(std::string uri);
-    void state_play() { gst_element_set_state(playbin, GST_STATE_PLAYING); }
-    void state_pause() { gst_element_set_state(playbin, GST_STATE_PAUSED); }
-    void state_stop() { gst_element_set_state(playbin, GST_STATE_READY); }
-    void state_null() { gst_element_set_state(playbin, GST_STATE_NULL); }
+    void state_play() { gst_element_set_state(playbin.get(), GST_STATE_PLAYING); }
+    void state_pause() { gst_element_set_state(playbin.get(), GST_STATE_PAUSED); }
+    void state_stop() { gst_element_set_state(playbin.get(), GST_STATE_READY); }
+    void state_null() { gst_element_set_state(playbin.get(), GST_STATE_NULL); }
     void seek(gdouble seconds) {
         gst_element_seek_simple(
-            playbin,
+            playbin.get(),
             GST_FORMAT_TIME,
             static_cast<GstSeekFlags>(GST_SEEK_FLAG_FLUSH), // add GST_SEEK_FLAG_KEY_UNIT to seek to keyframes only
             static_cast<gint64>(seconds * GST_SECOND)
@@ -75,7 +74,7 @@ public:
     }
     void seek(gint64 time_ns) {
         gst_element_seek_simple(
-            playbin,
+            playbin.get(),
             GST_FORMAT_TIME,
             static_cast<GstSeekFlags>(GST_SEEK_FLAG_FLUSH), // add GST_SEEK_FLAG_KEY_UNIT to seek to keyframes only
             time_ns
@@ -86,8 +85,8 @@ public:
     VideoTime &get_current() const { return *current; }
     sigc::signal<void()> &signal_state_changed() { return _signal_state_changed; }
     void toggle_loop() { loop = !loop; }
-    GstDiscovererInfo *get_info() { return info; }
-    GstDiscovererStreamInfo *get_stream_info() { return sinfo; }
+    GstDiscovererInfo *get_info() { return info.get(); }
+    GstDiscovererStreamInfo *get_stream_info() { return sinfo.get(); }
 
     std::optional<std::string> get_yt_url(std::string url);
 };

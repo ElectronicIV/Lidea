@@ -16,7 +16,6 @@
 #pragma GCC diagnostic pop
 
 #include "DB/Schema.hpp"
-#include "../StackCategories/StackCategories.hpp"
 
 // LIST_BUTTON_CATEGORIES
 namespace LBC {
@@ -38,8 +37,6 @@ namespace LBC {
     class ListRow : public Gtk::Button {
     public:
         size_t index;
-        StackCategories *stackCategories = nullptr;
-
         Gtk::Box box;
         Gtk::Image icon;
         Gtk::Label name;
@@ -55,20 +52,14 @@ class ListButtonCategory : public Gtk::ListView {
 private:
     Glib::RefPtr<Gio::ListStore<LBC::ListEntry>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
-    Glib::RefPtr<Gtk::Builder> _builder;
-
-    StackCategories *_stackCategories = nullptr;
 
     void signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row);
     void on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
 public:
     ListButtonCategory(
         BaseObjectType* cobject,
-        const Glib::RefPtr<Gtk::Builder>& builder,
-        StackCategories *stackCategories) :
-        Gtk::ListView(cobject),
-        _builder(builder),
-        _stackCategories(stackCategories)
+        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
+        Gtk::ListView(cobject)
     {}
     ~ListButtonCategory();
 
