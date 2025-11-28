@@ -24,7 +24,6 @@ APIClient::APIClient(std::string baseURL) {
     bearer = json["BEARER"];
 }
 
-
 std::optional<nlohmann::json> APIClient::searchFilmByName(std::string name) {
     auto response = cpr::Get(
         cpr::Url{URL + "/search/movie?query=" + name},
@@ -74,4 +73,25 @@ std::optional<nlohmann::json> APIClient::searchMusicByName(std::string name, std
         LOG_ERROR("JSON parse or validation error: {}", e.what());
         return std::nullopt;
     }
+}
+
+std::optional<std::string> APIClient::get_yt_url(std::string url) {
+    const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
+    std::string cmd = std::format("yt-dlp -f '{}' -g '{}'", opts, url);
+    std::array<char, 4096> buffer{};
+    std::string output;
+
+    std::unique_ptr<FILE, int(*)(FILE*)> pipe(popen(cmd.c_str(), "r"), pclose);
+    if (!pipe)
+        return std::nullopt;
+
+    while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr)
+        output += buffer.data();
+
+    if (output.empty())
+        return std::nullopt;
+
+    // Trim newline characters
+    output.erase(output.find_last_not_of("\r\n") + 1);
+    return output;
 }

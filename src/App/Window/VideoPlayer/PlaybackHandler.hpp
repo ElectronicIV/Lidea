@@ -87,6 +87,4 @@ public:
     void toggle_loop() { loop = !loop; }
     GstDiscovererInfo *get_info() { return info.get(); }
     GstDiscovererStreamInfo *get_stream_info() { return sinfo.get(); }
-
-    std::optional<std::string> get_yt_url(std::string url);
 };

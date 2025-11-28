@@ -4,9 +4,9 @@
 #include <optional>
 
 #include <glib.h>
-#include <string_view>
 
 #include "PlaybackHandler.hpp"
+#include "Request/Request.hpp"
 #include "Logger.hpp"
 #include "glib-object.h"
 #include "gst/gstobject.h"
@@ -62,7 +62,7 @@ bool PlaybackHandler::set_uri(std::string uri) {
     std::optional<std::string> url = uri;
     for (std::string s : list_YT_urls)
         if (uri.starts_with(s)) {
-            url = get_yt_url(uri);
+            url = APIClient::get_yt_url(uri);
             if (!url)
                 return false;
             if (url->empty())
@@ -161,25 +161,4 @@ void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, Playbac
         if (old_state == GST_STATE_READY && new_state == GST_STATE_PAUSED)
             pbh->_signal_state_changed.emit();
     }
-}
-
-std::optional<std::string> PlaybackHandler::get_yt_url(std::string url) {
-    const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
-    std::string cmd = std::format("yt-dlp -f '{}' -g '{}'", opts, url);
-    std::array<char, 4096> buffer{};
-    std::string output;
-
-    std::unique_ptr<FILE, int(*)(FILE*)> pipe(popen(cmd.c_str(), "r"), pclose);
-    if (!pipe)
-        return std::nullopt;
-
-    while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr)
-        output += buffer.data();
-
-    if (output.empty())
-        return std::nullopt;
-
-    // Trim newline characters
-    output.erase(output.find_last_not_of("\r\n") + 1);
-    return output;
 }
