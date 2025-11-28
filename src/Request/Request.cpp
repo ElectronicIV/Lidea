@@ -1,3 +1,4 @@
+#include <optional>
 #include <string>
 
 #include <cpr/api.h>
@@ -15,15 +16,16 @@ APIClient::APIClient(std::string baseURL) {
 
     std::ifstream file("conf.json");
     file.open("config.json");
+    if (!file.is_open()) {
+        LOG_ERROR("No configuration file.");
+        return;
+    }
     auto json = nlohmann::json::parse(file);
     bearer = json["BEARER"];
 }
 
 
 std::optional<nlohmann::json> APIClient::searchFilmByName(std::string name) {
-    for (size_t i = 0; i < name.size(); i++)
-        if (name[i] == ' ')
-            name[i] = ' ';
     auto response = cpr::Get(
         cpr::Url{URL + "/search/movie?query=" + name},
         cpr::Header{
@@ -44,29 +46,29 @@ std::optional<nlohmann::json> APIClient::searchFilmByName(std::string name) {
 }
 
 std::optional<nlohmann::json> APIClient::searchMusicByName(std::string name, std::string author) {
-    auto encodedNameCpr = cpr::util::urlEncode(name);
-    std::string encodedName(encodedNameCpr.begin(), encodedNameCpr.end());
-    auto encodedAuthorCpr = cpr::util::urlEncode(author);
-    std::string encodedAuthor(encodedAuthorCpr.begin(), encodedAuthorCpr.end());
-    auto response = cpr::Get(cpr::Url{URL + "/search.php?s=" + encodedAuthor + "&t=" + encodedName});
+    auto newName = cpr::util::urlEncode(name);
+    auto newAuthor = cpr::util::urlEncode(author);
+    auto response = cpr::Get(cpr::Url{
+        URL + "/search.php?s=" + newAuthor.c_str() + "&t=" + newName.c_str()
+    });
 
     if (response.error.code != cpr::ErrorCode::OK) {
         LOG_ERROR("Request error: {}", response.error.message);
         return std::nullopt;
-    }
-    if (response.status_code != 200) {
+    } if (response.status_code != 200) {
         LOG_ERROR("HTTP error: {}", response.status_code);
         return std::nullopt;
-    }
-    if (response.text.empty()) {
+    } if (response.text.empty()) {
         LOG_ERROR("Empty response body.");
         return std::nullopt;
     }
     try {
         auto json = nlohmann::json::parse(response.text);
         auto artist = json["artists"][0];
-        if (artist.contains("strArtist") == false || artist["strArtist"].empty() == true)
-            throw std::runtime_error("No track found.");
+        if (artist.contains("strArtist") == false || artist["strArtist"].empty() == true) {
+            LOG_ERROR("No track found.");
+            return std::nullopt;
+        }
         return artist;
     } catch (const std::exception& e) {
         LOG_ERROR("JSON parse or validation error: {}", e.what());
