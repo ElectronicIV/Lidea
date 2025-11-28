@@ -26,7 +26,7 @@ std::array<std::string, 10> list_YT_urls = {
     "https://www.youtube-nocookie.com/",
 };
 
-PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::function<void()> on_state_changed) {
+PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const std::function<void()> &on_state_changed) {
     _signal_state_changed.connect(on_state_changed);
 
     GstElement *sink = gst_element_factory_make("gtk4paintablesink", "gtk_sink");
@@ -60,8 +60,8 @@ bool PlaybackHandler::set_uri(std::string uri) {
     current->invalidate();
     {
     std::optional<std::string> url = uri;
-    for (std::string s : list_YT_urls)
-        if (uri.starts_with(s)) {
+    for (const std::string &yt_url : list_YT_urls)
+        if (uri.starts_with(yt_url)) {
             url = APIClient::get_yt_url(uri);
             if (!url)
                 return false;
@@ -120,18 +120,17 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
     LOG_PRINT("\t- debug info:\n");
     std::vector<std::string> lines;
     std::istringstream stream(debug_info ? debug_info.get() : "none");
-    std::string line;
-    while (std::getline(stream, line, '\n'))
+    for (std::string line; std::getline(stream, line, '\n'); )
         lines.push_back(line);
 
-    for (const std::string& s : lines)
-        LOG_PRINT("\t\t{}\n", s);
+    for (const std::string& line : lines)
+        LOG_PRINT("\t\t{}\n", line);
 
     /* set pipeline to READY so elements can report and cleanup */
     gst_element_set_state(pbh->playbin.get(), GST_STATE_READY);
 }
 
-void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh) {
+void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage */*msg*/, PlaybackHandler *pbh) {
     LOG_INFO("End-Of-Stream reached.");
     if(GST_IS_DISCOVERER_VIDEO_INFO(pbh->get_stream_info()) && gst_discoverer_info_get_duration(pbh->get_info()) == 0) {
         pbh->seek(static_cast<gint64>(0));
@@ -147,7 +146,9 @@ void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage *, PlaybackHandler *pbh
 }
 
 void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
-    GstState old_state, new_state, pending_state;
+    GstState old_state;
+    GstState new_state;
+    GstState pending_state;
     gst_message_parse_state_changed(msg, &old_state, &new_state, &pending_state);
     if (GST_MESSAGE_SRC(msg) == GST_OBJECT(pbh->playbin.get())) {
         pbh->state = new_state;

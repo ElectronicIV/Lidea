@@ -36,16 +36,16 @@
 
     #include <glibmm.h>
     template<typename T>
-    inline void log_assert(std::string_view ptr_name, Glib::RefPtr<T> p) {
-        if (!p) {
-            LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)p.get());
+    inline void log_assert(std::string_view ptr_name, Glib::RefPtr<T> ptr) {
+        if (!ptr) {
+            LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)ptr.get());
             std::abort();
         }
     }
 
-    inline void log_assert(std::string_view ptr_name, void *p) {
-        if (!p) {
-            LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)p);
+    inline void log_assert(std::string_view ptr_name, void *ptr) {
+        if (ptr == nullptr) {
+            LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)ptr);
             std::abort();
         }
     }

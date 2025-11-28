@@ -34,7 +34,7 @@ private:
     Glib::RefPtr<Gio::Menu> menu;
     Gtk::PopoverMenu popover_menu;
 
-    void toggle_fullscreen();
+    static void toggle_fullscreen();
     void toggle_playback();
 public:
     VideoPlayer();

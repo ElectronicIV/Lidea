@@ -9,7 +9,6 @@
 #include "DB/Schema.hpp"
 
 LBC::ListRow::ListRow():
-    Gtk::Button(),
     box(Gtk::Orientation::HORIZONTAL, 8) {
     set_child(box);
 
@@ -38,7 +37,7 @@ void ListButtonCategory::init() {
 
     // Bind data
     _factory->signal_bind().connect(
-        [this](const Glib::RefPtr<Gtk::ListItem> &item) {
+        [](const Glib::RefPtr<Gtk::ListItem> &item) {
             Glib::RefPtr<LBC::ListEntry> entry = std::dynamic_pointer_cast<LBC::ListEntry>(item->get_item());
             LBC::ListRow *row = dynamic_cast<LBC::ListRow*>(item->get_child());
             signal_bind_data(entry, row);
@@ -61,6 +60,6 @@ void ListButtonCategory::signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &en
 
 void ListButtonCategory::populate() {
     _store->remove_all();
-    for (const Category &c : DB->get_all<Category>())
-        _store->append(LBC::ListEntry::create(c));
+    for (const Category &cat : DB->get_all<Category>())
+        _store->append(LBC::ListEntry::create(cat));
 }

@@ -3,6 +3,7 @@
 #include <functional>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include <gtkmm/box.h>
@@ -27,7 +28,7 @@ public:
         const Glib::RefPtr<Gtk::Builder>& /*builder*/,
         std::function<void(const std::string&)> play) :
             Gtk::Box(cobject),
-            _play(play) {};
+            _play(std::move(play)) {};
     ~Search() = default;
 
     void init();

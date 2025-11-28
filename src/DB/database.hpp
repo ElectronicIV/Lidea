@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string>
+#include <filesystem>
 
 #include "Audio.hpp"
 #include "Image.hpp"
@@ -8,14 +8,11 @@
 
 class Database {
     public:
-        Database(std::string file);
+        Database(const std::filesystem::path &filename);
         ~Database();
         DbAudio audio;
         DbImage image;
         DbVideo video;
-
-    private:
-        std::string file;
 };
 
 Database create_db();

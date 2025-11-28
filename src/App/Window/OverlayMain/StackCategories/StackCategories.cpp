@@ -51,10 +51,10 @@ void StackCategories::add_category_page(const Category &data) {
 void StackCategories::populate() {
     std::vector<Category> categories = DB->get_all<Category>();
 
-    for (const Category &c : categories) {
-        const std::string name = std::format("stack_category_{}", c.id);
-        if (get_child_by_name(name))
+    for (const Category &cat : categories) {
+        const std::string name = std::format("stack_category_{}", cat.id);
+        if (get_child_by_name(name) != nullptr)
             continue;
-        add_category_page(c);
+        add_category_page(cat);
     }
 }

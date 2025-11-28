@@ -83,10 +83,10 @@ void OverlayMain::ui_hide() {
     is_animating = true;
     ui_animation_conn = Glib::signal_timeout().connect(
         [this, step]() mutable -> bool {
-            double t = static_cast<double>(step) / total_steps;
-            double ease = t < 0.5
-                ? 4 * t * t * t
-                : 1 - std::pow(-2 * t + 2, 3) / 2;
+            double progress = static_cast<double>(step) / total_steps;
+            double ease = progress < 0.5
+                ? 4 * progress * progress * progress
+                : 1 - (std::pow((-2 * progress) + 2, 3) / 2);
 
             // slide box left
             box_left->set_margin_start(-ease * box_left->get_width());
@@ -120,17 +120,17 @@ void OverlayMain::ui_show() {
     is_animating = true;
     ui_animation_conn = Glib::signal_timeout().connect(
         [this, step]() mutable -> bool {
-            double t = static_cast<double>(step) / total_steps;
-            double ease = t < 0.5
-                ? 4 * t * t * t
-                : 1 - std::pow(-2 * t + 2, 3) / 2;
+            double progress = static_cast<double>(step) / total_steps;
+            double ease = progress < 0.5
+                ? 4 * progress * progress * progress
+                : 1 - (std::pow((-2 * progress) + 2, 3) / 2);
 
             // slide box right
-            box_left->set_margin_start(-box_left->get_width() + ease * box_left->get_width());
-            box_left->set_margin_end(box_left->get_width() - ease * box_left->get_width());
+            box_left->set_margin_start(-box_left->get_width() + (ease * box_left->get_width()));
+            box_left->set_margin_end(box_left->get_width() - (ease * box_left->get_width()));
             // slide stack left
-            STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width() - ease * STACK_CATEGORIES->get_width());
-            STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width() + ease * STACK_CATEGORIES->get_width());
+            STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width() - (ease * STACK_CATEGORIES->get_width()));
+            STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width() + (ease * STACK_CATEGORIES->get_width()));
             // video control fade out
             PLAYER->set_ui_opacity(1.0 - ease);
             // fade in

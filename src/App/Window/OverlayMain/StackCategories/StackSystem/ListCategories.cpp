@@ -12,7 +12,7 @@
 
 namespace LSC {
 
-    ListRow::ListRow() : Gtk::Box() {
+    ListRow::ListRow() {
         set_spacing(8);
 
         icon_link = Gtk::make_managed<Gtk::Image>();
@@ -54,7 +54,7 @@ namespace LSC {
         append(*button_delete);
     }
 
-    void ListRow::update_category() {
+    void ListRow::update_category() const {
         std::string uri;
         if (uri_header->get_selected() == 0)
             uri = "file://";
@@ -102,7 +102,7 @@ void ListCategories::init() {
     });
 
     // Bind data
-    _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem>& item) {
+    _factory->signal_bind().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
         Glib::RefPtr<LSC::ListEntry> entry = std::dynamic_pointer_cast<LSC::ListEntry>(item->get_item());
         LSC::ListRow *row = dynamic_cast<LSC::ListRow*>(item->get_child());
         signal_bind_data(entry, row);
@@ -143,6 +143,6 @@ void ListCategories::signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry,
 
 void ListCategories::populate_categories() {
     _store->remove_all();
-    for (const Category& c : DB->get_all<Category>())
-        _store->append(LSC::ListEntry::create(c));
+    for (const Category& cat : DB->get_all<Category>())
+        _store->append(LSC::ListEntry::create(cat));
 }

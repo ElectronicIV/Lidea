@@ -7,7 +7,7 @@
 
 class StackCategories : public Gtk::Stack {
 private:
-    void add_category_page(const Category &c);
+    void add_category_page(const Category &data);
 public:
     StackCategories(
         BaseObjectType* cobject,
@@ -15,6 +15,6 @@ public:
         Gtk::Stack(cobject) {};
     ~StackCategories() = default;
 
-    void init();
+    static void init();
     void populate();
 };

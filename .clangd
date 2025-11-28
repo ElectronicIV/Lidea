@@ -1,0 +1,28 @@
+InlayHints:
+  Enabled: Yes
+  ParameterNames: No
+  DeducedTypes: Yes
+  Designators: No
+
+CompileFlags:
+  CompilationDatabase: build/
+
+Diagnostics:
+  ClangTidy:
+    CheckOptions:
+      key: "*"
+      modernize-loop-convert.MinConfidence: reasonable
+
+    Remove: [
+      readability-magic-numbers,
+      modernize-use-auto,
+      modernize-use-trailing-return-type,
+      modernize-use-designated-initializers,
+      readability-braces-around-statements,
+      readability-static-accessed-through-instance,
+    ]
+    Add: [
+      modernize-*,
+      performance-*,
+      readability-*,
+    ]

@@ -21,7 +21,7 @@ def patch_compile_commands(include_paths):
             rest = ' '.join(parts[1:])
             entry['command'] = f"{compiler} {' '.join(includes)} {rest}"
 
-        with open('compile_commands.json', 'w') as f:
+        with open('build/compile_commands.json', 'w') as f:
             json.dump(data, f, indent=2)
 
         print(f"Added {len(includes)} include directories to compile_commands.json")

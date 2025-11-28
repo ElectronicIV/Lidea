@@ -50,8 +50,8 @@ private:
     Glib::RefPtr<Gio::ListStore<LBC::ListEntry>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
 
-    void signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row);
-    void on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
+    static void signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row);
+    static void on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
 public:
     ListButtonCategory(
         BaseObjectType* cobject,

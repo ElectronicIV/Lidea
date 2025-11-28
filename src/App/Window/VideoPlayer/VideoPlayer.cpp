@@ -9,6 +9,7 @@
 #include <gtkmm/eventcontrollermotion.h>
 #include <sigc++/connection.h>
 
+#include "App/Window/VideoPlayer/PlaybackHandler.hpp"
 #include "Globals.hpp"
 #include "Logger.hpp"
 
@@ -215,8 +216,8 @@ void VideoPlayer::setup_actions() {
             if (!playback_handler->get_current().fetch())
                 return;
             const gint64 current = playback_handler->get_current().get();
-            playback_handler->seek(current + 5 * GST_SECOND);
-            slider->set_value(static_cast<gdouble>(current + 5 * GST_SECOND) / GST_SECOND);
+            playback_handler->seek(current + (5 * GST_SECOND));
+            slider->set_value(static_cast<gdouble>(current + (5 * GST_SECOND)) / GST_SECOND);
         }
     );
     APP->set_accels_for_action("app.forward", {"Right"});
@@ -232,8 +233,8 @@ void VideoPlayer::setup_actions() {
                 playback_handler->seek(static_cast<gint64>(0));
                 slider->set_value(0);
             } else {
-                playback_handler->seek(current - 5 * GST_SECOND);
-                slider->set_value(static_cast<gdouble>(current - 5 * GST_SECOND) / GST_SECOND);
+                playback_handler->seek(current - (5 * GST_SECOND));
+                slider->set_value(static_cast<gdouble>(current - (5 * GST_SECOND)) / GST_SECOND);
             }
         }
     );
@@ -275,14 +276,14 @@ std::string time_to_string(size_t time) {
     size_t minutes = time / 60;
     time %= 60;
     size_t seconds = time;
-    std::string output = "";
+    std::string output;
 
-    if (hours) {
+    if (hours != 0) {
         output += std::format("{}:", hours);
-        if (!minutes)
+        if (minutes == 0)
             output += "00:";
     }
-    if (minutes)
+    if (minutes != 0)
         output += std::format("{}:", minutes);
     output += std::format("{}", seconds);
     return output;
@@ -314,8 +315,7 @@ bool VideoPlayer::refresh_ui() {
             slider_conn.block();
             slider->set_value(cur);
             slider_conn.unblock();
-            std::string s = std::format("{}/{}", time_to_string(cur), time_to_string(dur));
-            duration->set_label(s);
+            duration->set_label(std::format("{}/{}", time_to_string(cur), time_to_string(dur)));
         } else
             LOG_ERROR("slider connection not established");
     } else

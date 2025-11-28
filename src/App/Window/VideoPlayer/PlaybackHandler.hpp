@@ -2,13 +2,14 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 
 #include <gtkmm/picture.h>
 #include <gst/gst.h>
 #include <gst/pbutils/pbutils.h>
 #include <gdk/gdk.h>
 
-typedef std::function<bool(GstElement *element, GstFormat format, gint64 *cur)> func_update_t;
+using func_update_t = std::function<bool(GstElement *element, GstFormat format, gint64 *cur)>;
 
 struct VideoTime {
 private:
@@ -17,7 +18,7 @@ private:
     gint64 _time = GST_CLOCK_TIME_NONE;
 public:
     VideoTime(func_update_t update, GstElement *playbin):
-        _update(update),
+        _update(std::move(update)),
         _playbin(playbin) {}
     bool is_valid() const { return GST_CLOCK_TIME_IS_VALID(_time); }
     void invalidate() { _time = GST_CLOCK_TIME_NONE; }
@@ -51,7 +52,7 @@ private:
     // Callback for state-changed messages
     static void state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh);
 public:
-    PlaybackHandler(Glib::RefPtr<Gtk::Picture> videoArea, std::function<void()> on_state_changed);
+    PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const std::function<void()> &on_state_changed);
     ~PlaybackHandler() = default;
 
     [[nodiscard]]

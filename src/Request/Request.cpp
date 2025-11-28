@@ -6,12 +6,13 @@
 #include <cpr/curl_container.h>
 #include <nlohmann/detail/conversions/from_json.hpp>
 #include <nlohmann/json.hpp>
+#include "cpr/secure_string.h"
 #include "nlohmann/json_fwd.hpp"
 
 #include "Logger.hpp"
 #include "Request.hpp"
 
-APIClient::APIClient(std::string baseURL) {
+APIClient::APIClient(const std::string &baseURL) {
     URL = baseURL;
 
     std::ifstream file("conf.json");
@@ -24,7 +25,7 @@ APIClient::APIClient(std::string baseURL) {
     bearer = json["BEARER"];
 }
 
-std::optional<nlohmann::json> APIClient::searchFilmByName(std::string name) {
+std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &name) {
     auto response = cpr::Get(
         cpr::Url{URL + "/search/movie?query=" + name},
         cpr::Header{
@@ -44,12 +45,10 @@ std::optional<nlohmann::json> APIClient::searchFilmByName(std::string name) {
     return nlohmann::json::parse(response.text);
 }
 
-std::optional<nlohmann::json> APIClient::searchMusicByName(std::string name, std::string author) {
-    auto newName = cpr::util::urlEncode(name);
-    auto newAuthor = cpr::util::urlEncode(author);
-    auto response = cpr::Get(cpr::Url{
-        URL + "/search.php?s=" + newAuthor.c_str() + "&t=" + newName.c_str()
-    });
+std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &name, const std::string &author) {
+    cpr::util::SecureString newName   = cpr::util::urlEncode(name);
+    cpr::util::SecureString newAuthor = cpr::util::urlEncode(author);
+    cpr::Response response = cpr::Get(cpr::Url{ std::format("{}/search.php?s={}&t={}", URL, newAuthor, newName) });
 
     if (response.error.code != cpr::ErrorCode::OK) {
         LOG_ERROR("Request error: {}", response.error.message);
@@ -64,7 +63,7 @@ std::optional<nlohmann::json> APIClient::searchMusicByName(std::string name, std
     try {
         auto json = nlohmann::json::parse(response.text);
         auto artist = json["artists"][0];
-        if (artist.contains("strArtist") == false || artist["strArtist"].empty() == true) {
+        if (!artist.contains("strArtist") || artist["strArtist"].empty()) {
             LOG_ERROR("No track found.");
             return std::nullopt;
         }
@@ -75,7 +74,7 @@ std::optional<nlohmann::json> APIClient::searchMusicByName(std::string name, std
     }
 }
 
-std::optional<std::string> APIClient::get_yt_url(std::string url) {
+std::optional<std::string> APIClient::get_yt_url(const std::string &url) {
     const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
     std::string cmd = std::format("yt-dlp -f '{}' -g '{}'", opts, url);
     std::array<char, 4096> buffer{};

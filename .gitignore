@@ -13,7 +13,6 @@ vgcore.*
 .vscode/
 .cache/
 compile_commands.json
-.clangd
 
 # nix files
 .direnv/

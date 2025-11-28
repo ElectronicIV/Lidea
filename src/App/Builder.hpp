@@ -15,21 +15,21 @@ public:
 
     template<typename T>
     Glib::RefPtr<T> get_object(const std::string& name) {
-        Glib::RefPtr<T> a = _builder->get_object<T>(name);
-        if (!a) {
+        Glib::RefPtr<T> tmp = _builder->get_object<T>(name);
+        if (!tmp) {
             LOG_ERROR("Failed to get object '{}'", name);
             std::abort();
         }
-        return a;
+        return tmp;
     }
 
     template<typename T, typename... Args>
     T* get_derived(const std::string& name, Args&&... args) {
-        T* a = _builder->get_widget_derived<T>(_builder, name, std::forward<Args>(args)...);
-        if (!a) {
+        T* tmp = _builder->get_widget_derived<T>(_builder, name, std::forward<Args>(args)...);
+        if (!tmp) {
             LOG_ERROR("Failed to get derived widget '{}'", name);
             std::abort();
         }
-        return a;
+        return tmp;
     }
 };

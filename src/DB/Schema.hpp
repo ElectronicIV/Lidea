@@ -125,4 +125,4 @@ inline auto initStorage(const std::string &path) {
     );
 }
 
-extern std::unique_ptr<decltype(initStorage(""))> DB;
+extern std::unique_ptr<decltype(initStorage(""))> DB; // NOLINT(readability-identifier-length)

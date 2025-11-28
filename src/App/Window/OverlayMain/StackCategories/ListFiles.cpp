@@ -8,7 +8,7 @@
 #include "ListFiles.hpp"
 #include "Logger.hpp"
 
-LC::ListRow::ListRow() : Gtk::Button() {
+LC::ListRow::ListRow() {
     box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
     set_child(*box);
 
@@ -53,18 +53,17 @@ ListFile::~ListFile() = default;
 
 static
 std::string format_file_size(size_t file_size) {
-    constexpr size_t KB = 1024;
-    constexpr size_t MB = KB * 1024;
-    constexpr size_t GB = MB * 1024;
+    constexpr size_t KiB = 1024;
+    constexpr size_t MiB = KiB * 1024;
+    constexpr size_t GiB = MiB * 1024;
 
-    if (file_size < KB)
+    if (file_size < KiB)
         return std::format("{} B", file_size);
-    else if (file_size < MB)
-        return std::format("{:.2f} KB", file_size / static_cast<double>(KB));
-    else if (file_size < GB)
-        return std::format("{:.2f} MB", file_size / static_cast<double>(MB));
-    else
-        return std::format("{:.2f} GB", file_size / static_cast<double>(GB));
+    if (file_size < MiB)
+        return std::format("{:.2f} KB", file_size / static_cast<double>(KiB));
+    if (file_size < GiB)
+        return std::format("{:.2f} MB", file_size / static_cast<double>(MiB));
+    return std::format("{:.2f} GB", file_size / static_cast<double>(GiB));
 }
 
 void ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
@@ -84,13 +83,13 @@ void ListFile::populate_files(const std::filesystem::path& path) {
         return;
     }
     std::filesystem::directory_iterator dir(path);
-    for (const std::filesystem::directory_entry& f : dir)
-        if (f.is_regular_file())
+    for (const std::filesystem::directory_entry& entry : dir)
+        if (entry.is_regular_file())
             _store->append(
                 LC::ListEntry::create(
-                    f.path().filename().string(),
-                    "file://" + f.path().string(),
-                    std::filesystem::file_size(f.path())
+                    entry.path().filename().string(),
+                    "file://" + entry.path().string(),
+                    std::filesystem::file_size(entry.path())
                 )
             );
 }
