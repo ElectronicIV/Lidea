@@ -8,16 +8,13 @@
 #pragma GCC diagnostic pop
 
 #include "Globals.hpp"
-#include "Logger.hpp"
 
 #include "Search.hpp"
 
 void Search::init() {
     entry_search = BUILDER->get_object<Gtk::Entry>("entry_search");
-    LOG_ASSERT(entry_search);
 
     button_play = BUILDER->get_object<Gtk::Button>("button_search_play");
-    LOG_ASSERT(button_play);
     button_play->signal_clicked().connect(
         [this]() {
             _play(entry_search->get_text());
@@ -25,14 +22,12 @@ void Search::init() {
     );
 
     button_download = BUILDER->get_object<Gtk::Button>("button_search_download");
-    LOG_ASSERT(button_download);
     button_download->signal_clicked().connect([this]() {
         Glib::RefPtr<Gdk::Cursor> cursor = Gdk::Cursor::create("wait");
         WINDOW->set_cursor(cursor);
 
         worker = std::thread([this]() {
-            std::string cmd =
-                std::format("yt-dlp '{}'", entry_search->get_text().c_str());
+            std::string cmd = std::format("yt-dlp '{}'", entry_search->get_text().c_str());
             std::array<char, 4096> buffer{};
 
             std::unique_ptr<FILE, int (*)(FILE *)> pipe(popen(cmd.c_str(), "r"), pclose);

@@ -17,26 +17,19 @@
 VideoPlayer::VideoPlayer() {
     // UI elements from BUILDER
     control_bar = BUILDER->get_object<Gtk::Box>("video_control_bar");
-    LOG_ASSERT(control_bar);
     hide_ui();
     set_ui_opacity(0.0);
 
     slider = BUILDER->get_object<Gtk::Scale>("video_slider");
-    LOG_ASSERT(slider);
     slider_conn = slider->signal_value_changed().connect(
         sigc::mem_fun(*this, &VideoPlayer::seek),
         false
     );
 
     duration = BUILDER->get_object<Gtk::Label>("video_timer");
-    LOG_ASSERT(duration);
     duration->set_label("0");
-
     videoArea = BUILDER->get_object<Gtk::Picture>("video_area");
-    LOG_ASSERT(videoArea);
-
     btn_playback = BUILDER->get_object<Gtk::Button>("button_toggle_playback");
-    LOG_ASSERT(btn_playback);
 
     menu = Gio::Menu::create();
     menu->append("Loop", "app.loop");

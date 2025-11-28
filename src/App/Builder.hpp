@@ -5,6 +5,8 @@
 #include <gtkmm/builder.h>
 #pragma GCC diagnostic pop
 
+#include "Logger.hpp"
+
 class Builder {
 private:
     Glib::RefPtr<Gtk::Builder> _builder;
@@ -14,13 +16,23 @@ public:
     }
     ~Builder() = default;
 
-        template<typename T>
+    template<typename T>
     Glib::RefPtr<T> get_object(const std::string& name) {
-        return _builder->get_object<T>(name);
+        Glib::RefPtr<T> a = _builder->get_object<T>(name);
+        if (!a) {
+            LOG_ERROR("Failed to get object '{}'", name);
+            std::abort();
+        }
+        return a;
     }
 
     template<typename T, typename... Args>
     T* get_derived(const std::string& name, Args&&... args) {
-        return _builder->get_widget_derived<T>(_builder, name, std::forward<Args>(args)...);
+        T* a = _builder->get_widget_derived<T>(_builder, name, std::forward<Args>(args)...);
+        if (!a) {
+            LOG_ERROR("Failed to get derived widget '{}'", name);
+            std::abort();
+        }
+        return a;
     }
 };

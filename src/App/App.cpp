@@ -7,8 +7,6 @@
 #include <gtkmm/settings.h>
 #pragma GCC diagnostic pop
 
-#include "Logger.hpp"
-
 #include "Globals.hpp"
 
 std::unique_ptr<Builder> BUILDER;
@@ -22,7 +20,6 @@ void App::on_activate() {
     BUILDER = std::make_unique<Builder>("layout/builder.ui");
 
     Glib::RefPtr<Gtk::CssProvider> css_provider = Gtk::CssProvider::create();
-    LOG_ASSERT(css_provider);
     css_provider->load_from_path("layout/style.css");
     Gtk::StyleContext::add_provider_for_display(
         Gdk::Display::get_default(),

@@ -21,20 +21,15 @@ void StackCategories::init() {
     Search *search = BUILDER->get_derived<Search>("box_search_bar",
         [](const std::string& uri) { OVERLAY_MAIN->play_media(uri); }
     );
-    LOG_ASSERT(search);
     search->init();
 }
 
 void StackCategories::add_category_page(const Category &data) {
     Gtk::Frame *frame = Gtk::make_managed<Gtk::Frame>(data.name);
-    LOG_ASSERT(frame);
-
     Glib::RefPtr<Gtk::StackPage> page = add(*frame, std::format("stack_category_{}", data.id));
-    LOG_ASSERT(page);
     LOG_INFO("Added category page: '{}'", data.name);
 
     Gtk::ScrolledWindow *scrolled_window = Gtk::make_managed<Gtk::ScrolledWindow>();
-    LOG_ASSERT(scrolled_window);
     scrolled_window->set_vexpand(true);
     frame->set_child(*scrolled_window);
 
@@ -43,15 +38,11 @@ void StackCategories::add_category_page(const Category &data) {
         [](const std::string& media) { OVERLAY_MAIN->play_media(media); },
         data
     );
-    LOG_ASSERT(list);
     scrolled_window->set_child(*list);
     list->init();
 
     Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = BUILDER->get_object<Gtk::Button>("button_system_profiles_path_update");
-    LOG_ASSERT(button_system_profiles_path_update);
     Glib::RefPtr<Gtk::Entry> system_profiles_path = BUILDER->get_object<Gtk::Entry>("system_profiles_path");
-    LOG_ASSERT(system_profiles_path);
-
     button_system_profiles_path_update->signal_clicked().connect(
         [list, system_profiles_path]() {
             const std::string path = system_profiles_path->get_text();

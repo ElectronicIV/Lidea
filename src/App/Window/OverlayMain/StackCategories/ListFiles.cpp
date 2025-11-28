@@ -30,9 +30,7 @@ LC::ListRow::ListRow() : Gtk::Button() {
 
 void ListFile::init() {
     _store = Gio::ListStore<LC::ListEntry>::create();
-    LOG_ASSERT(_store);
     _factory = Gtk::SignalListItemFactory::create();
-    LOG_ASSERT(_factory);
 
     // Setup widget creation
     _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
@@ -43,9 +41,7 @@ void ListFile::init() {
     // Bind data
     _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem>& item) {
         Glib::RefPtr<LC::ListEntry> entry = std::dynamic_pointer_cast<LC::ListEntry>(item->get_item());
-        LOG_ASSERT(entry);
         LC::ListRow *row = dynamic_cast<LC::ListRow*>(item->get_child());
-        LOG_ASSERT(row);
         signal_bind_data(entry, row);
     });
 

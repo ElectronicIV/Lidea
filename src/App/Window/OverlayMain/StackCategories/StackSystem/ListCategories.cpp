@@ -9,7 +9,6 @@
 #pragma GCC diagnostic pop
 
 #include "Globals.hpp"
-#include "Logger.hpp"
 
 #include "ListCategories.hpp"
 #include "DB/Schema.hpp"
@@ -97,9 +96,7 @@ ListCategories::~ListCategories() = default;
 
 void ListCategories::init() {
     _store = Gio::ListStore<LSC::ListEntry>::create();
-    LOG_ASSERT(_store);
     _factory = Gtk::SignalListItemFactory::create();
-    LOG_ASSERT(_factory);
 
     // Setup widget creation
     _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
@@ -110,9 +107,7 @@ void ListCategories::init() {
     // Bind data
     _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem>& item) {
         Glib::RefPtr<LSC::ListEntry> entry = std::dynamic_pointer_cast<LSC::ListEntry>(item->get_item());
-        LOG_ASSERT(entry);
         LSC::ListRow *row = dynamic_cast<LSC::ListRow*>(item->get_child());
-        LOG_ASSERT(row);
         signal_bind_data(entry, row);
     });
 
@@ -122,7 +117,6 @@ void ListCategories::init() {
     populate_categories();
 
     button_add = BUILDER->get_object<Gtk::Button>("button_system_categories_add");
-    LOG_ASSERT(button_add);
     button_add->signal_clicked().connect(
         sigc::mem_fun(*this, &ListCategories::add_category)
     );

@@ -12,10 +12,8 @@ StackCategories *STACK_CATEGORIES;
 
 void OverlayMain::init() {
     box_left = BUILDER->get_object<Gtk::Box>("box_left");
-    LOG_ASSERT(box_left);
 
     Glib::RefPtr<Gtk::Button> button_quit = BUILDER->get_object<Gtk::Button>("button_quit");
-    LOG_ASSERT(button_quit);
     button_quit->signal_clicked().connect(
         []() {
             WINDOW->close();
@@ -23,7 +21,6 @@ void OverlayMain::init() {
     );
 
     Glib::RefPtr<Gtk::Button> button_search = BUILDER->get_object<Gtk::Button>("button_search");
-    LOG_ASSERT(button_search);
     button_search->signal_clicked().connect(
         []() {
             STACK_CATEGORIES->set_visible_child("stack_page_search");
@@ -35,7 +32,6 @@ void OverlayMain::init() {
     STACK_CATEGORIES->populate();
 
     list_button_category = BUILDER->get_derived<ListButtonCategory>("list_button_categories");
-    LOG_ASSERT(list_button_category);
     list_button_category->init();
     list_button_category->populate();
 

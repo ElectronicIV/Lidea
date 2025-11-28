@@ -7,7 +7,6 @@
 #pragma GCC diagnostic pop
 
 #include "Globals.hpp"
-#include "Logger.hpp"
 
 #include "ListButtonCategory.hpp"
 #include "DB/Schema.hpp"
@@ -30,9 +29,7 @@ void LBC::ListRow::on_clicked() {
 
 void ListButtonCategory::init() {
     _store = Gio::ListStore<LBC::ListEntry>::create();
-    LOG_ASSERT(_store);
     _factory = Gtk::SignalListItemFactory::create();
-    LOG_ASSERT(_factory);
 
     // Setup widget creation
     _factory->signal_setup().connect(
@@ -46,9 +43,7 @@ void ListButtonCategory::init() {
     _factory->signal_bind().connect(
         [this](const Glib::RefPtr<Gtk::ListItem> &item) {
             Glib::RefPtr<LBC::ListEntry> entry = std::dynamic_pointer_cast<LBC::ListEntry>(item->get_item());
-            LOG_ASSERT(entry);
             LBC::ListRow *row = dynamic_cast<LBC::ListRow*>(item->get_child());
-            LOG_ASSERT(row);
             signal_bind_data(entry, row);
         }
     );
