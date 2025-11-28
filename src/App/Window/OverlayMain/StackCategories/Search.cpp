@@ -1,11 +1,8 @@
 #include <format>
 #include <thread>
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/alertdialog.h>
 #include <gdkmm/cursor.h>
-#pragma GCC diagnostic pop
 
 #include "Globals.hpp"
 

@@ -1,10 +1,7 @@
 #pragma once
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/builder.h>
 #include <gtkmm/stack.h>
-#pragma GCC diagnostic pop
 
 #include "DB/Schema.hpp"
 

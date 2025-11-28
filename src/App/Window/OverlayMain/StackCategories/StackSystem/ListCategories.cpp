@@ -1,12 +1,9 @@
 #include <vector>
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/box.h>
 #include <gtkmm/image.h>
 #include <gtkmm/label.h>
 #include <gtkmm/noselection.h>
-#pragma GCC diagnostic pop
 
 #include "Globals.hpp"
 

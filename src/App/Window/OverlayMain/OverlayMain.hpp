@@ -1,10 +1,7 @@
 #pragma once
 
-#include "glibmm/refptr.h"
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
+#include <glibmm/refptr.h>
 #include <gtkmm/box.h>
-#pragma GCC diagnostic pop
 
 #include "ListButtonCategory/ListButtonCategory.hpp"
 

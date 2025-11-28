@@ -6,8 +6,6 @@
 #include <memory>
 #include <utility>
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/application.h>
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
@@ -16,7 +14,6 @@
 #include <gtkmm/picture.h>
 #include <gtkmm/scale.h>
 #include <gtkmm/window.h>
-#pragma GCC diagnostic pop
 
 #include "PlaybackHandler.hpp"
 

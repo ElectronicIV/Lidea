@@ -3,8 +3,6 @@
 #include <cstddef>
 #include <filesystem>
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
 #include <gtkmm/button.h>
@@ -13,7 +11,6 @@
 #include <gtkmm/listview.h>
 #include <giomm/liststore.h>
 #include <gtkmm/signallistitemfactory.h>
-#pragma GCC diagnostic pop
 
 #include "DB/Schema.hpp"
 

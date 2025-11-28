@@ -1,8 +1,5 @@
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/entry.h>
 #include <gtkmm/eventcontrollerkey.h>
-#pragma GCC diagnostic pop
 #include <glibmm.h>
 
 #include "Globals.hpp"

@@ -3,11 +3,7 @@
 #include <memory>
 #include <string>
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/picture.h>
-#include <sigc++/sigc++.h>
-#pragma GCC diagnostic pop
 #include <gst/gst.h>
 #include <gst/pbutils/pbutils.h>
 #include <gdk/gdk.h>

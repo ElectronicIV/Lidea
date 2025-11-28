@@ -6,7 +6,6 @@
 #pragma GCC diagnostic ignored "-Wshadow"
 #pragma GCC diagnostic ignored "-Wunused-but-set-parameter"
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
-#pragma GCC diagnostic ignored "-Wundef"
 #include "sqlite_orm/sqlite_orm.h"
 #pragma GCC diagnostic pop
 

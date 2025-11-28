@@ -1,10 +1,7 @@
 #pragma once
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/application.h>
 #include <gtkmm/builder.h>
-#pragma GCC diagnostic pop
 
 class App : public Gtk::Application {
 private:

@@ -5,14 +5,11 @@
 #include <thread>
 #include <vector>
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
 #include <gtkmm/button.h>
 #include <gtkmm/entry.h>
 #include <gtkmm/window.h>
-#pragma GCC diagnostic pop
 #include <glibmm/dispatcher.h>
 
 class Search : public Gtk::Box {

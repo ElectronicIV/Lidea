@@ -1,11 +1,8 @@
 #pragma once
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/application.h>
 #include <gtkmm/applicationwindow.h>
 #include <gtkmm/builder.h>
-#pragma GCC diagnostic pop
 
 #include "VideoPlayer/VideoPlayer.hpp"
 

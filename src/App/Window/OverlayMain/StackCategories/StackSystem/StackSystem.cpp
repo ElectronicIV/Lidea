@@ -1,9 +1,6 @@
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <gtkmm/button.h>
 #include <gtkmm/entry.h>
 #include <gtkmm/frame.h>
-#pragma GCC diagnostic pop
 
 #include "Globals.hpp"
 
