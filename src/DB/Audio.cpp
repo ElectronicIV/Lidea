@@ -2,18 +2,24 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
-#include <vector>
+#include <string>
 
 #include "Audio.hpp"
+#include "Globals.hpp"
 #include "Schema.hpp"
 #include "Logger.hpp"
 
 using namespace sqlite_orm;
 
-DbAudio::DbAudio() : TADB_conn("https://www.theaudiodb.com/api/v1/json/2") {};
-
-std::optional<int> DbAudio::InsertAudio(const std::string newAudio) {
-    auto data = TADB_conn.searchMusicByName(newAudio, "Linkin Park");
+std::optional<Audio> DbAudio::CreateAudio(const std::string &newAudioUri, const std::string& writer) {
+    size_t pos = newAudioUri.find_last_of('/');
+    size_t ext = newAudioUri.find(".mp3");
+    std::string newAudio;
+    if (pos == ext)
+        newAudio = newAudioUri;
+    else
+        newAudio = newAudioUri.substr(pos, ext);
+    auto data = API_CLIENT->searchMusicByName(newAudio, writer);
 
     if (!data || !data->contains("strArtist") || (*data)["strArtist"].is_null()) {
         LOG_ERROR("No track found for: {}", newAudio);
@@ -26,7 +32,7 @@ std::optional<int> DbAudio::InsertAudio(const std::string newAudio) {
         1,
         newAudio,
         description,
-        "",
+        newAudioUri,
         true,
         0,
         false,
@@ -37,10 +43,8 @@ std::optional<int> DbAudio::InsertAudio(const std::string newAudio) {
         ""
     };
 
-    std::vector<Audio> content = DB->get_all<Audio>();
-    for (size_t i = 0; i < content.size(); i++)
-        if (content[i].name == newAud.name)
-            return content[i].id;
-
-    return DB->insert<Audio>(newAud);
+    int count = DB->count<Audio>(where(c(&Audio::name) == newAud.name));
+    if (count == 0)
+        return newAud;
+    return std::nullopt;
 }

@@ -2,15 +2,13 @@
 
 #include <string>
 
-#include "Request/Request.hpp"
+#include "DB/Schema.hpp"
 
 class DbAudio {
-    private:
-        APIClient TADB_conn;
-
     public:
-        DbAudio();
+        DbAudio() = default;
         ~DbAudio() = default;
 
-        std::optional<int> InsertAudio(std::string newAudio);
+        static
+        std::optional<Audio> CreateAudio(const std::string &newAudioUri, const std::string &writer);
 };

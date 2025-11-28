@@ -6,6 +6,7 @@
 #include <glib.h>
 
 #include "PlaybackHandler.hpp"
+#include "Globals.hpp"
 #include "Request/Request.hpp"
 #include "Logger.hpp"
 #include "glib-object.h"
@@ -62,7 +63,7 @@ bool PlaybackHandler::set_uri(std::string uri) {
     std::optional<std::string> url = uri;
     for (const std::string &yt_url : list_YT_urls)
         if (uri.starts_with(yt_url)) {
-            url = APIClient::get_yt_url(uri);
+            url = API_CLIENT->getYtUrl(uri);
             if (!url)
                 return false;
             if (url->empty())

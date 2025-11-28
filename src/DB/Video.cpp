@@ -1,33 +1,37 @@
-#include <cctype>
 #include <cstddef>
-#include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
 #include "nlohmann/json_fwd.hpp"
 
+#include "Globals.hpp"
 #include "Video.hpp"
 #include "Schema.hpp"
 
 using namespace sqlite_orm;
 
-DbVideo::DbVideo(): TMDB_conn("https://api.themoviedb.org/3") {};
-
-std::optional<int> DbVideo::InsertVideoFromName(std::string newVideo) {
-    auto data = TMDB_conn.searchFilmByName(newVideo);
+std::optional<Video> DbVideo::InsertVideoFromName(std::string &newVideoURI) {
+    size_t pos = newVideoURI.find_last_of('/');
+    size_t ext = newVideoURI.find(".mp3");
+    std::string newVideo;
+    if (pos == ext)
+        newVideo = newVideoURI;
+    else
+        newVideo = newVideoURI.substr(pos, ext);
+    auto data = API_CLIENT->searchFilmByName(newVideo);
     nlohmann::json vid{};
 
     if (!data || !data->contains("results") || (*data)["results"].is_null())
         return std::nullopt;
-    for (size_t i = 0; i < (*data)["results"].size(); i++) {
-        std::string title = (*data)["results"].at(i).value("title", "");
-        bool x = std::equal(
+    for (const auto & vide : (*data)["results"]) {
+        std::string title = vide.value("title", "");
+        bool equ = std::ranges::equal(
             title.begin(), title.end(),
             newVideo.begin(), newVideo.end(),
-            [](unsigned char a, unsigned char b) {
-                return std::tolower(a) == std::tolower(b);
+            [](unsigned char fst, unsigned char snd) {
+                return std::tolower(fst) == std::tolower(snd);
             });
-        if (x == true) {
-            vid = (*data)["results"].at(i);
+        if (equ) {
+            vid = vide;
             break;
         }
     }
@@ -55,10 +59,5 @@ std::optional<int> DbVideo::InsertVideoFromName(std::string newVideo) {
         posterVec
     };
 
-    std::vector<Video> content = DB->get_all<Video>();
-    for (size_t i = 0; i < content.size(); i++)
-        if (content[i].name == newVid.name)
-            return content[i].id;
-
-    return DB->insert<Video>(newVid);
+    return newVid;
 }

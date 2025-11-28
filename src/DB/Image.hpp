@@ -7,5 +7,5 @@ class DbImage {
         DbImage() = default;
         ~DbImage() = default;
 
-        std::optional<int> InsertImage(Image &newImage);
+        static std::optional<Image> CreateImage(const std::string& imgURI);
 };

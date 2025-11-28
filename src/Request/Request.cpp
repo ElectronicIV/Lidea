@@ -12,11 +12,8 @@
 #include "Logger.hpp"
 #include "Request.hpp"
 
-APIClient::APIClient(const std::string &baseURL) {
-    URL = baseURL;
-
+APIClient::APIClient() {
     std::ifstream file("conf.json");
-    file.open("config.json");
     if (!file.is_open()) {
         LOG_ERROR("No configuration file.");
         return;
@@ -27,7 +24,7 @@ APIClient::APIClient(const std::string &baseURL) {
 
 std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &name) {
     auto response = cpr::Get(
-        cpr::Url{URL + "/search/movie?query=" + name},
+        cpr::Url{URLVideo + "/search/movie?query=" + name},
         cpr::Header{
             {"Authorization", "Bearer " + bearer},
             {"Accept", "application/json"}
@@ -48,7 +45,7 @@ std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &nam
 std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &name, const std::string &author) {
     cpr::util::SecureString newName   = cpr::util::urlEncode(name);
     cpr::util::SecureString newAuthor = cpr::util::urlEncode(author);
-    cpr::Response response = cpr::Get(cpr::Url{ std::format("{}/search.php?s={}&t={}", URL, newAuthor, newName) });
+    cpr::Response response = cpr::Get(cpr::Url{ std::format("{}/search.php?s={}&t={}", URLAudio, newAuthor, newName) });
 
     if (response.error.code != cpr::ErrorCode::OK) {
         LOG_ERROR("Request error: {}", response.error.message);
@@ -74,7 +71,7 @@ std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &na
     }
 }
 
-std::optional<std::string> APIClient::get_yt_url(const std::string &url) {
+std::optional<std::string> APIClient::getYtUrl(const std::string &url) {
     const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
     std::string cmd = std::format("yt-dlp -f '{}' -g '{}'", opts, url);
     std::array<char, 4096> buffer{};

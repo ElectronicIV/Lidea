@@ -9,7 +9,7 @@
 class Database {
     public:
         Database(const std::filesystem::path &filename);
-        ~Database();
+        ~Database() = default;
         DbAudio audio;
         DbImage image;
         DbVideo video;

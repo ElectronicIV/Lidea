@@ -2,16 +2,12 @@
 
 #include <string>
 
-#include "Request/Request.hpp"
+#include "DB/Schema.hpp"
 
 class DbVideo {
-    private:
-        APIClient TMDB_conn;
-
-
     public:
-        DbVideo();
+        DbVideo() = default;
         ~DbVideo() = default;
 
-        std::optional<int> InsertVideoFromName(std::string newVideo);
+        static std::optional<Video> InsertVideoFromName(std::string &newVideoURI);
 };

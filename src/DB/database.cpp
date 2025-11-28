@@ -1,3 +1,4 @@
+#include <filesystem>
 #include <format>
 #include <memory>
 #include <string>
@@ -23,7 +24,7 @@ Database create_db() {
                 "Movies",
                 "video-x-generic",
                 true,
-                std::format("file://{}/Videos", std::string(home_path))
+                std::format("file://{}/Videos", home_path)
             };
             DB->insert<Category>(cat);
         }
@@ -38,5 +39,3 @@ Database::Database(const std::filesystem::path &filename) {
     image = DbImage();
     video = DbVideo();
 }
-
-Database::~Database() = default;
