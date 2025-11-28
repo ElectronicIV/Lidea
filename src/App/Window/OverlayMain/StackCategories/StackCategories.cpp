@@ -31,7 +31,6 @@ void StackCategories::add_category_page(const Category &data) {
     frame->set_child(*scrolled_window);
 
     ListFile *list = Gtk::make_managed<ListFile>(
-        this,
         [](const std::string& media) { OVERLAY_MAIN->play_media(media); },
         data
     );

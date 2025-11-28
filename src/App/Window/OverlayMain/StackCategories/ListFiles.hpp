@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <utility>
 
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
@@ -23,9 +24,9 @@ namespace LC {
         std::string _uri;
         size_t _file_size;
     public:
-        ListEntry(const Glib::ustring& name, const std::string& uri, size_t file_size = 0):
-            _name(name),
-            _uri(uri),
+        ListEntry(Glib::ustring  name, std::string  uri, size_t file_size = 0):
+            _name(std::move(name)),
+            _uri(std::move(uri)),
             _file_size(file_size) {}
 
         static Glib::RefPtr<ListEntry> create(const Glib::ustring& name, const std::string& file_path, size_t file_size = 0) {
@@ -49,11 +50,8 @@ namespace LC {
 
 }
 
-typedef class StackCategories StackCategories;
-
 class ListFile : public Gtk::ListView {
 private:
-    StackCategories *_stack;
     Glib::RefPtr<Gio::ListStore<LC::ListEntry>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
     std::function<void(const std::string&)> _on_item_activated;
@@ -62,22 +60,18 @@ private:
     void signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row);
 public:
     ListFile(
-        StackCategories *stack,
-        std::function<void(const std::string&)> on_item_activated,
-        const Category &category) :
-        _stack(stack),
+        const std::function<void(const std::string&)> &on_item_activated,
+        Category category) :
         _on_item_activated(on_item_activated),
-        _category(category) {}
+        _category(std::move(category)) {}
     ListFile(
         BaseObjectType* cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/,
-        StackCategories *stack,
-        std::function<void(const std::string&)> on_item_activated,
-        const Category &category) :
+        const std::function<void(const std::string&)> &on_item_activated,
+        Category category) :
         Gtk::ListView(cobject),
-        _stack(stack),
         _on_item_activated(on_item_activated),
-        _category(category) {}
+        _category(std::move(category)) {}
     ~ListFile();
 
     void init();

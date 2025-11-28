@@ -5,8 +5,10 @@
 #include <gtkmm/label.h>
 #include <gtkmm/noselection.h>
 
-#include "ListFiles.hpp"
 #include "Logger.hpp"
+
+#include "ListFiles.hpp"
+
 
 LC::ListRow::ListRow() {
     box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
