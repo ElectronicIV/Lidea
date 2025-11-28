@@ -39,4 +39,4 @@ lidea
 
 # other
 *.db
-*.env
+conf.json
