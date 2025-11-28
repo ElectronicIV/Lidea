@@ -20,7 +20,7 @@ public:
     virtual void bind_data(const Glib::RefPtr<A_ListData> &/*entry*/) {}
 };
 
-class A_List : public Gtk::ListView {
+class A_ListView : public Gtk::ListView {
 private:
     Glib::RefPtr<Gio::ListStore<A_ListData>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
@@ -30,7 +30,7 @@ private:
         _store->remove_all();
     }
 public:
-    A_List(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builder> &/*builder*/) :
+    A_ListView(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builder> &/*builder*/) :
         Gtk::ListView(cobject)
     {
         _store = Gio::ListStore<A_ListData>::create();
@@ -57,8 +57,8 @@ public:
         set_model(Gtk::SingleSelection::create(_store));
         set_factory(_factory);
 
-        signal_activate().connect(sigc::mem_fun(*this, &A_List::on_activate_item));
+        signal_activate().connect(sigc::mem_fun(*this, &A_ListView::on_activate_item));
     }
-    virtual ~A_List() = default;
+    virtual ~A_ListView() = default;
     virtual void sync() = 0;
 };

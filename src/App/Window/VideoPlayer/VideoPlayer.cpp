@@ -9,10 +9,11 @@
 #include <gtkmm/eventcontrollermotion.h>
 #include <sigc++/connection.h>
 
-#include "App/Window/VideoPlayer/PlaybackHandler.hpp"
 #include "Globals.hpp"
 #include "Logger.hpp"
+#include "Utils/Utils.hpp"
 
+#include "PlaybackHandler.hpp"
 #include "VideoPlayer.hpp"
 
 VideoPlayer::VideoPlayer() {
@@ -269,26 +270,6 @@ void VideoPlayer::seek() {
     playback_handler->seek(value);
 }
 
-static
-std::string time_to_string(size_t time) {
-    size_t hours = time / 3600;
-    time %= 3600;
-    size_t minutes = time / 60;
-    time %= 60;
-    size_t seconds = time;
-    std::string output;
-
-    if (hours != 0) {
-        output += std::format("{}:", hours);
-        if (minutes == 0)
-            output += "00:";
-    }
-    if (minutes != 0)
-        output += std::format("{}:", minutes);
-    output += std::format("{}", seconds);
-    return output;
-}
-
 bool VideoPlayer::set_uri(const std::string& uri) {
     return playback_handler->set_uri(uri);
 }
@@ -315,7 +296,7 @@ bool VideoPlayer::refresh_ui() {
             slider_conn.block();
             slider->set_value(cur);
             slider_conn.unblock();
-            duration->set_label(std::format("{}/{}", time_to_string(cur), time_to_string(dur)));
+            duration->set_label(std::format("{}/{}", time_to_string(cur, dur >= 3600), time_to_string(dur)));
         } else
             LOG_ERROR("slider connection not established");
     } else
