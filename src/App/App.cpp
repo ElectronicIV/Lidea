@@ -9,9 +9,9 @@
 
 #include "Logger.hpp"
 
-#include "global.hpp"
+#include "Globals.hpp"
 
-Glib::RefPtr<Gtk::Builder> BUILDER;
+std::unique_ptr<Builder> BUILDER;
 Window *WINDOW;
 
 void App::on_activate() {
@@ -19,7 +19,7 @@ void App::on_activate() {
     settings->property_gtk_theme_name() = "Adwaita";
     settings->property_gtk_application_prefer_dark_theme() = true;
 
-    BUILDER = Gtk::Builder::create_from_file("layout/builder.ui");
+    BUILDER = std::make_unique<Builder>("layout/builder.ui");
 
     Glib::RefPtr<Gtk::CssProvider> css_provider = Gtk::CssProvider::create();
     LOG_ASSERT(css_provider);
@@ -30,7 +30,7 @@ void App::on_activate() {
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
     );
 
-    WINDOW = BUILDER->get_widget_derived<Window>(BUILDER, "window_main");
+    WINDOW = BUILDER->get_derived<Window>("window_main");
     add_window(*WINDOW);
 
     WINDOW->init();

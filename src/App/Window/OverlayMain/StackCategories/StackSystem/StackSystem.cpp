@@ -5,7 +5,7 @@
 #include <gtkmm/frame.h>
 #pragma GCC diagnostic pop
 
-#include "global.hpp"
+#include "Globals.hpp"
 #include "Logger.hpp"
 
 #include "ListCategories.hpp"
@@ -44,6 +44,6 @@ void StackSystem::init() {
         }
     );
 
-    ListCategories *list_categories = BUILDER->get_widget_derived<ListCategories>(BUILDER, "list_system_categories");
+    ListCategories *list_categories = BUILDER->get_derived<ListCategories>("list_system_categories");
     list_categories->init();
 }

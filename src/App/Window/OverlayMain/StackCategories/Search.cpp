@@ -1,4 +1,3 @@
-#include "global.hpp"
 #include <format>
 #include <thread>
 
@@ -8,7 +7,7 @@
 #include <gdkmm/cursor.h>
 #pragma GCC diagnostic pop
 
-#include "global.hpp"
+#include "Globals.hpp"
 #include "Logger.hpp"
 
 #include "Search.hpp"

@@ -2,7 +2,7 @@
 
 #include "DB/database.hpp"
 
-#include "global.hpp"
+#include "Globals.hpp"
 
 std::unique_ptr<App> APP;
 

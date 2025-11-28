@@ -6,7 +6,7 @@
 #include <gtkmm/scrolledwindow.h>
 #pragma GCC diagnostic pop
 
-#include "global.hpp"
+#include "Globals.hpp"
 #include "Logger.hpp"
 
 #include "ListFiles.hpp"
@@ -15,10 +15,10 @@
 #include "StackSystem/StackSystem.hpp"
 
 void StackCategories::init() {
-    StackSystem *stack_system(BUILDER->get_widget_derived<StackSystem>(BUILDER, "stack_system"));
+    StackSystem *stack_system(BUILDER->get_derived<StackSystem>("stack_system"));
     stack_system->init();
 
-    Search *search = BUILDER->get_widget_derived<Search>(BUILDER, "box_search_bar",
+    Search *search = BUILDER->get_derived<Search>("box_search_bar",
         [](const std::string& uri) { OVERLAY_MAIN->play_media(uri); }
     );
     LOG_ASSERT(search);

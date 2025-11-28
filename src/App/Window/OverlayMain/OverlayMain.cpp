@@ -5,7 +5,7 @@
 #pragma GCC diagnostic pop
 #include <glibmm.h>
 
-#include "global.hpp"
+#include "Globals.hpp"
 #include "Logger.hpp"
 
 StackCategories *STACK_CATEGORIES;
@@ -30,11 +30,11 @@ void OverlayMain::init() {
         }
     );
 
-    STACK_CATEGORIES = BUILDER->get_widget_derived<StackCategories>(BUILDER, "stack_categories");
+    STACK_CATEGORIES = BUILDER->get_derived<StackCategories>("stack_categories");
     STACK_CATEGORIES->init();
     STACK_CATEGORIES->populate();
 
-    list_button_category = BUILDER->get_widget_derived<ListButtonCategory>(BUILDER, "list_button_categories");
+    list_button_category = BUILDER->get_derived<ListButtonCategory>("list_button_categories");
     LOG_ASSERT(list_button_category);
     list_button_category->init();
     list_button_category->populate();

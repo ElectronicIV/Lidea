@@ -9,7 +9,7 @@
 #include <gtkmm/eventcontrollermotion.h>
 #include <sigc++/connection.h>
 
-#include "global.hpp"
+#include "Globals.hpp"
 #include "Logger.hpp"
 
 #include "VideoPlayer.hpp"

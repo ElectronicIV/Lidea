@@ -1,14 +1,14 @@
 #include <memory>
 
 #include "App/Window/VideoPlayer/VideoPlayer.hpp"
-#include "global.hpp"
+#include "Globals.hpp"
 
 OverlayMain *OVERLAY_MAIN;
 std::unique_ptr<VideoPlayer> PLAYER;
 
 void Window::init() {
     PLAYER = std::make_unique<VideoPlayer>();
-    OVERLAY_MAIN = BUILDER->get_widget_derived<OverlayMain>(BUILDER, "box_main");
+    OVERLAY_MAIN = BUILDER->get_derived<OverlayMain>("box_main");
     OVERLAY_MAIN->init();
 
     show();

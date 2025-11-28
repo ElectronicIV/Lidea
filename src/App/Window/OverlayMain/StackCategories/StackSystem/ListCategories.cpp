@@ -8,7 +8,7 @@
 #include <gtkmm/noselection.h>
 #pragma GCC diagnostic pop
 
-#include "global.hpp"
+#include "Globals.hpp"
 #include "Logger.hpp"
 
 #include "ListCategories.hpp"
