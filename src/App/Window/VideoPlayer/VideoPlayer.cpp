@@ -249,6 +249,7 @@ void VideoPlayer::setup_actions() {
 
 
 VideoPlayer::~VideoPlayer() {
+    stop();
     if (ui_refresh_conn.connected())
         ui_refresh_conn.disconnect();
     popover_menu.unparent();

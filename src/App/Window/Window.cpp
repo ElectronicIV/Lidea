@@ -1,11 +1,13 @@
 #include <memory>
 
+#include "App/Window/VideoPlayer/VideoPlayer.hpp"
 #include "global.hpp"
 
 OverlayMain *OVERLAY_MAIN;
+std::unique_ptr<VideoPlayer> PLAYER;
 
 void Window::init() {
-    player = std::make_unique<VideoPlayer>();
+    PLAYER = std::make_unique<VideoPlayer>();
     OVERLAY_MAIN = BUILDER->get_widget_derived<OverlayMain>(BUILDER, "box_main");
     OVERLAY_MAIN->init();
 
@@ -13,7 +15,7 @@ void Window::init() {
 }
 
 bool Window::on_close_request() {
-    player.reset();
+    PLAYER.reset();
     APP->quit();
     return false;
 }

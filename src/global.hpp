@@ -12,5 +12,6 @@
 extern Glib::RefPtr<Gtk::Builder> BUILDER;
 extern std::unique_ptr<App> APP;
 extern Window *WINDOW;
+extern std::unique_ptr<VideoPlayer> PLAYER;
 extern OverlayMain *OVERLAY_MAIN;
 extern StackCategories *STACK_CATEGORIES;

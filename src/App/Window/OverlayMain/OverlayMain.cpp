@@ -65,8 +65,8 @@ void OverlayMain::ui_full_hide() {
     STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width());
     STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width());
     is_overlay_visible = false;
-    WINDOW->get_video_player()->show_ui();
-    WINDOW->get_video_player()->set_ui_opacity(1.0);
+    PLAYER->show_ui();
+    PLAYER->set_ui_opacity(1.0);
 }
 
 void OverlayMain::ui_full_show() {
@@ -77,15 +77,15 @@ void OverlayMain::ui_full_show() {
     STACK_CATEGORIES->set_margin_start(0);
     STACK_CATEGORIES->set_margin_end(0);
     is_overlay_visible = true;
-    WINDOW->get_video_player()->hide_ui();
-    WINDOW->get_video_player()->set_ui_opacity(0.0);
+    PLAYER->hide_ui();
+    PLAYER->set_ui_opacity(0.0);
 }
 
 void OverlayMain::ui_hide() {
     int step = 0;
     const int total_steps = 30; // 0.5 seconds
 
-    WINDOW->get_video_player()->show_ui();
+    PLAYER->show_ui();
 
     is_animating = true;
     ui_animation_conn = Glib::signal_timeout().connect(
@@ -102,7 +102,7 @@ void OverlayMain::ui_hide() {
             STACK_CATEGORIES->set_margin_start(ease * STACK_CATEGORIES->get_width());
             STACK_CATEGORIES->set_margin_end(-ease * STACK_CATEGORIES->get_width());
             // video control fade in
-            WINDOW->get_video_player()->set_ui_opacity(ease);
+            PLAYER->set_ui_opacity(ease);
             // fade out
             set_opacity(1.0 - ease);
 
@@ -139,7 +139,7 @@ void OverlayMain::ui_show() {
             STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width() - ease * STACK_CATEGORIES->get_width());
             STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width() + ease * STACK_CATEGORIES->get_width());
             // video control fade out
-            WINDOW->get_video_player()->set_ui_opacity(1.0 - ease);
+            PLAYER->set_ui_opacity(1.0 - ease);
             // fade in
             set_opacity(ease);
 
@@ -156,11 +156,11 @@ void OverlayMain::ui_show() {
 
 void OverlayMain::play_media(const std::string& uri) {
     LOG_INFO("Playing media: {}", uri);
-    WINDOW->get_video_player()->stop();
-    if (!WINDOW->get_video_player()->set_uri(uri)) {
+    PLAYER->stop();
+    if (!PLAYER->set_uri(uri)) {
         LOG_ERROR("Failed to set URI: {}", uri);
         return;
     }
-    WINDOW->get_video_player()->play();
+    PLAYER->play();
     ui_hide();
 }

@@ -21,9 +21,5 @@ public:
         Gtk::ApplicationWindow(cobject) {}
     ~Window() = default;
 
-    VideoPlayer* get_video_player() const {
-        return player.get();
-    }
-
     void init();
 };
