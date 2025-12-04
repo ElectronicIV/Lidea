@@ -51,7 +51,10 @@
                 nlohmann_json
                 gst_all_1.gstreamer
                 gst_all_1.gst-plugins-base
+                gst_all_1.gst-plugins-good # codecs
                 gst_all_1.gst-plugins-rs # for gtk4paintablesink
+                gst_all_1.gst-libav # ffmpeg support
+                gst_all_1.gst-vaapi # hardware acceleration
               ];
             }
         ) {})
