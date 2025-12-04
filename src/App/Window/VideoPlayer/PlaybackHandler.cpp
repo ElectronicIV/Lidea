@@ -105,11 +105,11 @@ bool PlaybackHandler::set_uri(std::string uri) {
 }
 
 void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
-    GError **tmp1 = nullptr;
+    GError *tmp1 = nullptr;
     gchar *tmp2 = nullptr;
-    gst_message_parse_error(msg, tmp1, &tmp2);
+    gst_message_parse_error(msg, &tmp1, &tmp2);
 
-    std::unique_ptr<GError *, decltype(&g_clear_error)> err(tmp1, &g_clear_error);
+    std::unique_ptr<GError *, decltype(&g_clear_error)> err(&tmp1, &g_clear_error);
     std::unique_ptr<gchar, decltype(&g_free)> debug_info(tmp2, &g_free);
 
     LOG_ERROR(
