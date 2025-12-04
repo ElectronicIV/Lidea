@@ -10,7 +10,7 @@ private:
     void add_category_page(const Category &data);
 public:
     StackCategories(
-        BaseObjectType* cobject,
+        BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
         Gtk::Stack(cobject) {};
     ~StackCategories() = default;

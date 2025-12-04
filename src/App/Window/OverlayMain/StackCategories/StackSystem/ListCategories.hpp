@@ -59,7 +59,7 @@ private:
     static void signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry, LSC::ListRow *row);
 public:
     ListCategories(
-        BaseObjectType* cobject,
+        BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
         Gtk::ListView(cobject) {}
     ~ListCategories();

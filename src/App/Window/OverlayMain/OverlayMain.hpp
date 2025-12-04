@@ -18,7 +18,7 @@ private:
     void ui_full_show();
 public:
     OverlayMain(
-        BaseObjectType* cobject,
+        BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
         Gtk::Box(cobject) {};
     ~OverlayMain() {

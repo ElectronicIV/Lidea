@@ -24,7 +24,7 @@ private:
 
     std::function<void(const std::string&)> _play;
 public:
-    Search(BaseObjectType* cobject,
+    Search(BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/,
         std::function<void(const std::string&)> play) :
             Gtk::Box(cobject),

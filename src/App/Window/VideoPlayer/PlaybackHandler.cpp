@@ -45,7 +45,8 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const st
     GdkPaintable *tmp = nullptr;
     g_object_get(sink, "paintable", &tmp, NULL);
     LOG_ASSERT(tmp);
-    paintable.reset(tmp);    videoArea->set_paintable(Glib::wrap(paintable.get(), true));
+    paintable.reset(tmp);
+    videoArea->set_paintable(Glib::wrap(paintable.get(), true));
 
     // Bus setup
     GstBus *bus = gst_element_get_bus(playbin.get());

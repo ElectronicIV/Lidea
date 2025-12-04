@@ -1,15 +1,7 @@
-#include <optional>
-#include <string>
-
-#include <cpr/api.h>
-#include <cpr/cprtypes.h>
-#include <cpr/curl_container.h>
-#include <nlohmann/detail/conversions/from_json.hpp>
-#include <nlohmann/json.hpp>
-#include "cpr/secure_string.h"
-#include "nlohmann/json_fwd.hpp"
+#include <cpr/cpr.h>
 
 #include "Logger.hpp"
+
 #include "Request.hpp"
 
 APIClient::APIClient() {
@@ -18,18 +10,26 @@ APIClient::APIClient() {
         LOG_ERROR("No configuration file.");
         return;
     }
-    auto json = nlohmann::json::parse(file);
+    nlohmann::json json = nlohmann::json::parse(file, nullptr, false);
+    if (json.is_discarded()) {
+        LOG_ERROR("Failed to parse configuration file.");
+        return;
+    }
+    if (!json.contains("BEARER") || json["BEARER"].empty()) {
+        LOG_ERROR("No BEARER token in configuration file.");
+        return;
+    }
     bearer = json["BEARER"];
 }
 
 std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &name) {
-    auto response = cpr::Get(
-        cpr::Url{URLVideo + "/search/movie?query=" + name},
-        cpr::Header{
-            {"Authorization", "Bearer " + bearer},
-            {"Accept", "application/json"}
-        }
-    );
+    const cpr::Url url(url_video + "/search/movie?query=" + name);
+    const cpr::Header header({
+        {"Authorization", "Bearer " + bearer},
+        {"Accept", "application/json"}
+    });
+    cpr::Response response = cpr::Get(url, header);
+
     if (response.error) {
         LOG_ERROR("Request error: {}", response.error.message);
         return std::nullopt;
@@ -39,36 +39,50 @@ std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &nam
         LOG_ERROR("Response text: {}", response.text);
         return std::nullopt;
     }
-    return nlohmann::json::parse(response.text);
+    nlohmann::json out = nlohmann::json::parse(response.text, nullptr, false);
+    if (out.is_discarded()) {
+        LOG_ERROR("Failed to parse JSON response.");
+        return std::nullopt;
+    }
+    return out;
 }
 
 std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &name, const std::string &author) {
     cpr::util::SecureString newName   = cpr::util::urlEncode(name);
     cpr::util::SecureString newAuthor = cpr::util::urlEncode(author);
-    cpr::Response response = cpr::Get(cpr::Url{ std::format("{}/search.php?s={}&t={}", URLAudio, newAuthor, newName) });
+    const cpr::Url url(std::format("{}/search.php?s={}&t={}", url_audio, newAuthor, newName));
+    cpr::Response response = cpr::Get(url);
 
     if (response.error.code != cpr::ErrorCode::OK) {
         LOG_ERROR("Request error: {}", response.error.message);
         return std::nullopt;
-    } if (response.status_code != 200) {
+    }
+    if (response.status_code != 200) {
         LOG_ERROR("HTTP error: {}", response.status_code);
         return std::nullopt;
-    } if (response.text.empty()) {
+    }
+    if (response.text.empty()) {
         LOG_ERROR("Empty response body.");
         return std::nullopt;
     }
+
+    nlohmann::json json = nlohmann::json::parse(response.text, nullptr, false);
+    if (json.is_discarded()) {
+        LOG_ERROR("Failed to parse JSON response.");
+        return std::nullopt;
+    }
+    nlohmann::json artist;
     try {
-        auto json = nlohmann::json::parse(response.text);
-        auto artist = json["artists"][0];
-        if (!artist.contains("strArtist") || artist["strArtist"].empty()) {
-            LOG_ERROR("No track found.");
-            return std::nullopt;
-        }
-        return artist;
+        artist = json["artists"][0];
     } catch (const std::exception& e) {
         LOG_ERROR("JSON parse or validation error: {}", e.what());
         return std::nullopt;
     }
+    if (!artist.contains("strArtist") || artist["strArtist"].empty()) {
+        LOG_ERROR("No track found.");
+        return std::nullopt;
+    }
+    return artist;
 }
 
 std::optional<std::string> APIClient::getYtUrl(const std::string &url) {

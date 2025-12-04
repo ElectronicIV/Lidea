@@ -54,7 +54,7 @@ private:
     static void on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
 public:
     ListButtonCategory(
-        BaseObjectType* cobject,
+        BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
         Gtk::ListView(cobject)
     {}

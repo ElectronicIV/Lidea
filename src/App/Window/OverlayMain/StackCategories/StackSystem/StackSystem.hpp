@@ -8,7 +8,7 @@
 class StackSystem : public Gtk::Stack {
 public:
     StackSystem(
-        BaseObjectType* cobject,
+        BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
         Gtk::Stack(cobject) {};
     ~StackSystem() = default;

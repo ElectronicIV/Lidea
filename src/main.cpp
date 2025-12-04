@@ -9,7 +9,7 @@
 std::unique_ptr<App> APP;
 std::unique_ptr<APIClient> API_CLIENT;
 
-int main (int argc, char **argv) {
+int main(int argc, char **argv) {
     API_CLIENT = std::make_unique<APIClient>();
     Database database = create_db();
 

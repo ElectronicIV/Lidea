@@ -40,10 +40,10 @@ namespace LC {
 
     class ListRow : public Gtk::Button {
     public:
-        Gtk::Box* box;
-        Gtk::Image* viewed_check;
-        Gtk::Label* title;
-        Gtk::Label* file_size;
+        Gtk::Box *box;
+        Gtk::Image *viewed_check;
+        Gtk::Label *title;
+        Gtk::Label *file_size;
 
         ListRow();
     };
@@ -65,7 +65,7 @@ public:
         _on_item_activated(on_item_activated),
         _category(std::move(category)) {}
     ListFile(
-        BaseObjectType* cobject,
+        BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/,
         const std::function<void(const std::string&)> &on_item_activated,
         Category category) :

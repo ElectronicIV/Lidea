@@ -24,8 +24,8 @@ public:
     }
 
     template<typename T, typename... Args>
-    T* get_derived(const std::string& name, Args&&... args) {
-        T* tmp = _builder->get_widget_derived<T>(_builder, name, std::forward<Args>(args)...);
+    T *get_derived(const std::string& name, Args&&... args) {
+        T *tmp = _builder->get_widget_derived<T>(_builder, name, std::forward<Args>(args)...);
         if (!tmp) {
             LOG_ERROR("Failed to get derived widget '{}'", name);
             std::abort();
