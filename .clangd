@@ -12,6 +12,8 @@ Diagnostics:
     CheckOptions:
       key: "*"
       modernize-loop-convert.MinConfidence: reasonable
+      readability-identifier-length.IgnoredVariableNames: ^[xy]$
+      readability-identifier-length.IgnoredParameterNames: ^[xy]$
 
     Remove: [
       readability-magic-numbers,
