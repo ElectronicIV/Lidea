@@ -17,6 +17,7 @@ compile_commands.json
 # nix files
 .direnv/
 .envrc
+result
 
 # CMake specific
 CMakeLists.txt.user
