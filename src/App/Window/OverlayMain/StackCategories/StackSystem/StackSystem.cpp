@@ -8,34 +8,34 @@
 #include "StackSystem.hpp"
 
 void StackSystem::init() {
-    Glib::RefPtr<Gtk::Button> button_system = BUILDER->get_object<Gtk::Button>("button_system");
+    Glib::RefPtr<Gtk::Button> button_system = Builder::get_object<Gtk::Button>("button_system");
     button_system->signal_clicked().connect(
         []() {
             STACK_CATEGORIES->set_visible_child("stack_page_system");
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles = BUILDER->get_object<Gtk::Button>("button_system_profiles");
+    Glib::RefPtr<Gtk::Button> button_system_profiles = Builder::get_object<Gtk::Button>("button_system_profiles");
     button_system_profiles->signal_clicked().connect(
         [this]() {
             set_visible_child("stack_page_system_profiles");
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_system_categories = BUILDER->get_object<Gtk::Button>("button_system_categories");
+    Glib::RefPtr<Gtk::Button> button_system_categories = Builder::get_object<Gtk::Button>("button_system_categories");
     button_system_categories->signal_clicked().connect(
         [this]() {
             set_visible_child("stack_page_system_categories");
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles_back = BUILDER->get_object<Gtk::Button>("button_system_profiles_back");
+    Glib::RefPtr<Gtk::Button> button_system_profiles_back = Builder::get_object<Gtk::Button>("button_system_profiles_back");
     button_system_profiles_back->signal_clicked().connect(
         [this]() {
             set_visible_child("stack_page_system_main");
         }
     );
 
-    ListCategories *list_categories = BUILDER->get_derived<ListCategories>("list_system_categories");
+    ListCategories *list_categories = Builder::get_derived<ListCategories>("list_system_categories");
     list_categories->init();
 }

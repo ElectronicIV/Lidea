@@ -11,13 +11,15 @@
 #include "StackCategories.hpp"
 #include "StackSystem/StackSystem.hpp"
 
+static void play_media_callback(const std::string& uri) {
+    OVERLAY_MAIN->play_media(uri);
+}
+
 void StackCategories::init() {
-    StackSystem *stack_system(BUILDER->get_derived<StackSystem>("stack_system"));
+    StackSystem *stack_system(Builder::get_derived<StackSystem>("stack_system"));
     stack_system->init();
 
-    Search *search = BUILDER->get_derived<Search>("box_search_bar",
-        [](const std::string& uri) { OVERLAY_MAIN->play_media(uri); }
-    );
+    Search *search = Builder::get_derived<Search>("box_search_bar", &play_media_callback);
     search->init();
 }
 
@@ -37,8 +39,8 @@ void StackCategories::add_category_page(const Category &data) {
     scrolled_window->set_child(*list);
     list->init();
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = BUILDER->get_object<Gtk::Button>("button_system_profiles_path_update");
-    Glib::RefPtr<Gtk::Entry> system_profiles_path = BUILDER->get_object<Gtk::Entry>("system_profiles_path");
+    Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = Builder::get_object<Gtk::Button>("button_system_profiles_path_update");
+    Glib::RefPtr<Gtk::Entry> system_profiles_path = Builder::get_object<Gtk::Entry>("system_profiles_path");
     button_system_profiles_path_update->signal_clicked().connect(
         [list, system_profiles_path]() {
             const std::string path = system_profiles_path->get_text();

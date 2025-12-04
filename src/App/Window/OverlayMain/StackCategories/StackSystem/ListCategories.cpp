@@ -113,7 +113,7 @@ void ListCategories::init() {
 
     populate_categories();
 
-    button_add = BUILDER->get_object<Gtk::Button>("button_system_categories_add");
+    button_add = Builder::get_object<Gtk::Button>("button_system_categories_add");
     button_add->signal_clicked().connect(
         sigc::mem_fun(*this, &ListCategories::add_category)
     );

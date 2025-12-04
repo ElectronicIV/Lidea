@@ -1,6 +1,5 @@
 #include <gtkmm/entry.h>
 #include <gtkmm/eventcontrollerkey.h>
-#include <glibmm.h>
 
 #include "Globals.hpp"
 #include "Logger.hpp"
@@ -8,27 +7,27 @@
 StackCategories *STACK_CATEGORIES;
 
 void OverlayMain::init() {
-    box_left = BUILDER->get_object<Gtk::Box>("box_left");
+    box_left = Builder::get_object<Gtk::Box>("box_left");
 
-    Glib::RefPtr<Gtk::Button> button_quit = BUILDER->get_object<Gtk::Button>("button_quit");
+    Glib::RefPtr<Gtk::Button> button_quit = Builder::get_object<Gtk::Button>("button_quit");
     button_quit->signal_clicked().connect(
         []() {
             WINDOW->close();
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_search = BUILDER->get_object<Gtk::Button>("button_search");
+    Glib::RefPtr<Gtk::Button> button_search = Builder::get_object<Gtk::Button>("button_search");
     button_search->signal_clicked().connect(
         []() {
             STACK_CATEGORIES->set_visible_child("stack_page_search");
         }
     );
 
-    STACK_CATEGORIES = BUILDER->get_derived<StackCategories>("stack_categories");
+    STACK_CATEGORIES = Builder::get_derived<StackCategories>("stack_categories");
     STACK_CATEGORIES->init();
     STACK_CATEGORIES->populate();
 
-    list_button_category = BUILDER->get_derived<ListButtonCategory>("list_button_categories");
+    list_button_category = Builder::get_derived<ListButtonCategory>("list_button_categories");
     list_button_category->init();
     list_button_category->populate();
 
@@ -58,8 +57,8 @@ void OverlayMain::ui_full_hide() {
     STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width());
     STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width());
     is_overlay_visible = false;
-    PLAYER->show_ui();
-    PLAYER->set_ui_opacity(1.0);
+    PLAYER.lock()->show_ui();
+    PLAYER.lock()->set_ui_opacity(1.0);
 }
 
 void OverlayMain::ui_full_show() {
@@ -70,15 +69,15 @@ void OverlayMain::ui_full_show() {
     STACK_CATEGORIES->set_margin_start(0);
     STACK_CATEGORIES->set_margin_end(0);
     is_overlay_visible = true;
-    PLAYER->hide_ui();
-    PLAYER->set_ui_opacity(0.0);
+    PLAYER.lock()->hide_ui();
+    PLAYER.lock()->set_ui_opacity(0.0);
 }
 
 void OverlayMain::ui_hide() {
     int step = 0;
     const int total_steps = 30; // 0.5 seconds
 
-    PLAYER->show_ui();
+    PLAYER.lock()->show_ui();
 
     is_animating = true;
     ui_animation_conn = Glib::signal_timeout().connect(
@@ -95,7 +94,7 @@ void OverlayMain::ui_hide() {
             STACK_CATEGORIES->set_margin_start(ease * STACK_CATEGORIES->get_width());
             STACK_CATEGORIES->set_margin_end(-ease * STACK_CATEGORIES->get_width());
             // video control fade in
-            PLAYER->set_ui_opacity(ease);
+            PLAYER.lock()->set_ui_opacity(ease);
             // fade out
             set_opacity(1.0 - ease);
 
@@ -132,7 +131,7 @@ void OverlayMain::ui_show() {
             STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width() - (ease * STACK_CATEGORIES->get_width()));
             STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width() + (ease * STACK_CATEGORIES->get_width()));
             // video control fade out
-            PLAYER->set_ui_opacity(1.0 - ease);
+            PLAYER.lock()->set_ui_opacity(1.0 - ease);
             // fade in
             set_opacity(ease);
 
@@ -149,11 +148,11 @@ void OverlayMain::ui_show() {
 
 void OverlayMain::play_media(const std::string& uri) {
     LOG_INFO("Playing media: {}", uri);
-    PLAYER->stop();
-    if (!PLAYER->set_uri(uri)) {
+    PLAYER.lock()->stop();
+    if (!PLAYER.lock()->set_uri(uri)) {
         LOG_ERROR("Failed to set URI: {}", uri);
         return;
     }
-    PLAYER->play();
+    PLAYER.lock()->play();
     ui_hide();
 }

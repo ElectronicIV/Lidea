@@ -5,23 +5,28 @@
 
 #include "Globals.hpp"
 #include "Request/Request.hpp"
+#include "Utils.hpp"
 
-std::unique_ptr<App> APP;
-std::unique_ptr<APIClient> API_CLIENT;
+std::weak_ptr<App> APP;
+std::weak_ptr<APIClient> API_CLIENT;
 
 int main(int argc, char **argv) {
-    API_CLIENT = std::make_unique<APIClient>();
+    std::shared_ptr<APIClient> tmp = APIClient::create();
+    if (!tmp)
+        return EXIT_FAILURE;
+    API_CLIENT = tmp;
     Database database = create_db();
 
+    std::unique_ptr<void *, void (*)(void *)> gts_guard(nullptr, [](void *) {
+        gst_deinit();
+    });
     gst_init(&argc, &argv);
 
-    APP = std::make_unique<App>();
-    int status = APP->run(argc, argv);
+    std::shared_ptr<App> app = utils::make_global<App>(APP);
+    int status = app->run(argc, argv);
     // to run the app with an argument, remove the argc, argv from app.run()
     // this leads the argument to be read as a file and will cause the following error:
     // (lidea:196123): GLib-GIO-CRITICAL **: 16:09:52.963: This application can not open files.
 
-    gst_deinit();
-    API_CLIENT.reset();
     return status;
 }

@@ -1,19 +1,15 @@
 #pragma once
 
-#include "glibmm/refptr.h"
-#include "gtkmm/label.h"
-#include "sigc++/connection.h"
-#include <memory>
-#include <utility>
-
-#include <gtkmm/application.h>
 #include <gtkmm/box.h>
-#include <gtkmm/builder.h>
 #include <gtkmm/button.h>
+#include <gtkmm/label.h>
 #include <gtkmm/popovermenu.h>
 #include <gtkmm/picture.h>
 #include <gtkmm/scale.h>
-#include <gtkmm/window.h>
+#include <giomm/menu.h>
+#include <memory>
+#include <sigc++/connection.h>
+#include <utility>
 
 #include "PlaybackHandler.hpp"
 

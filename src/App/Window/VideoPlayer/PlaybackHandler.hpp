@@ -1,13 +1,12 @@
 #pragma once
 
-#include <memory>
-#include <string>
-#include <utility>
-
 #include <gtkmm/picture.h>
 #include <gst/gst.h>
 #include <gst/pbutils/pbutils.h>
 #include <gdk/gdk.h>
+#include <memory>
+#include <string>
+#include <utility>
 
 using func_update_t = std::function<bool(GstElement *element, GstFormat format, gint64 *cur)>;
 

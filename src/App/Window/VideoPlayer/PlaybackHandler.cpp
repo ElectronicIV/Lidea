@@ -1,17 +1,16 @@
 #include <cstddef>
 #include <format>
+#include <glib.h>
+#include <glib-object.h>
+#include <gst/gstobject.h>
+#include <gst/pbutils/gstdiscoverer.h>
 #include <memory>
 #include <optional>
 
-#include <glib.h>
+#include "Globals.hpp"
+#include "Logger.hpp"
 
 #include "PlaybackHandler.hpp"
-#include "Globals.hpp"
-#include "Request/Request.hpp"
-#include "Logger.hpp"
-#include "glib-object.h"
-#include "gst/gstobject.h"
-#include "gst/pbutils/gstdiscoverer.h"
 
 static
 std::array<std::string, 10> list_YT_urls = {
@@ -61,10 +60,14 @@ bool PlaybackHandler::set_uri(std::string uri) {
     duration->invalidate();
     current->invalidate();
     {
+    std::shared_ptr<APIClient> api_client = API_CLIENT.lock();
+    if (!api_client)
+        return false;
+
     std::optional<std::string> url = uri;
     for (const std::string &yt_url : list_YT_urls)
         if (uri.starts_with(yt_url)) {
-            url = API_CLIENT->getYtUrl(uri);
+            url = api_client->getYtUrl(uri);
             if (!url)
                 return false;
             if (url->empty())

@@ -17,13 +17,22 @@ std::optional<Video> DbVideo::InsertVideoFromName(std::string &newVideoURI) {
         newVideo = newVideoURI;
     else
         newVideo = newVideoURI.substr(pos, ext);
-    auto data = API_CLIENT->searchFilmByName(newVideo);
-    nlohmann::json vid{};
 
-    if (!data || !data->contains("results") || (*data)["results"].is_null())
+    std::shared_ptr<APIClient> api_client = API_CLIENT.lock();
+    if (!api_client)
         return std::nullopt;
-    for (const auto & vide : (*data)["results"]) {
-        std::string title = vide.value("title", "");
+    std::optional<nlohmann::json> data = api_client->searchFilmByName(newVideo);
+    if (!data)
+        return std::nullopt;
+
+    if (!data->is_object() || !data->contains("results"))
+        return std::nullopt;
+    const nlohmann::json &results = (*data)["results"];
+    if (results.is_null() || !results.is_array() || results.empty())
+        return std::nullopt;
+    nlohmann::json video_data;
+    for (const nlohmann::json &entry : results) {
+        std::string title = entry.value("title", "");
         bool equ = std::ranges::equal(
             title.begin(), title.end(),
             newVideo.begin(), newVideo.end(),
@@ -31,15 +40,15 @@ std::optional<Video> DbVideo::InsertVideoFromName(std::string &newVideoURI) {
                 return std::tolower(fst) == std::tolower(snd);
             });
         if (equ) {
-            vid = vide;
+            video_data = entry;
             break;
         }
     }
-    std::string overview = vid.value("overview", "");
-    bool adult = vid.value("adult", false);
-    std::string release_date = vid.value("release_date", "");
-    std::string original_language = vid.value("original_language", "");
-    std::string poster = vid.value("poster_path", "");
+    std::string overview =          video_data.value("overview", "");
+    bool adult =                    video_data.value("adult", false);
+    std::string release_date =      video_data.value("release_date", "");
+    std::string original_language = video_data.value("original_language", "");
+    std::string poster =            video_data.value("poster_path", "");
     std::vector<char> posterVec(poster.begin(), poster.end());
 
     Video newVid = {

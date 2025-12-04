@@ -1,21 +1,26 @@
 #include <memory>
 
-#include "App/Window/VideoPlayer/VideoPlayer.hpp"
 #include "Globals.hpp"
+#include "Logger.hpp"
+#include "Utils.hpp"
 
 OverlayMain *OVERLAY_MAIN;
-std::unique_ptr<VideoPlayer> PLAYER;
+std::weak_ptr<VideoPlayer> PLAYER;
 
 void Window::init() {
-    PLAYER = std::make_unique<VideoPlayer>();
-    OVERLAY_MAIN = BUILDER->get_derived<OverlayMain>("box_main");
+    player = utils::make_global(PLAYER);
+    OVERLAY_MAIN = Builder::get_derived<OverlayMain>("box_main");
     OVERLAY_MAIN->init();
 
     show();
 }
 
 bool Window::on_close_request() {
-    PLAYER.reset();
-    APP->quit();
+    std::shared_ptr<App> app = APP.lock();
+    if (!app) {
+        LOG_ERROR("Impossible: App instance is expired");
+        std::abort();
+    }
+    app->quit();
     return false;
 }

@@ -4,10 +4,11 @@
 #include <optional>
 #include <string>
 
-#include "Audio.hpp"
 #include "Globals.hpp"
-#include "Schema.hpp"
 #include "Logger.hpp"
+
+#include "Audio.hpp"
+#include "Schema.hpp"
 
 using namespace sqlite_orm;
 
@@ -19,14 +20,23 @@ std::optional<Audio> DbAudio::CreateAudio(const std::string &newAudioUri, const 
         newAudio = newAudioUri;
     else
         newAudio = newAudioUri.substr(pos, ext);
-    auto data = API_CLIENT->searchMusicByName(newAudio, writer);
 
-    if (!data || !data->contains("strArtist") || (*data)["strArtist"].is_null()) {
+    std::shared_ptr<APIClient> api_client = API_CLIENT.lock();
+    if (!api_client) {
+        LOG_ERROR("API client is not available.");
+        return std::nullopt;
+    }
+    std::optional<nlohmann::json> data = api_client->searchMusicByName(newAudio, writer);
+    if (!data) {
+        LOG_ERROR("No data returned for: {}", newAudio);
+        return std::nullopt;
+    }
+    if (!data->contains("strArtist") || (*data)["strArtist"].is_null()) {
         LOG_ERROR("No track found for: {}", newAudio);
         return std::nullopt;
     }
 
-    std::string description = data->value("strBiographyEN", "");
+    std::string description =  data->value("strBiographyEN", "");
     std::string release_date = data->value("intYearReleased", "");
     Audio newAud = {
         1,

@@ -1,25 +1,29 @@
 #include <cpr/cpr.h>
+#include <memory>
 
 #include "Logger.hpp"
 
 #include "Request.hpp"
 
-APIClient::APIClient() {
+std::shared_ptr<APIClient> APIClient::create() {
+    APIClient out;
     std::ifstream file("conf.json");
     if (!file.is_open()) {
         LOG_ERROR("No configuration file.");
-        return;
+        return nullptr;
     }
     nlohmann::json json = nlohmann::json::parse(file, nullptr, false);
     if (json.is_discarded()) {
         LOG_ERROR("Failed to parse configuration file.");
-        return;
+        return nullptr;
     }
-    if (!json.contains("BEARER") || json["BEARER"].empty()) {
-        LOG_ERROR("No BEARER token in configuration file.");
-        return;
+    try {
+        out.bearer = json["BEARER"];
+    } catch (const std::exception& e) {
+        LOG_ERROR("Failed to get BEARER token from configuration file: {}", e.what());
+        return nullptr;
     }
-    bearer = json["BEARER"];
+    return std::make_shared<APIClient>(out);
 }
 
 std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &name) {

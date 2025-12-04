@@ -1,37 +1,36 @@
 #include <cstddef>
 #include <format>
-#include <string>
-
 #include <gdk/gdk.h>
 #include <glibmm.h>
 #include <gtkmm/gestureclick.h>
 #include <gtkmm/eventcontrollerkey.h>
 #include <gtkmm/eventcontrollermotion.h>
 #include <sigc++/connection.h>
+#include <string>
 
 #include "Globals.hpp"
 #include "Logger.hpp"
-#include "Utils/Utils.hpp"
+#include "Utils.hpp"
 
 #include "PlaybackHandler.hpp"
 #include "VideoPlayer.hpp"
 
 VideoPlayer::VideoPlayer() {
     // UI elements from BUILDER
-    control_bar = BUILDER->get_object<Gtk::Box>("video_control_bar");
+    control_bar = Builder::get_object<Gtk::Box>("video_control_bar");
     hide_ui();
     set_ui_opacity(0.0);
 
-    slider = BUILDER->get_object<Gtk::Scale>("video_slider");
+    slider = Builder::get_object<Gtk::Scale>("video_slider");
     slider_conn = slider->signal_value_changed().connect(
         sigc::mem_fun(*this, &VideoPlayer::seek),
         false
     );
 
-    duration = BUILDER->get_object<Gtk::Label>("video_timer");
+    duration = Builder::get_object<Gtk::Label>("video_timer");
     duration->set_label("0");
-    videoArea = BUILDER->get_object<Gtk::Picture>("video_area");
-    btn_playback = BUILDER->get_object<Gtk::Button>("button_toggle_playback");
+    videoArea = Builder::get_object<Gtk::Picture>("video_area");
+    btn_playback = Builder::get_object<Gtk::Button>("button_toggle_playback");
 
     menu = Gio::Menu::create();
     menu->append("Loop", "app.loop");
@@ -175,42 +174,44 @@ void VideoPlayer::setup_actions() {
         videoArea->add_controller(gesture);
     }
 
-    APP->add_action(
+    std::shared_ptr<App> app = APP.lock();
+
+    app->add_action(
         "toggle_playback",
         [this]() {
             show_ui();
             toggle_playback();
         }
     );
-    APP->set_accels_for_action("app.toggle_playback", {"space"});
+    app->set_accels_for_action("app.toggle_playback", {"space"});
 
-    APP->add_action("stop",
+    app->add_action("stop",
         [this]() {
             show_ui();
             stop();
         }
     );
-    APP->set_accels_for_action("app.stop", {"s"});
+    app->set_accels_for_action("app.stop", {"s"});
 
-    APP->add_action(
+    app->add_action(
         "toggle_fullscreen",
         [this]() {
             show_ui();
             toggle_fullscreen();
         }
     );
-    APP->set_accels_for_action("app.toggle_fullscreen", {"f"});
+    app->set_accels_for_action("app.toggle_fullscreen", {"f"});
 
-    APP->add_action(
+    app->add_action(
         "loop",
         [this]() {
             show_ui();
             playback_handler->toggle_loop();
         }
     );
-    APP->set_accels_for_action("app.loop", {"l"});
+    app->set_accels_for_action("app.loop", {"l"});
 
-    APP->add_action(
+    app->add_action(
         "forward",
         [this]() {
             show_ui();
@@ -221,9 +222,9 @@ void VideoPlayer::setup_actions() {
             slider->set_value(static_cast<gdouble>(current + (5 * GST_SECOND)) / GST_SECOND);
         }
     );
-    APP->set_accels_for_action("app.forward", {"Right"});
+    app->set_accels_for_action("app.forward", {"Right"});
 
-    APP->add_action(
+    app->add_action(
         "rewind",
         [this]() {
             show_ui();
@@ -239,7 +240,7 @@ void VideoPlayer::setup_actions() {
             }
         }
     );
-    APP->set_accels_for_action("app.rewind", {"Left"});
+    app->set_accels_for_action("app.rewind", {"Left"});
 }
 
 
@@ -296,7 +297,10 @@ bool VideoPlayer::refresh_ui() {
             slider_conn.block();
             slider->set_value(cur);
             slider_conn.unblock();
-            duration->set_label(std::format("{}/{}", time_to_string(cur, dur >= 3600), time_to_string(dur)));
+            duration->set_label(std::format(
+                "{}/{}",
+                utils::time_to_string(cur, dur >= 3600), utils::time_to_string(dur)
+            ));
         } else
             LOG_ERROR("slider connection not established");
     } else

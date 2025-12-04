@@ -1,6 +1,5 @@
 #pragma once
 
-#include <glibmm/refptr.h>
 #include <gtkmm/box.h>
 
 #include "ListButtonCategory/ListButtonCategory.hpp"

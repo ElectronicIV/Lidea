@@ -1,12 +1,10 @@
-#include <gtkmm/applicationwindow.h>
-#include <gtkmm/button.h>
-#include <gtkmm/stack.h>
 #include <gtkmm/cssprovider.h>
 #include <gtkmm/settings.h>
 
 #include "Globals.hpp"
+#include "Utils.hpp"
 
-std::unique_ptr<Builder> BUILDER;
+std::weak_ptr<Builder> BUILDER;
 Window *WINDOW;
 
 void App::on_activate() {
@@ -14,7 +12,7 @@ void App::on_activate() {
     settings->property_gtk_theme_name() = "Adwaita";
     settings->property_gtk_application_prefer_dark_theme() = true;
 
-    BUILDER = std::make_unique<Builder>("layout/builder.ui");
+    _builder = utils::make_global<Builder>(BUILDER, "layout/builder.ui");
 
     Glib::RefPtr<Gtk::CssProvider> css_provider = Gtk::CssProvider::create();
     css_provider->load_from_path("layout/style.css");
@@ -24,7 +22,7 @@ void App::on_activate() {
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
     );
 
-    WINDOW = BUILDER->get_derived<Window>("window_main");
+    WINDOW = Builder::get_derived<Window>("window_main");
     add_window(*WINDOW);
 
     WINDOW->init();

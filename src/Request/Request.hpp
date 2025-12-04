@@ -1,12 +1,16 @@
 #pragma once
 
+#include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
 
 class APIClient {
+    private:
+        APIClient() = default;
     public:
-        APIClient();
         ~APIClient() = default;
+
+        static std::shared_ptr<APIClient> create();
 
         std::optional<nlohmann::json> searchFilmByName(const std::string &name);
         std::optional<nlohmann::json> searchMusicByName(const std::string &name, const std::string &author);

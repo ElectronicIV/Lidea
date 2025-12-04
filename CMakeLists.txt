@@ -48,6 +48,7 @@ add_executable(${PROJECT_NAME} ${SOURCES})
 # ---- Include paths ----
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/include
     ${GTKMM_INCLUDE_DIRS}
     ${GSTREAMER_INCLUDE_DIRS}
     ${SQLITE3_INCLUDE_DIRS}

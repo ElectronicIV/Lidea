@@ -9,16 +9,16 @@
 #include "Search.hpp"
 
 void Search::init() {
-    entry_search = BUILDER->get_object<Gtk::Entry>("entry_search");
+    entry_search = Builder::get_object<Gtk::Entry>("entry_search");
 
-    button_play = BUILDER->get_object<Gtk::Button>("button_search_play");
+    button_play = Builder::get_object<Gtk::Button>("button_search_play");
     button_play->signal_clicked().connect(
         [this]() {
             _play(entry_search->get_text());
         }
     );
 
-    button_download = BUILDER->get_object<Gtk::Button>("button_search_download");
+    button_download = Builder::get_object<Gtk::Button>("button_search_download");
     button_download->signal_clicked().connect([this]() {
         Glib::RefPtr<Gdk::Cursor> cursor = Gdk::Cursor::create("wait");
         WINDOW->set_cursor(cursor);
