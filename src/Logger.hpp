@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <print>
+#include <string_view>
 
 #define RED    "\x1b[31m"
 #define ORANGE "\x1b[35m"
@@ -33,18 +35,24 @@
 
 #include <glibmm.h>
 template<typename T>
-inline void log_assert(std::string_view ptr_name, Glib::RefPtr<T> ptr) {
+inline void log_assert(std::string_view file, size_t line, std::string_view ptr_name, Glib::RefPtr<T> ptr) {
     if (!ptr) {
-        LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)ptr.get());
+        std::println(
+            stderr,
+            RED "[ERROR] {}:{} -> Assertion failed: {} = {}\n" RESET,
+            file, line, ptr_name, ptr);
         std::abort();
     }
 }
 
-inline void log_assert(std::string_view ptr_name, void *ptr) {
+inline void log_assert(std::string_view file, size_t line, std::string_view ptr_name, void *ptr) {
     if (ptr == nullptr) {
-        LOG_ERROR("Assertion failed: {} = {}", ptr_name, (void *)ptr);
+        std::println(
+            stderr,
+            RED "[ERROR] {}:{} -> Assertion failed: {} = {}\n" RESET,
+            file, line, ptr_name, ptr);
         std::abort();
     }
 }
 
-#define LOG_ASSERT(p) log_assert(#p, p)
+#define LOG_ASSERT(p) log_assert(__FILE_NAME__, __LINE__, #p, p)
