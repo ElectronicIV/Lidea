@@ -19,6 +19,12 @@ inline std::string time_to_string(size_t time, bool show_hours_if_zero = false) 
     return output;
 }
 
+template<typename T>
+inline std::shared_ptr<T> make_global(std::weak_ptr<T> &global_ptr, std::shared_ptr<T> ptr) {
+    global_ptr = ptr;
+    return ptr;
+}
+
 template<typename T, typename... Args>
 inline std::shared_ptr<T> make_global(std::weak_ptr<T> &global_ptr, Args&&... args) {
     std::shared_ptr<T> ptr = std::make_shared<T>(std::forward<Args>(args)...);

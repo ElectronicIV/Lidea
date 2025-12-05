@@ -11,10 +11,9 @@ std::weak_ptr<App> APP;
 std::weak_ptr<APIClient> API_CLIENT;
 
 int main(int argc, char **argv) {
-    std::shared_ptr<APIClient> tmp = APIClient::create();
+    std::shared_ptr<APIClient> tmp = utils::make_global<APIClient>(API_CLIENT, APIClient::create());
     if (!tmp)
         return EXIT_FAILURE;
-    API_CLIENT = tmp;
     Database database = create_db();
 
     std::unique_ptr<void *, void (*)(void *)> gts_guard(nullptr, [](void *) {
