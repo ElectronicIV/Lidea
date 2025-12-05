@@ -7,6 +7,7 @@
 #include "Request/Request.hpp"
 #include "Utils.hpp"
 
+std::weak_ptr<SignalHub> SIGNAL_HUB;
 std::weak_ptr<App> APP;
 std::weak_ptr<APIClient> API_CLIENT;
 
@@ -15,6 +16,8 @@ int main(int argc, char **argv) {
     if (!tmp)
         return EXIT_FAILURE;
     Database database = create_db();
+
+    std::shared_ptr<SignalHub> signal_hub = utils::make_global<SignalHub>(SIGNAL_HUB);
 
     std::unique_ptr<void *, void (*)(void *)> gts_guard(nullptr, [](void *) {
         gst_deinit();

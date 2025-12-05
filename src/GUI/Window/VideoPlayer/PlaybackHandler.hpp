@@ -27,8 +27,6 @@ public:
 };
 
 class PlaybackHandler {
-public:
-    using type_signal_custom = sigc::signal<void, int>;
 private:
     std::unique_ptr<GstElement, decltype(&gst_object_unref)> playbin {nullptr, &gst_object_unref};
     std::unique_ptr<GdkPaintable, decltype(&g_object_unref)> paintable {nullptr, &g_object_unref};
