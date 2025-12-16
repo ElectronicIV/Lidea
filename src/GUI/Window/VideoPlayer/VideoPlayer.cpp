@@ -15,6 +15,10 @@
 #include "PlaybackHandler.hpp"
 #include "VideoPlayer.hpp"
 
+/**
+ * @brief Construct a new Video Player:: Video Player object
+ *
+ */
 VideoPlayer::VideoPlayer() {
     // UI elements from BUILDER
     control_bar = Builder::get_object<Gtk::Box>("video_control_bar");
@@ -53,6 +57,10 @@ VideoPlayer::VideoPlayer() {
     );
 }
 
+/**
+ * @brief toggle the fullscreen
+ *
+ */
 void VideoPlayer::toggle_fullscreen() {
     if (WINDOW->is_fullscreen())
         WINDOW->unfullscreen();
@@ -60,6 +68,10 @@ void VideoPlayer::toggle_fullscreen() {
         WINDOW->fullscreen();
 }
 
+/**
+ * @brief toggle playback
+ *
+ */
 void VideoPlayer::toggle_playback() {
     if (is_playing())
         pause();
@@ -243,27 +255,48 @@ void VideoPlayer::setup_actions() {
     app->set_accels_for_action("app.rewind", {"Left"});
 }
 
-
+/**
+ * @brief Destroy the Video Player:: Video Player object
+ *
+ */
 VideoPlayer::~VideoPlayer() {
     stop();
     if (ui_refresh_conn.connected())
         ui_refresh_conn.disconnect();
     popover_menu.unparent();
 }
+/**
+ * @brief start playing the video
+ *
+ */
 
 void VideoPlayer::play()  {
     playback_handler->state_play();
     btn_playback->set_icon_name("media-playback-pause"); // ▶️
 }
+
+/**
+ * @brief start pausing the video
+ *
+ */
 void VideoPlayer::pause() {
     playback_handler->state_pause();
     btn_playback->set_icon_name("media-playback-start"); // ⏸️
 }
+
+/**
+ * @brief stop the video
+ *
+ */
 void VideoPlayer::stop()  {
     playback_handler->state_stop();
     btn_playback->set_icon_name("media-playback-start"); // ▶️
 }
 
+/**
+ * @brief change the position of the slider
+ *
+ */
 void VideoPlayer::seek() {
     if (!slider)
         return;
@@ -271,12 +304,30 @@ void VideoPlayer::seek() {
     playback_handler->seek(value);
 }
 
+/**
+ * @brief set the video to the playback handler
+ *
+ * @param uri uri of the video
+ * @return true success
+ * @return false failure
+ */
 bool VideoPlayer::set_uri(const std::string& uri) {
     return playback_handler->set_uri(uri);
 }
-
+/**
+ * @brief return the state of the playback handler
+ *
+ * @return true it's playing
+ * @return false it's not playing
+ */
 bool VideoPlayer::is_playing() const { return playback_handler->is_playing(); }
 
+/**
+ * @brief refresh the ui of the playback handler
+ *
+ * @return true it's refreshed
+ * @return false it isn't/couldn't refresh
+ */
 bool VideoPlayer::refresh_ui() {
     if (!playback_handler->is_playing())
         return true;
@@ -309,14 +360,27 @@ bool VideoPlayer::refresh_ui() {
     return true;
 }
 
+/**
+ * @brief show the ui
+ *
+ */
 void VideoPlayer::show_ui() {
     control_bar->show();
 }
 
+/**
+ * @brief modify the opacity of the ui
+ *
+ * @param opacity new opacity to be set
+ */
 void VideoPlayer::set_ui_opacity(double opacity) {
     control_bar->set_opacity(opacity);
 }
 
+/**
+ * @brief hide the ui
+ *
+ */
 void VideoPlayer::hide_ui() {
     control_bar->hide();
 }

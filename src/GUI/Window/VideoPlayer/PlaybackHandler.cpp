@@ -26,6 +26,12 @@ std::array<std::string, 10> list_YT_urls = {
     "https://www.youtube-nocookie.com/",
 };
 
+/**
+ * @brief Construct a new Playback Handler:: Playback Handler object
+ *
+ * @param videoArea area where the video will appear
+ * @param on_state_changed function to define how it reacts when changed
+ */
 PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const std::function<void()> &on_state_changed) {
     _signal_state_changed.connect(on_state_changed);
 
@@ -55,6 +61,13 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const st
     g_signal_connect(G_OBJECT(bus), "message::state-changed", G_CALLBACK(state_changed_cb), this);
 }
 
+/**
+ * @brief set the uri to the playback handler
+ *
+ * @param uri video to set
+ * @return true uri was set
+ * @return false uri wasn't set
+ */
 bool PlaybackHandler::set_uri(std::string uri) {
     GError *err = nullptr;
     duration->invalidate();
