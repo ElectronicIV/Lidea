@@ -7,6 +7,10 @@
 OverlayMain *OVERLAY_MAIN;
 std::weak_ptr<VideoPlayer> PLAYER;
 
+/**
+ * @brief init the main window
+ *
+ */
 void Window::init() {
     player = utils::make_global(PLAYER);
     OVERLAY_MAIN = Builder::get_derived<OverlayMain>("box_main");
@@ -15,6 +19,12 @@ void Window::init() {
     show();
 }
 
+/**
+ * @brief close the window when a request happen
+ *
+ * @return true the window isn't closed
+ * @return false the window is closed
+ */
 bool Window::on_close_request() {
     std::shared_ptr<App> app = APP.lock();
     if (!app) {

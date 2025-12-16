@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdlib>
 #include <gtkmm/builder.h>
 #include "Logger.hpp"
 
@@ -14,6 +15,13 @@ public:
     }
     ~Builder() = default;
 
+    /**
+     * @brief Get a gtkmm object from the builder
+     *
+     * @tparam T type of the object
+     * @param name name of the object
+     * @return Glib::RefPtr<T> reference to the objects
+     */
     template<typename T>
     static
     Glib::RefPtr<T> get_object(const std::string& name) {
@@ -30,18 +38,27 @@ public:
         return tmp;
     }
 
+    /**
+     * @brief Get the derived object
+     *
+     * @tparam T type of the object
+     * @tparam Args list of argument
+     * @param name name of the object
+     * @param args list of every object to get
+     * @return T* all the derived object
+     */
     template<typename T, typename... Args>
     static
     T *get_derived(const std::string& name, Args&&... args) {
         std::shared_ptr<Builder> builder = BUILDER.lock();
         if (!builder) {
             LOG_ERROR("Builder instance is expired");
-            std::abort();
+            std::exit(1);
         }
         T *tmp = builder->_builder->get_widget_derived<T>(builder->_builder, name, std::forward<Args>(args)...);
         if (!tmp) {
             LOG_ERROR("Failed to get derived widget '{}'", name);
-            std::abort();
+            std::exit(1);
         }
         return tmp;
     }

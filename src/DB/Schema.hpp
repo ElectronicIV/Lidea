@@ -70,7 +70,7 @@ struct Video {
 
 /**
  * @brief init the db storage
- * 
+ *
  * @param path path to the db storage
  * @return auto storage created
  */
