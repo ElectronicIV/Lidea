@@ -4,11 +4,11 @@
 
 #include <gtkmm/builder.h>
 
-#include "App/App.hpp"
-#include "App/Builder.hpp"
-#include "App/Window/Window.hpp"
-#include "App/Window/OverlayMain/OverlayMain.hpp"
-#include "App/Window/OverlayMain/StackCategories/StackCategories.hpp"
+#include "GUI/App.hpp"
+#include "GUI/Builder.hpp"
+#include "GUI/Window/Window.hpp"
+#include "GUI/Window/OverlayMain/OverlayMain.hpp"
+#include "GUI/Window/OverlayMain/StackCategories/StackCategories.hpp"
 #include "Request/Request.hpp"
 #include "SignalHub.hpp"
 
