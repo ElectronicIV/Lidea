@@ -5,6 +5,11 @@
 
 #include "Request.hpp"
 
+/**
+ * @brief create an api Client
+ *
+ * @return std::shared_ptr<APIClient> new client API
+ */
 std::shared_ptr<APIClient> APIClient::create() {
     APIClient out;
     std::ifstream file("conf.json");
@@ -26,6 +31,12 @@ std::shared_ptr<APIClient> APIClient::create() {
     return std::make_shared<APIClient>(out);
 }
 
+/**
+ * @brief get the the info from a film based on a its name
+ *
+ * @param name name of the film
+ * @return std::optional<nlohmann::json> info on the film (in json)
+ */
 std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &name) {
     const cpr::Url url(url_video + "/search/movie?query=" + name);
     const cpr::Header header({
@@ -51,6 +62,13 @@ std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &nam
     return out;
 }
 
+/**
+ * @brief get the information of a music
+ *
+ * @param name name of the music
+ * @param author author of the music
+ * @return std::optional<nlohmann::json> info on the music (in json)
+ */
 std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &name, const std::string &author) {
     cpr::util::SecureString newName   = cpr::util::urlEncode(name);
     cpr::util::SecureString newAuthor = cpr::util::urlEncode(author);
@@ -89,6 +107,12 @@ std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &na
     return artist;
 }
 
+/**
+ * @brief get the yt-dlp link to a video based on its url
+ *
+ * @param url url to the video
+ * @return std::optional<std::string> yt-dlp link of the video
+ */
 std::optional<std::string> APIClient::getYtUrl(const std::string &url) {
     const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
     std::string cmd = std::format("yt-dlp -f '{}' -g '{}'", opts, url);

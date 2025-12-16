@@ -68,6 +68,12 @@ struct Video {
     std::vector<char> preview;
 };
 
+/**
+ * @brief init the db storage
+ * 
+ * @param path path to the db storage
+ * @return auto storage created
+ */
 inline auto initStorage(const std::string &path) {
     return make_storage(path,
         make_table("languages",

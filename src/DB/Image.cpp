@@ -4,6 +4,12 @@
 
 using namespace sqlite_orm;
 
+/**
+ * @brief create a new imageobject
+ *
+ * @param imgURI uri of the image
+ * @return std::optional<Image> new image
+ */
 std::optional<Image> DbImage::CreateImage(const std::string& imgURI) {
    size_t pos = imgURI.find_last_of('/');
     size_t ext = imgURI.find(".png");

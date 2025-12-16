@@ -12,6 +12,11 @@ using namespace sqlite_orm;
 
 std::unique_ptr<decltype(initStorage(""))> DB; // NOLINT(readability-identifier-length)
 
+/**
+ * @brief Create a db object
+ *
+ * @return Database databse object
+ */
 Database create_db() {
     Database database("app.db");
     if (DB->count<Category>() == 0) {
@@ -31,7 +36,11 @@ Database create_db() {
     }
     return database;
 }
-
+/**
+ * @brief Construct a new Database:: Database object
+ *
+ * @param filename file linked to the database
+ */
 Database::Database(const std::filesystem::path &filename) {
     DB = std::make_unique<decltype(initStorage(""))>(initStorage(filename));
     DB->sync_schema();

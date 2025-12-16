@@ -9,6 +9,12 @@
 
 using namespace sqlite_orm;
 
+/**
+ * @brief create a new video object
+ *
+ * @param newVideoURI uri of the video
+ * @return std::optional<Video> video object
+ */
 std::optional<Video> DbVideo::InsertVideoFromName(std::string &newVideoURI) {
     size_t pos = newVideoURI.find_last_of('/');
     size_t ext = newVideoURI.find(".mp3");
