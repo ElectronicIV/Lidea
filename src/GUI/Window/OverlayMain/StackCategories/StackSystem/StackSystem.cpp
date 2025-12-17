@@ -7,6 +7,10 @@
 #include "ListCategories.hpp"
 #include "StackSystem.hpp"
 
+/**
+ * @brief init the stack system
+ *
+ */
 void StackSystem::init() {
     Glib::RefPtr<Gtk::Button> button_system = Builder::get_object<Gtk::Button>("button_system");
     button_system->signal_clicked().connect(

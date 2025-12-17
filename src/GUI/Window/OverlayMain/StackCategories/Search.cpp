@@ -8,6 +8,10 @@
 
 #include "Search.hpp"
 
+/**
+ * @brief init the search bar
+ *
+ */
 void Search::init() {
     entry_search = Builder::get_object<Gtk::Entry>("entry_search");
 

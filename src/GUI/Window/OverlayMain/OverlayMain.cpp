@@ -6,6 +6,10 @@
 
 StackCategories *STACK_CATEGORIES;
 
+/**
+ * @brief init the overlay
+ *
+ */
 void OverlayMain::init() {
     box_left = Builder::get_object<Gtk::Box>("box_left");
 
@@ -49,6 +53,10 @@ void OverlayMain::init() {
     WINDOW->add_controller(controller);
 }
 
+/**
+ * @brief hide the ui beneath the overlay
+ *
+ */
 void OverlayMain::ui_full_hide() {
     hide();
     set_opacity(0.0);
@@ -61,6 +69,10 @@ void OverlayMain::ui_full_hide() {
     PLAYER.lock()->set_ui_opacity(1.0);
 }
 
+/**
+ * @brief show the ui without the overlay
+ *
+ */
 void OverlayMain::ui_full_show() {
     show();
     set_opacity(1.0);
@@ -73,6 +85,10 @@ void OverlayMain::ui_full_show() {
     PLAYER.lock()->set_ui_opacity(0.0);
 }
 
+/**
+ * @brief hide the overlay
+ *
+ */
 void OverlayMain::ui_hide() {
     int step = 0;
     const int total_steps = 30; // 0.5 seconds
@@ -109,6 +125,10 @@ void OverlayMain::ui_hide() {
         16); // 16ms = 60 FPS
 }
 
+/**
+ * @brief show the overlay
+ *
+ */
 void OverlayMain::ui_show() {
     int step = 0;
     const int total_steps = 30; // 0.5 seconds
@@ -146,6 +166,11 @@ void OverlayMain::ui_show() {
         16); // 16ms = 60 FPS
 }
 
+/**
+ * @brief play a media
+ *
+ * @param uri uri to the media
+ */
 void OverlayMain::play_media(const std::string& uri) {
     LOG_INFO("Playing media: {}", uri);
     PLAYER.lock()->stop();

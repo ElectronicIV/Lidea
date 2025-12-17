@@ -11,7 +11,10 @@
 #include "DB/Schema.hpp"
 
 namespace LSC {
-
+    /**
+     * @brief Construct a new List Row:: List Row object
+     *
+     */
     ListRow::ListRow() {
         set_spacing(8);
 
@@ -54,6 +57,10 @@ namespace LSC {
         append(*button_delete);
     }
 
+    /**
+     * @brief update a category
+     *
+     */
     void ListRow::update_category() const {
         std::string uri;
         if (uri_header->get_selected() == 0)
@@ -71,6 +78,10 @@ namespace LSC {
         DB->update<Category>(category);
     }
 
+    /**
+     * @brief change header based on uri
+     *
+     */
     void ListRow::on_uri_header_changed() {
         switch (uri_header->get_selected()) {
             case 0:
@@ -89,8 +100,16 @@ namespace LSC {
 
 } // namespace LSC
 
+/**
+ * @brief Destroy the List Categories:: List Categories object
+ *
+ */
 ListCategories::~ListCategories() = default;
 
+/**
+ * @brief init the list category
+ *
+ */
 void ListCategories::init() {
     _store = Gio::ListStore<LSC::ListEntry>::create();
     _factory = Gtk::SignalListItemFactory::create();
@@ -119,6 +138,10 @@ void ListCategories::init() {
     );
 }
 
+/**
+ * @brief add a new category
+ *
+ */
 void ListCategories::add_category() {
     Category new_category = {
         1,
@@ -131,6 +154,12 @@ void ListCategories::add_category() {
     populate_categories();
 }
 
+/**
+ * @brief bind a list category to a row
+ *
+ * @param entry list entry to be bound
+ * @param row row to be bound
+ */
 void ListCategories::signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry, LSC::ListRow *row) {
     const bool is_local = entry->get_category().isLocal;
     row->index = entry->get_category().id;
@@ -141,6 +170,10 @@ void ListCategories::signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry,
     row->uri_content->set_text(uri_short);
 }
 
+/**
+ * @brief populate categories with content inside the database
+ *
+ */
 void ListCategories::populate_categories() {
     _store->remove_all();
     for (const Category& cat : DB->get_all<Category>())

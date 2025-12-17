@@ -9,7 +9,10 @@
 
 #include "ListFiles.hpp"
 
-
+/**
+ * @brief Construct a new LC::ListRow::ListRow object
+ *
+ */
 LC::ListRow::ListRow() {
     box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
     set_child(*box);
@@ -27,6 +30,10 @@ LC::ListRow::ListRow() {
     box->append(*file_size);
 }
 
+/**
+ * @brief init the list of files
+ *
+ */
 void ListFile::init() {
     _store = Gio::ListStore<LC::ListEntry>::create();
     _factory = Gtk::SignalListItemFactory::create();
@@ -51,8 +58,18 @@ void ListFile::init() {
     populate_files(_category.uri.substr(uri_header_size));
 }
 
+/**
+ * @brief Destroy the List File:: List File object
+ *
+ */
 ListFile::~ListFile() = default;
 
+/**
+ * @brief format the file size based on "size"
+ *
+ * @param file_size file size
+ * @return std::string printed file size
+ */
 static
 std::string format_file_size(size_t file_size) {
     constexpr size_t KiB = 1024;
@@ -68,6 +85,12 @@ std::string format_file_size(size_t file_size) {
     return std::format("{:.2f} GB", file_size / static_cast<double>(GiB));
 }
 
+/**
+ * @brief bind an entry in the list to a row
+ *
+ * @param entry entry in the list
+ * @param row row to be bound
+ */
 void ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
     row->signal_clicked().connect(
         [this, entry]() {
@@ -78,6 +101,11 @@ void ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::Li
     row->file_size->set_text(format_file_size(entry->get_file_size()));
 }
 
+/**
+ * @brief add a file to the list
+ *
+ * @param path file to be added
+ */
 void ListFile::populate_files(const std::filesystem::path& path) {
     _store->remove_all();
     if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {

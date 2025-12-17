@@ -11,10 +11,19 @@
 #include "StackCategories.hpp"
 #include "StackSystem/StackSystem.hpp"
 
+/**
+ * @brief play a media
+ *
+ * @param uri media to be played
+ */
 static void play_media_callback(const std::string& uri) {
     OVERLAY_MAIN->play_media(uri);
 }
 
+/**
+ * @brief init the stack system
+ *
+ */
 void StackCategories::init() {
     StackSystem *stack_system(Builder::get_derived<StackSystem>("stack_system"));
     stack_system->init();
@@ -23,6 +32,11 @@ void StackCategories::init() {
     search->init();
 }
 
+/**
+ * @brief add a category page to the list
+ *
+ * @param data new category to be added
+ */
 void StackCategories::add_category_page(const Category &data) {
     Gtk::Frame *frame = Gtk::make_managed<Gtk::Frame>(data.name);
     Glib::RefPtr<Gtk::StackPage> page = add(*frame, std::format("stack_category_{}", data.id));
@@ -49,6 +63,10 @@ void StackCategories::add_category_page(const Category &data) {
     );
 }
 
+/**
+ * @brief populate the stack categories
+ *
+ */
 void StackCategories::populate() {
     std::vector<Category> categories = DB->get_all<Category>();
 

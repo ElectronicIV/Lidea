@@ -120,6 +120,13 @@ bool PlaybackHandler::set_uri(std::string uri) {
     return true;
 }
 
+/**
+ * @brief print the error message of the playbin
+ *
+ * @param bus affected bus
+ * @param msg message to print
+ * @param pbh playbackhandler
+ */
 void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
     GError *tmp1 = nullptr;
     gchar *tmp2 = nullptr;
@@ -148,6 +155,13 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
     gst_element_set_state(pbh->playbin.get(), GST_STATE_READY);
 }
 
+/**
+ * @brief apply end of stream status to the playback handler
+ *
+ * @param bus affected bus
+ * @param msg error message
+ * @param pbh playback handler
+ */
 void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage */*msg*/, PlaybackHandler *pbh) {
     LOG_INFO("End-Of-Stream reached.");
     if(GST_IS_DISCOVERER_VIDEO_INFO(pbh->get_stream_info()) && gst_discoverer_info_get_duration(pbh->get_info()) == 0) {
@@ -163,6 +177,13 @@ void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage */*msg*/, PlaybackHandl
     pbh->state_stop();
 }
 
+/**
+ * @brief change the state of the playback handler
+ *
+ * @param bus affected bus
+ * @param msg error message
+ * @param pbh playback handler
+ */
 void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
     GstState old_state;
     GstState new_state;
