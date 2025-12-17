@@ -16,6 +16,8 @@
  *
  * @param uri media to be played
  */
+StackSystem *STACK_SYSTEM = nullptr;
+
 static void play_media_callback(const std::string& uri) {
     OVERLAY_MAIN->play_media(uri);
 }
@@ -25,8 +27,8 @@ static void play_media_callback(const std::string& uri) {
  *
  */
 void StackCategories::init() {
-    StackSystem *stack_system(Builder::get_derived<StackSystem>("stack_system"));
-    stack_system->init();
+    STACK_SYSTEM = Builder::get_derived<StackSystem>("stack_system");
+    STACK_SYSTEM->init();
 
     Search *search = Builder::get_derived<Search>("box_search_bar", &play_media_callback);
     search->init();
