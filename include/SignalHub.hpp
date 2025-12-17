@@ -1,27 +1,31 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 #include <glibmm/dispatcher.h>
 #include <sigc++/sigc++.h>
+
+#include "DB/Schema.hpp"
 
 // Use Glib::Dispatcher for thread-safe signal emission
 
 class SignalHub {
 public:
+    using BasicSignal = sigc::signal<void()>;
     using MessageSignal = sigc::signal<void(std::string)>;
     using DataSignal = sigc::signal<void(int)>;
-
-    // Accessors for the signals (allows subscription)
-    MessageSignal& on_log_message() { return m_log_message; }
-    DataSignal& on_process_completed() { return m_process_completed; }
-    MessageSignal& on_gui_command() { return m_gui_command; }
-
-    // Helper emit methods (optional, but keeps code clean)
-    void emit_log(const std::string& msg) { m_log_message.emit(msg); }
-    void emit_process_complete(int status) { m_process_completed.emit(status); }
-    void emit_command(const std::string& cmd) { m_gui_command.emit(cmd); }
-
+    template<typename T>
+    using ListSignal = sigc::signal<void(std::vector<T>)>;
 private:
-    MessageSignal m_log_message;
-    DataSignal m_process_completed;
-    MessageSignal m_gui_command;
+    BasicSignal _sync_all;
+    MessageSignal _sync_one;
+    ListSignal<Category> _update_categories;
+public:
+    SignalHub() = default;
+    ~SignalHub() = default;
+
+    BasicSignal& signal_sync_all() { return _sync_all; }
+    MessageSignal& signal_sync_one() { return _sync_one; }
+    ListSignal<Category>& signal_update_categories() { return _update_categories; }
 };

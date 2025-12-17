@@ -19,4 +19,4 @@ extern std::weak_ptr<VideoPlayer> PLAYER;
 extern OverlayMain *OVERLAY_MAIN;
 extern StackCategories *STACK_CATEGORIES;
 extern std::weak_ptr<APIClient> API_CLIENT;
-extern std::weak_ptr<SignalHub> SIGNAL_HUB;
+extern std::weak_ptr<SignalHub> SIGNAL_HUB; // NOLINT(readability-redundant-declaration)
