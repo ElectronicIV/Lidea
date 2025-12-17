@@ -7,14 +7,16 @@
 
 class StackCategories : public Gtk::Stack {
 private:
+    sigc::scoped_connection _update_connection;
+    sigc::scoped_connection _sync_connection;
+
     void add_category_page(const Category &data);
 public:
     StackCategories(
         BaseObjectType *cobject,
-        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
-        Gtk::Stack(cobject) {};
+        const Glib::RefPtr<Gtk::Builder>& /*builder*/);
     ~StackCategories() = default;
 
     static void init();
-    void populate();
+    void sync();
 };

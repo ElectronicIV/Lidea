@@ -18,6 +18,19 @@
  */
 StackSystem *STACK_SYSTEM = nullptr;
 
+StackCategories::StackCategories(
+    BaseObjectType *cobject,
+    const Glib::RefPtr<Gtk::Builder>& /*builder*/)
+    : Gtk::Stack(cobject) {
+    // TODO: create update signal
+    // _update_connection = SIGNAL_HUB.lock()->signal_update_categories().connect(
+    //     sigc::mem_fun(*this, &StackCategories::sync)
+    // );
+    _sync_connection = SIGNAL_HUB.lock()->signal_sync_all().connect(
+        sigc::mem_fun(*this, &StackCategories::sync)
+    );
+}
+
 static void play_media_callback(const std::string& uri) {
     OVERLAY_MAIN->play_media(uri);
 }
@@ -66,10 +79,10 @@ void StackCategories::add_category_page(const Category &data) {
 }
 
 /**
- * @brief populate the stack categories
+ * @brief synchronize categories with database
  *
  */
-void StackCategories::populate() {
+void StackCategories::sync() {
     std::vector<Category> categories = DB->get_all<Category>();
 
     for (const Category &cat : categories) {

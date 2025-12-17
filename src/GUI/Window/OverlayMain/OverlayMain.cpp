@@ -29,7 +29,7 @@ void OverlayMain::init() {
 
     STACK_CATEGORIES = Builder::get_derived<StackCategories>("stack_categories");
     STACK_CATEGORIES->init();
-    STACK_CATEGORIES->populate();
+    STACK_CATEGORIES->sync();
 
     list_button_category = Builder::get_derived<ListButtonCategory>("list_button_categories");
     list_button_category->init();
