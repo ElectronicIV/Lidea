@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <vector>
 
 #include <gtkmm/box.h>
@@ -9,6 +10,7 @@
 
 #include "ListCategories.hpp"
 #include "DB/Schema.hpp"
+#include "Logger.hpp"
 
 namespace LSC {
     /**
@@ -57,6 +59,16 @@ namespace LSC {
         append(*button_delete);
     }
 
+    void ListRow::bind_data(const Glib::RefPtr<ListData> &item) {
+        const bool is_local = item->get_category().isLocal;
+        index = item->get_category().id;
+        icon_link->set_from_icon_name(item->get_category().icon);
+        entry_name->set_text(item->get_category().name);
+        uri_header->set_selected(is_local ? 0 : 1);
+        const std::string uri_short = item->get_category().uri.substr(sizeof("file://") - 1);
+        uri_content->set_text(uri_short);
+    }
+
     /**
      * @brief update a category
      *
@@ -100,82 +112,54 @@ namespace LSC {
 
 } // namespace LSC
 
-/**
- * @brief Destroy the List Categories:: List Categories object
- *
- */
-ListCategories::~ListCategories() = default;
+ListCategories::ListCategories(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builder>& builder) :
+    A_ListView<LSC::ListData, LSC::ListRow>(cobject, builder) {
 
-/**
- * @brief init the list category
- *
- */
-void ListCategories::init() {
-    _store = Gio::ListStore<LSC::ListEntry>::create();
-    _factory = Gtk::SignalListItemFactory::create();
+    sync();
 
-    // Setup widget creation
-    _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
-        LSC::ListRow *row = Gtk::make_managed<LSC::ListRow>();
-        item->set_child(*row);
-    });
+    button_add = Builder::get_derived<Button>(
+        "button_system_categories_add",
+        [this]() {
+            Category new_category = {
+                1,
+                "New Category",
+                "file://",
+                true,
+                "file://"
+            };
+            DB->insert<Category>(new_category);
+            sync();
+        }
+    );
 
-    // Bind data
-    _factory->signal_bind().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
-        Glib::RefPtr<LSC::ListEntry> entry = std::dynamic_pointer_cast<LSC::ListEntry>(item->get_item());
-        LSC::ListRow *row = dynamic_cast<LSC::ListRow*>(item->get_child());
-        signal_bind_data(entry, row);
-    });
+    button_back = Builder::get_derived<Button>(
+        "button_system_categories_back",
+        []() {
+            STACK_SYSTEM->set_visible_child("stack_page_system_main");
+        }
+    );
 
-    set_model(Gtk::NoSelection::create(_store));
-    set_factory(_factory);
-
-    populate_categories();
-
-    button_add = Builder::get_object<Gtk::Button>("button_system_categories_add");
-    button_add->signal_clicked().connect(
-        sigc::mem_fun(*this, &ListCategories::add_category)
+    button_apply = Builder::get_derived<Button>(
+        "button_system_categories_apply",
+        [this]() {
+            std::vector<Category> categories;
+            categories.reserve(_store->get_n_items());
+            for (size_t i = 0; i < _store->get_n_items(); i++) {
+                Glib::RefPtr<LSC::ListData> data = _store->get_item(i);
+                categories.push_back(data->get_category());
+            }
+            SIGNAL_HUB.lock()->signal_update_categories().emit(categories);
+            LOG_WARN("TODO: Apply system profiles changes");
+        }
     );
 }
 
-/**
- * @brief add a new category
- *
- */
-void ListCategories::add_category() {
-    Category new_category = {
-        1,
-        "New Category",
-        "file://",
-        true,
-        "file://"
-    };
-    DB->insert<Category>(new_category);
-    populate_categories();
+void ListCategories::on_activate_item(guint /*position*/) {
+    LOG_WARN("Not implemented yet"); // TODO
 }
 
-/**
- * @brief bind a list category to a row
- *
- * @param entry list entry to be bound
- * @param row row to be bound
- */
-void ListCategories::signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry, LSC::ListRow *row) {
-    const bool is_local = entry->get_category().isLocal;
-    row->index = entry->get_category().id;
-    row->icon_link->set_from_icon_name(entry->get_category().icon);
-    row->entry_name->set_text(entry->get_category().name);
-    row->uri_header->set_selected(is_local ? 0 : 1);
-    const std::string uri_short = entry->get_category().uri.substr(sizeof("file://") - 1);
-    row->uri_content->set_text(uri_short);
-}
-
-/**
- * @brief populate categories with content inside the database
- *
- */
-void ListCategories::populate_categories() {
+void ListCategories::sync() {
     _store->remove_all();
     for (const Category& cat : DB->get_all<Category>())
-        _store->append(LSC::ListEntry::create(cat));
+        _store->append(LSC::ListData::create(cat));
 }

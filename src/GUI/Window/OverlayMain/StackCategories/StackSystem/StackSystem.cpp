@@ -4,7 +4,6 @@
 
 #include "Globals.hpp"
 
-#include "ListCategories.hpp"
 #include "StackSystem.hpp"
 
 /**
@@ -33,13 +32,5 @@ void StackSystem::init() {
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles_back = Builder::get_object<Gtk::Button>("button_system_profiles_back");
-    button_system_profiles_back->signal_clicked().connect(
-        [this]() {
-            set_visible_child("stack_page_system_main");
-        }
-    );
-
-    ListCategories *list_categories = Builder::get_derived<ListCategories>("list_system_categories");
-    list_categories->init();
+    list_categories = Builder::get_derived<ListCategories>("list_system_categories");
 }

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 0.96.1 -->
+<!-- Created with Cambalache 0.96.3 -->
 <interface>
   <!-- interface-name builder.ui -->
   <requires lib="gtk" version="4.0"/>
@@ -416,8 +416,7 @@ A smooth, smart, and welcoming media hub — that’s Lidea.</property>
                                     </child>
                                     <child>
                                       <object class="GtkButton" id="button_system_profiles_back">
-                                        <property name="halign">end</property>
-                                        <property name="hexpand">True</property>
+                                        <property name="halign">start</property>
                                         <property name="label">back</property>
                                         <property name="valign">end</property>
                                         <property name="vexpand">True</property>
@@ -442,6 +441,7 @@ A smooth, smart, and welcoming media hub — that’s Lidea.</property>
                                     <property name="margin-start">16</property>
                                     <property name="margin-top">16</property>
                                     <property name="orientation">vertical</property>
+                                    <property name="spacing">8</property>
                                     <child>
                                       <object class="GtkScrolledWindow">
                                         <property name="child">
@@ -460,10 +460,20 @@ A smooth, smart, and welcoming media hub — that’s Lidea.</property>
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="GtkButton" id="button_system_categories_back">
-                                        <property name="halign">end</property>
-                                        <property name="hexpand">True</property>
-                                        <property name="label">Back</property>
+                                      <object class="GtkBox">
+                                        <property name="homogeneous">True</property>
+                                        <child>
+                                          <object class="GtkButton" id="button_system_categories_back">
+                                            <property name="halign">start</property>
+                                            <property name="label">Back</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="button_system_categories_apply">
+                                            <property name="halign">end</property>
+                                            <property name="label">Apply</property>
+                                          </object>
+                                        </child>
                                       </object>
                                     </child>
                                   </object>

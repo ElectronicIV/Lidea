@@ -5,7 +5,11 @@
 
 #include "DB/Schema.hpp"
 
+#include "ListCategories.hpp"
+
 class StackSystem : public Gtk::Stack {
+private:
+    ListCategories *list_categories;
 public:
     StackSystem(
         BaseObjectType *cobject,

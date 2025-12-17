@@ -1,37 +1,38 @@
 #pragma once
 
 #include <cstddef>
+#include <utility>
 
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
-#include <gtkmm/button.h>
 #include <gtkmm/dropdown.h>
 #include <gtkmm/entry.h>
 #include <gtkmm/image.h>
 #include <gtkmm/listview.h>
-#include <giomm/liststore.h>
-#include <gtkmm/signallistitemfactory.h>
 
 #include "DB/Schema.hpp"
+
+#include "A_ListView.hpp"
+#include "Button.hpp"
 
 // LIST_SYSTEM_CATEGORIES
 namespace LSC {
 
-    class ListEntry : public Glib::Object {
+    class ListData : public A_ListData {
     private:
         Category _category;
     public:
-        ListEntry(const Category& category):
-            _category(category) {}
+        ListData(Category category):
+            _category(std::move(category)) {}
 
-        static Glib::RefPtr<ListEntry> create(const Category& category) {
-            return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(category));
+        static Glib::RefPtr<ListData> create(const Category& category) {
+            return Glib::make_refptr_for_instance<ListData>(new ListData(category));
         }
 
         const Category &get_category() const { return _category; }
     };
 
-    class ListRow : public Gtk::Box {
+    class ListRow : public A_ListRow<ListData> {
     private:
         void update_category() const;
         void on_uri_header_changed();
@@ -45,25 +46,26 @@ namespace LSC {
         Gtk::Button* button_delete;
 
         ListRow();
+
+        void bind_data(const Glib::RefPtr<ListData> &item) override;
     };
 
 }
 
-class ListCategories : public Gtk::ListView {
+class ListCategories : public A_ListView<LSC::ListData, LSC::ListRow> {
 private:
-    Glib::RefPtr<Gio::ListStore<LSC::ListEntry>> _store;
-    Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
-    Glib::RefPtr<Gtk::Button> button_add;
+    Button *button_add;
+    Button *button_back;
+    Button *button_apply;
 
-    void add_category();
-    static void signal_bind_data(const Glib::RefPtr<LSC::ListEntry> &entry, LSC::ListRow *row);
+    static
+    void signal_bind_data(const Glib::RefPtr<LSC::ListData> &entry, LSC::ListRow *row);
+    void on_activate_item(guint position) override;
 public:
     ListCategories(
         BaseObjectType *cobject,
-        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
-        Gtk::ListView(cobject) {}
-    ~ListCategories();
+        const Glib::RefPtr<Gtk::Builder> &builder);
+    ~ListCategories() = default;
 
-    void init();
-    void populate_categories();
+    void sync() override;
 };
