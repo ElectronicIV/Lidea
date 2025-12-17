@@ -1,14 +1,17 @@
 #pragma once
 
 #include <gtkmm/box.h>
+#include <sigc++/scoped_connection.h>
 
 #include "ListButtonCategory/ListButtonCategory.hpp"
-#include "sigc++/scoped_connection.h"
+#include "Button.hpp"
 
 class OverlayMain : public Gtk::Box{
 private:
     Glib::RefPtr<Gtk::Box> box_left;
     ListButtonCategory *list_button_category;
+    Button *_button_quit;
+    Button *_button_search;
     sigc::scoped_connection ui_animation_conn;
 
     bool is_animating = false;

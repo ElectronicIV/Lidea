@@ -13,15 +13,15 @@ StackCategories *STACK_CATEGORIES;
 void OverlayMain::init() {
     box_left = Builder::get_object<Gtk::Box>("box_left");
 
-    Glib::RefPtr<Gtk::Button> button_quit = Builder::get_object<Gtk::Button>("button_quit");
-    button_quit->signal_clicked().connect(
+    _button_quit = Builder::get_derived<Button>(
+        "button_quit",
         []() {
             WINDOW->close();
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_search = Builder::get_object<Gtk::Button>("button_search");
-    button_search->signal_clicked().connect(
+    _button_search = Builder::get_derived<Button>(
+        "button_search",
         []() {
             STACK_CATEGORIES->set_visible_child("stack_page_search");
         }

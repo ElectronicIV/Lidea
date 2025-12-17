@@ -10,6 +10,9 @@
 class StackSystem : public Gtk::Stack {
 private:
     ListCategories *list_categories;
+    Button *_button_system;
+    Button *_button_system_profiles;
+    Button *_button_system_categories;
 public:
     StackSystem(
         BaseObjectType *cobject,

@@ -4,11 +4,14 @@
 #include <gtkmm/stack.h>
 
 #include "DB/Schema.hpp"
+#include "Button.hpp"
 
 class StackCategories : public Gtk::Stack {
 private:
     sigc::scoped_connection _update_connection;
     sigc::scoped_connection _sync_connection;
+
+    Button *_button_system_profiles_path_update;
 
     void add_category_page(const Category &data);
 public:

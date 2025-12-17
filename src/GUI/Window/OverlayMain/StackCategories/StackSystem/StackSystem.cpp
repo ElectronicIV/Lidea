@@ -11,22 +11,22 @@
  *
  */
 void StackSystem::init() {
-    Glib::RefPtr<Gtk::Button> button_system = Builder::get_object<Gtk::Button>("button_system");
-    button_system->signal_clicked().connect(
+    _button_system = Builder::get_derived<Button>(
+        "button_system",
         []() {
             STACK_CATEGORIES->set_visible_child("stack_page_system");
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles = Builder::get_object<Gtk::Button>("button_system_profiles");
-    button_system_profiles->signal_clicked().connect(
+    _button_system_profiles = Builder::get_derived<Button>(
+        "button_system_profiles",
         [this]() {
             set_visible_child("stack_page_system_profiles");
         }
     );
 
-    Glib::RefPtr<Gtk::Button> button_system_categories = Builder::get_object<Gtk::Button>("button_system_categories");
-    button_system_categories->signal_clicked().connect(
+    _button_system_categories = Builder::get_derived<Button>(
+        "button_system_categories",
         [this]() {
             set_visible_child("stack_page_system_categories");
         }

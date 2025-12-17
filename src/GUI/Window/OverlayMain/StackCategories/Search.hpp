@@ -13,11 +13,13 @@
 #include <gtkmm/window.h>
 #include <glibmm/dispatcher.h>
 
+#include "Button.hpp"
+
 class Search : public Gtk::Box {
 private:
     Glib::RefPtr<Gtk::Entry> entry_search;
-    Glib::RefPtr<Gtk::Button> button_play;
-    Glib::RefPtr<Gtk::Button> button_download;
+    Button *_button_play;
+    Button *_button_download;
     Glib::Dispatcher dispatcher;
     std::thread worker;
     std::vector<std::string> output;

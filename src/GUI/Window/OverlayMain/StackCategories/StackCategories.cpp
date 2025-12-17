@@ -68,9 +68,9 @@ void StackCategories::add_category_page(const Category &data) {
     scrolled_window->set_child(*list);
     list->init();
 
-    Glib::RefPtr<Gtk::Button> button_system_profiles_path_update = Builder::get_object<Gtk::Button>("button_system_profiles_path_update");
     Glib::RefPtr<Gtk::Entry> system_profiles_path = Builder::get_object<Gtk::Entry>("system_profiles_path");
-    button_system_profiles_path_update->signal_clicked().connect(
+    _button_system_profiles_path_update = Builder::get_derived<Button>(
+        "button_system_profiles_path_update",
         [list, system_profiles_path]() {
             const std::string path = system_profiles_path->get_text();
             list->populate_files(std::filesystem::absolute(path).string());
