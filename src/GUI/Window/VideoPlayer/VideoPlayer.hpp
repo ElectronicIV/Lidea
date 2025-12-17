@@ -12,12 +12,14 @@
 #include <utility>
 
 #include "PlaybackHandler.hpp"
+#include "sigc++/scoped_connection.h"
 
 class VideoPlayer {
 private:
-    sigc::connection slider_conn;
-    sigc::connection ui_refresh_conn;
-    sigc::connection timer;
+    sigc::scoped_connection click_timeout;
+    sigc::scoped_connection slider_conn;
+    sigc::scoped_connection ui_refresh_conn;
+    sigc::scoped_connection timer;
     std::pair<double, double> coord = {-1, -1};
     std::pair<double, double> coord_chk = {-1, -1};
 

@@ -37,7 +37,6 @@ private:
     std::unique_ptr<VideoTime> duration;
     std::unique_ptr<VideoTime> current;
 
-    sigc::connection ui_refresh_conn;
     sigc::signal<void()> _signal_state_changed;
 
     bool loop = false;

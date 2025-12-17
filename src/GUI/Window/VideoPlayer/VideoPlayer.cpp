@@ -84,12 +84,6 @@ void VideoPlayer::setup_actions() {
         Glib::RefPtr<Gtk::GestureClick> gesture = Gtk::GestureClick::create();
         gesture->signal_pressed().connect(
             [this](int n_press, double /*x*/, double /*y*/) {
-                static sigc::connection click_timeout;
-
-                // Cancel any pending timeout
-                if (click_timeout.connected())
-                    click_timeout.disconnect();
-
                 // Handle click after user stops spamming
                 click_timeout = Glib::signal_timeout().connect(
                     [this, n_press]() {
@@ -110,10 +104,6 @@ void VideoPlayer::setup_actions() {
         auto gesture = Gtk::GestureClick::create();
         gesture->signal_pressed().connect(
             [this](int /*n_press*/, double /*x*/, double /*y*/) {
-                // Cancel any pending timeout
-                if (timer.connected())
-                    timer.disconnect();
-
                 timer = Glib::signal_timeout().connect(
                     [this]() {
                         LOG_PRINT("click\n");
@@ -157,10 +147,6 @@ void VideoPlayer::setup_actions() {
         auto key = Gtk::EventControllerKey::create();
         key->signal_key_pressed().connect(
             [this](guint /*x*/, guint /*y*/, Gdk::ModifierType /*type*/) {
-                // Cancel any pending timeout
-                if (timer.connected())
-                    timer.disconnect();
-
                 timer = Glib::signal_timeout().connect(
                     [this]() {
                         hide_ui();
@@ -261,8 +247,6 @@ void VideoPlayer::setup_actions() {
  */
 VideoPlayer::~VideoPlayer() {
     stop();
-    if (ui_refresh_conn.connected())
-        ui_refresh_conn.disconnect();
     popover_menu.unparent();
 }
 /**

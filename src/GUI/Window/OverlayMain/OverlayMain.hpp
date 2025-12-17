@@ -3,12 +3,13 @@
 #include <gtkmm/box.h>
 
 #include "ListButtonCategory/ListButtonCategory.hpp"
+#include "sigc++/scoped_connection.h"
 
 class OverlayMain : public Gtk::Box{
 private:
     Glib::RefPtr<Gtk::Box> box_left;
     ListButtonCategory *list_button_category;
-    sigc::connection ui_animation_conn;
+    sigc::scoped_connection ui_animation_conn;
 
     bool is_animating = false;
     bool is_overlay_visible = true;
@@ -20,9 +21,7 @@ public:
         BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
         Gtk::Box(cobject) {};
-    ~OverlayMain() {
-        ui_animation_conn.disconnect();
-    }
+    ~OverlayMain() = default;
 
     void init();
     void ui_hide();
