@@ -15,9 +15,7 @@ void OverlayMain::init() {
 
     _button_quit = Builder::get_derived<Button>(
         "button_quit",
-        []() {
-            WINDOW->close();
-        }
+        SIGNAL_HUB.lock()->signal_quit().make_slot()
     );
 
     _button_search = Builder::get_derived<Button>(
