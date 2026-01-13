@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <utility>
 
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
@@ -21,8 +22,8 @@ namespace LBC {
     private:
         Category _category;
     public:
-        ListEntry(const Category& category):
-            _category(category) {}
+        ListEntry(Category category):
+            _category(std::move(category)) {}
 
         static Glib::RefPtr<ListEntry> create(const Category& category) {
             return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(category));
@@ -49,6 +50,7 @@ class ListButtonCategory : public Gtk::ListView {
 private:
     Glib::RefPtr<Gio::ListStore<LBC::ListEntry>> _store;
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
+    sigc::scoped_connection _sync_connection;
 
     static void signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row);
     static void on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
@@ -61,6 +63,6 @@ public:
     ~ListButtonCategory();
 
     void init();
-    void populate();
+    void sync();
 };
 

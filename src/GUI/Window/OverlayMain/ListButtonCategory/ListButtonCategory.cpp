@@ -59,7 +59,9 @@ void ListButtonCategory::init() {
     set_model(Gtk::NoSelection::create(_store));
     set_factory(_factory);
 
-    populate();
+    _sync_connection = SIGNAL_HUB.lock()->signal_sync_all().connect(
+        sigc::mem_fun(*this, &ListButtonCategory::sync)
+    );
 }
 
 /**
@@ -84,7 +86,7 @@ void ListButtonCategory::signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &en
  * @brief populate the category list with the entries
  *
  */
-void ListButtonCategory::populate() {
+void ListButtonCategory::sync() {
     _store->remove_all();
     for (const Category &cat : DB->get_all<Category>())
         _store->append(LBC::ListEntry::create(cat));

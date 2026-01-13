@@ -3,6 +3,7 @@
 
 #include "Globals.hpp"
 #include "Logger.hpp"
+#include "SignalHub.hpp"
 
 StackCategories *STACK_CATEGORIES;
 
@@ -27,11 +28,11 @@ void OverlayMain::init() {
 
     STACK_CATEGORIES = Builder::get_derived<StackCategories>("stack_categories");
     STACK_CATEGORIES->init();
-    STACK_CATEGORIES->sync();
 
     list_button_category = Builder::get_derived<ListButtonCategory>("list_button_categories");
     list_button_category->init();
-    list_button_category->populate();
+
+    SIGNAL_HUB.lock()->signal_sync_all().emit();
 
     // Key press handler
     Glib::RefPtr<Gtk::EventControllerKey> controller = Gtk::EventControllerKey::create();
