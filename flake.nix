@@ -1,15 +1,30 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
   };
 
   outputs = {
     self,
     nixpkgs,
+    pre-commit-hooks,
   }: let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
   in {
+    checks.${system}.pre-commit-check = pre-commit-hooks.lib.${system}.run {
+      src = ./.;
+      hooks = {
+        alejandra.enable = true;
+        cmake-format.enable = true;
+        clang-format = {
+          enable = true;
+          entry = "./format.sh";
+          files = "\\.(c|cpp|h|hpp)$";
+        };
+      };
+    };
+
     devShells.${system} = {
       default =
         pkgs.mkShell.override {
@@ -17,6 +32,7 @@
         } {
           inputsFrom = [self.packages.${system}.lidea];
           buildInputs = [pkgs.stdenv.cc.cc.lib];
+          inherit (self.checks.${system}.pre-commit-check) shellHook;
         };
     };
 
