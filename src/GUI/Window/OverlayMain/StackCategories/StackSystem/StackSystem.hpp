@@ -13,13 +13,17 @@ private:
     Button *_button_system;
     Button *_button_system_profiles;
     Button *_button_system_categories;
+
 public:
     StackSystem(
         BaseObjectType *cobject,
-        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
-        Gtk::Stack(cobject) {};
+        const Glib::RefPtr<Gtk::Builder> & /*builder*/
+    )
+        : Gtk::Stack(cobject) {};
     ~StackSystem() = default;
 
-    void init();
-    void add_category_page(const Category &c);
+    void
+    init();
+    void
+    add_category_page(const Category &c);
 };

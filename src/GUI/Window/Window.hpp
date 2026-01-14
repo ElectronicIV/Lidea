@@ -10,13 +10,20 @@ class Window : public Gtk::ApplicationWindow {
 private:
     std::shared_ptr<VideoPlayer> player;
 
-    bool on_close_request() override;
+    bool
+    on_close_request() override;
 
-    void setup_video_player_actions();
+    void
+    setup_video_player_actions();
+
 public:
-    Window(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builder>& /*builder*/):
-        Gtk::ApplicationWindow(cobject) {}
+    Window(
+        BaseObjectType *cobject,
+        const Glib::RefPtr<Gtk::Builder> & /*builder*/
+    )
+        : Gtk::ApplicationWindow(cobject) {}
     ~Window() = default;
 
-    void init();
+    void
+    init();
 };

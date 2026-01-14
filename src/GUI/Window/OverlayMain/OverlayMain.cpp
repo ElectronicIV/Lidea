@@ -11,20 +11,16 @@ StackCategories *STACK_CATEGORIES;
  * @brief init the overlay
  *
  */
-void OverlayMain::init() {
+void
+OverlayMain::init() {
     box_left = Builder::get_object<Gtk::Box>("box_left");
 
-    _button_quit = Builder::get_derived<Button>(
-        "button_quit",
-        SIGNAL_HUB.lock()->signal_quit().make_slot()
-    );
+    _button_quit =
+        Builder::get_derived<Button>("button_quit", SIGNAL_HUB.lock()->signal_quit().make_slot());
 
-    _button_search = Builder::get_derived<Button>(
-        "button_search",
-        []() {
-            STACK_CATEGORIES->set_visible_child("stack_page_search");
-        }
-    );
+    _button_search = Builder::get_derived<Button>("button_search", []() {
+        STACK_CATEGORIES->set_visible_child("stack_page_search");
+    });
 
     STACK_CATEGORIES = Builder::get_derived<StackCategories>("stack_categories");
     STACK_CATEGORIES->init();
@@ -56,7 +52,8 @@ void OverlayMain::init() {
  * @brief hide the ui beneath the overlay
  *
  */
-void OverlayMain::ui_full_hide() {
+void
+OverlayMain::ui_full_hide() {
     hide();
     set_opacity(0.0);
     box_left->set_margin_start(-box_left->get_width());
@@ -72,7 +69,8 @@ void OverlayMain::ui_full_hide() {
  * @brief show the ui without the overlay
  *
  */
-void OverlayMain::ui_full_show() {
+void
+OverlayMain::ui_full_show() {
     show();
     set_opacity(1.0);
     box_left->set_margin_start(0);
@@ -88,19 +86,19 @@ void OverlayMain::ui_full_show() {
  * @brief hide the overlay
  *
  */
-void OverlayMain::ui_hide() {
-    int step = 0;
+void
+OverlayMain::ui_hide() {
+    int step              = 0;
     const int total_steps = 30; // 0.5 seconds
 
     PLAYER.lock()->show_ui();
 
-    is_animating = true;
+    is_animating      = true;
     ui_animation_conn = Glib::signal_timeout().connect(
         [this, step]() mutable -> bool {
             double progress = static_cast<double>(step) / total_steps;
-            double ease = progress < 0.5
-                ? 4 * progress * progress * progress
-                : 1 - (std::pow((-2 * progress) + 2, 3) / 2);
+            double ease     = progress < 0.5 ? 4 * progress * progress * progress
+                                             : 1 - (std::pow((-2 * progress) + 2, 3) / 2);
 
             // slide box left
             box_left->set_margin_start(-ease * box_left->get_width());
@@ -121,34 +119,39 @@ void OverlayMain::ui_hide() {
             }
             return true;
         },
-        16); // 16ms = 60 FPS
+        16
+    ); // 16ms = 60 FPS
 }
 
 /**
  * @brief show the overlay
  *
  */
-void OverlayMain::ui_show() {
-    int step = 0;
+void
+OverlayMain::ui_show() {
+    int step              = 0;
     const int total_steps = 30; // 0.5 seconds
 
     // ui is hidden
     show();
 
-    is_animating = true;
+    is_animating      = true;
     ui_animation_conn = Glib::signal_timeout().connect(
         [this, step]() mutable -> bool {
             double progress = static_cast<double>(step) / total_steps;
-            double ease = progress < 0.5
-                ? 4 * progress * progress * progress
-                : 1 - (std::pow((-2 * progress) + 2, 3) / 2);
+            double ease     = progress < 0.5 ? 4 * progress * progress * progress
+                                             : 1 - (std::pow((-2 * progress) + 2, 3) / 2);
 
             // slide box right
             box_left->set_margin_start(-box_left->get_width() + (ease * box_left->get_width()));
             box_left->set_margin_end(box_left->get_width() - (ease * box_left->get_width()));
             // slide stack left
-            STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width() - (ease * STACK_CATEGORIES->get_width()));
-            STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width() + (ease * STACK_CATEGORIES->get_width()));
+            STACK_CATEGORIES->set_margin_start(
+                STACK_CATEGORIES->get_width() - (ease * STACK_CATEGORIES->get_width())
+            );
+            STACK_CATEGORIES->set_margin_end(
+                -STACK_CATEGORIES->get_width() + (ease * STACK_CATEGORIES->get_width())
+            );
             // video control fade out
             PLAYER.lock()->set_ui_opacity(1.0 - ease);
             // fade in
@@ -162,7 +165,8 @@ void OverlayMain::ui_show() {
             }
             return true;
         },
-        16); // 16ms = 60 FPS
+        16
+    ); // 16ms = 60 FPS
 }
 
 /**
@@ -170,7 +174,8 @@ void OverlayMain::ui_show() {
  *
  * @param uri uri to the media
  */
-void OverlayMain::play_media(const std::string& uri) {
+void
+OverlayMain::play_media(const std::string &uri) {
     LOG_INFO("Playing media: {}", uri);
     PLAYER.lock()->stop();
     if (!PLAYER.lock()->set_uri(uri)) {

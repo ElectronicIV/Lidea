@@ -74,20 +74,25 @@ struct Video {
  * @param path path to the db storage
  * @return auto storage created
  */
-inline auto initStorage(const std::string &path) {
-    return make_storage(path,
-        make_table("languages",
+inline auto
+initStorage(const std::string &path) {
+    return make_storage(
+        path,
+        make_table(
+            "languages",
             make_column("id", &Languages::id, primary_key().autoincrement()),
             make_column("name", &Languages::name)
         ),
-        make_table("categories",
+        make_table(
+            "categories",
             make_column("id", &Category::id, primary_key().autoincrement()),
             make_column("name", &Category::name),
             make_column("icon", &Category::icon),
             make_column("is_local", &Category::isLocal),
             make_column("uri", &Category::uri)
         ),
-        make_table("videos",
+        make_table(
+            "videos",
             make_column("id", &Video::id, primary_key().autoincrement()),
             make_column("name", &Video::name),
             make_column("description", &Video::description),
@@ -103,7 +108,8 @@ inline auto initStorage(const std::string &path) {
             make_column("duration", &Video::duration),
             make_column("preview", &Video::preview)
         ),
-        make_table("images",
+        make_table(
+            "images",
             make_column("id", &Image::id, primary_key().autoincrement()),
             make_column("name", &Image::name),
             make_column("description", &Image::description),
@@ -114,7 +120,8 @@ inline auto initStorage(const std::string &path) {
             make_column("date", &Image::date),
             make_column("view_count", &Image::view_count)
         ),
-        make_table("audio",
+        make_table(
+            "audio",
             make_column("id", &Audio::id, primary_key().autoincrement()),
             make_column("name", &Audio::name),
             make_column("description", &Audio::description),

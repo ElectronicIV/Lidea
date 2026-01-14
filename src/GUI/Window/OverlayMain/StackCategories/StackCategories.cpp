@@ -20,18 +20,20 @@ StackSystem *STACK_SYSTEM = nullptr;
 
 StackCategories::StackCategories(
     BaseObjectType *cobject,
-    const Glib::RefPtr<Gtk::Builder>& /*builder*/)
+    const Glib::RefPtr<Gtk::Builder> & /*builder*/
+)
     : Gtk::Stack(cobject) {
     // TODO: create update signal
-    // _update_connection = SIGNAL_HUB.lock()->signal_update_categories().connect(
+    // _update_connection =
+    // SIGNAL_HUB.lock()->signal_update_categories().connect(
     //     sigc::mem_fun(*this, &StackCategories::sync)
     // );
-    _sync_connection = SIGNAL_HUB.lock()->signal_sync_all().connect(
-        sigc::mem_fun(*this, &StackCategories::sync)
-    );
+    _sync_connection =
+        SIGNAL_HUB.lock()->signal_sync_all().connect(sigc::mem_fun(*this, &StackCategories::sync));
 }
 
-static void play_media_callback(const std::string& uri) {
+static void
+play_media_callback(const std::string &uri) {
     OVERLAY_MAIN->play_media(uri);
 }
 
@@ -39,7 +41,8 @@ static void play_media_callback(const std::string& uri) {
  * @brief init the stack system
  *
  */
-void StackCategories::init() {
+void
+StackCategories::init() {
     STACK_SYSTEM = Builder::get_derived<StackSystem>("stack_system");
     STACK_SYSTEM->init();
 
@@ -52,8 +55,9 @@ void StackCategories::init() {
  *
  * @param data new category to be added
  */
-void StackCategories::add_category_page(const Category &data) {
-    Gtk::Frame *frame = Gtk::make_managed<Gtk::Frame>(data.name);
+void
+StackCategories::add_category_page(const Category &data) {
+    Gtk::Frame *frame                 = Gtk::make_managed<Gtk::Frame>(data.name);
     Glib::RefPtr<Gtk::StackPage> page = add(*frame, std::format("stack_category_{}", data.id));
     LOG_INFO("Added category page: '{}'", data.name);
 
@@ -62,13 +66,16 @@ void StackCategories::add_category_page(const Category &data) {
     frame->set_child(*scrolled_window);
 
     ListFile *list = Gtk::make_managed<ListFile>(
-        [](const std::string& media) { OVERLAY_MAIN->play_media(media); },
+        [](const std::string &media) {
+            OVERLAY_MAIN->play_media(media);
+        },
         data
     );
     scrolled_window->set_child(*list);
     list->init();
 
-    Glib::RefPtr<Gtk::Entry> system_profiles_path = Builder::get_object<Gtk::Entry>("system_profiles_path");
+    Glib::RefPtr<Gtk::Entry> system_profiles_path =
+        Builder::get_object<Gtk::Entry>("system_profiles_path");
     _button_system_profiles_path_update = Builder::get_derived<Button>(
         "button_system_profiles_path_update",
         [list, system_profiles_path]() {
@@ -82,7 +89,8 @@ void StackCategories::add_category_page(const Category &data) {
  * @brief synchronize categories with database
  *
  */
-void StackCategories::sync() {
+void
+StackCategories::sync() {
     std::vector<Category> categories = DB->get_all<Category>();
 
     for (const Category &cat : categories) {

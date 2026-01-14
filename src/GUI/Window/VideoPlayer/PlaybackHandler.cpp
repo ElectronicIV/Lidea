@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <format>
-#include <glib.h>
 #include <glib-object.h>
+#include <glib.h>
 #include <gst/gstobject.h>
 #include <gst/pbutils/gstdiscoverer.h>
 #include <memory>
@@ -12,8 +12,7 @@
 
 #include "PlaybackHandler.hpp"
 
-static
-std::array<std::string, 10> list_YT_urls = {
+static std::array<std::string, 10> list_YT_urls = {
     "http://www.youtube.com/",
     "http://youtube.com/",
     "http://m.youtube.com/",
@@ -27,26 +26,33 @@ std::array<std::string, 10> list_YT_urls = {
 };
 
 /**
- * @brief Construct a new Playback Handler:: Playback Handler object
+ * @brief Construct a new Playback Handler:: Playback
+ * Handler object
  *
  * @param videoArea area where the video will appear
- * @param on_state_changed function to define how it reacts when changed
+ * @param on_state_changed function to define how it reacts
+ * when changed
  */
-PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const std::function<void()> &on_state_changed) {
+PlaybackHandler::PlaybackHandler(
+    Glib::RefPtr<Gtk::Picture> &videoArea,
+    const std::function<void()> &on_state_changed
+) {
     _signal_state_changed.connect(on_state_changed);
 
     GstElement *sink = gst_element_factory_make("gtk4paintablesink", "gtk_sink");
 
     playbin.reset(gst_element_factory_make("playbin", "player"));
 
-    // setup VideoTime instances for duration and current position
+    // setup VideoTime instances for duration and current
+    // position
     duration = std::make_unique<VideoTime>(&gst_element_query_duration, playbin.get());
     current  = std::make_unique<VideoTime>(&gst_element_query_position, playbin.get());
 
     // Set the video sink to the playbin
     g_object_set(playbin.get(), "video-sink", sink, NULL);
 
-    // Setup the paintable from the sink and set it to the videoArea
+    // Setup the paintable from the sink and set it to the
+    // videoArea
     GdkPaintable *tmp = nullptr;
     g_object_get(sink, "paintable", &tmp, NULL);
     LOG_ASSERT(tmp);
@@ -56,8 +62,8 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const st
     // Bus setup
     GstBus *bus = gst_element_get_bus(playbin.get());
     gst_bus_add_signal_watch(bus);
-    g_signal_connect(G_OBJECT(bus), "message::error",         G_CALLBACK(error_cb),         this);
-    g_signal_connect(G_OBJECT(bus), "message::eos",           G_CALLBACK(eos_cb),           this);
+    g_signal_connect(G_OBJECT(bus), "message::error", G_CALLBACK(error_cb), this);
+    g_signal_connect(G_OBJECT(bus), "message::eos", G_CALLBACK(eos_cb), this);
     g_signal_connect(G_OBJECT(bus), "message::state-changed", G_CALLBACK(state_changed_cb), this);
 }
 
@@ -68,26 +74,27 @@ PlaybackHandler::PlaybackHandler(Glib::RefPtr<Gtk::Picture> &videoArea, const st
  * @return true uri was set
  * @return false uri wasn't set
  */
-bool PlaybackHandler::set_uri(std::string uri) {
+bool
+PlaybackHandler::set_uri(std::string uri) {
     GError *err = nullptr;
     duration->invalidate();
     current->invalidate();
     {
-    std::shared_ptr<APIClient> api_client = API_CLIENT.lock();
-    if (!api_client)
-        return false;
+        std::shared_ptr<APIClient> api_client = API_CLIENT.lock();
+        if (!api_client)
+            return false;
 
-    std::optional<std::string> url = uri;
-    for (const std::string &yt_url : list_YT_urls)
-        if (uri.starts_with(yt_url)) {
-            url = api_client->getYtUrl(uri);
-            if (!url)
-                return false;
-            if (url->empty())
-                return false;
-            uri = *url;
-            break;
-        }
+        std::optional<std::string> url = uri;
+        for (const std::string &yt_url : list_YT_urls)
+            if (uri.starts_with(yt_url)) {
+                url = api_client->getYtUrl(uri);
+                if (!url)
+                    return false;
+                if (url->empty())
+                    return false;
+                uri = *url;
+                break;
+            }
     }
 
     disc.reset(gst_discoverer_new(5 * GST_SECOND, &err));
@@ -104,9 +111,9 @@ bool PlaybackHandler::set_uri(std::string uri) {
     }
 
     // Wait up to 1 second for async completion
-    GstState state2 = GST_STATE_NULL;
+    GstState state2  = GST_STATE_NULL;
     GstState pending = GST_STATE_NULL;
-    ret = gst_element_get_state(playbin.get(), &state2, &pending, GST_SECOND);
+    ret              = gst_element_get_state(playbin.get(), &state2, &pending, GST_SECOND);
 
     if (ret == GST_STATE_CHANGE_FAILURE) {
         LOG_ERROR("GStreamer failed to open URI {}", uri);
@@ -127,9 +134,10 @@ bool PlaybackHandler::set_uri(std::string uri) {
  * @param msg message to print
  * @param pbh playbackhandler
  */
-void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
+void
+PlaybackHandler::error_cb(GstBus * /*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
     GError *tmp1 = nullptr;
-    gchar *tmp2 = nullptr;
+    gchar *tmp2  = nullptr;
     gst_message_parse_error(msg, &tmp1, &tmp2);
 
     std::unique_ptr<GError *, decltype(&g_clear_error)> err(&tmp1, &g_clear_error);
@@ -139,19 +147,21 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
         "Playback error:\n"
         "\t- source :{}\n"
         "\t- message: {}\n",
-            GST_OBJECT_NAME(msg->src),
-            *err ? (*err)->message : "unknown");
+        GST_OBJECT_NAME(msg->src),
+        *err ? (*err)->message : "unknown"
+    );
 
     LOG_PRINT("\t- debug info:\n");
     std::vector<std::string> lines;
     std::istringstream stream(debug_info ? debug_info.get() : "none");
-    for (std::string line; std::getline(stream, line, '\n'); )
+    for (std::string line; std::getline(stream, line, '\n');)
         lines.push_back(line);
 
-    for (const std::string& line : lines)
+    for (const std::string &line : lines)
         LOG_PRINT("\t\t{}\n", line);
 
-    /* set pipeline to READY so elements can report and cleanup */
+    /* set pipeline to READY so elements can report and
+     * cleanup */
     gst_element_set_state(pbh->playbin.get(), GST_STATE_READY);
 }
 
@@ -162,9 +172,11 @@ void PlaybackHandler::error_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler
  * @param msg error message
  * @param pbh playback handler
  */
-void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage */*msg*/, PlaybackHandler *pbh) {
+void
+PlaybackHandler::eos_cb(GstBus * /*bus*/, GstMessage * /*msg*/, PlaybackHandler *pbh) {
     LOG_INFO("End-Of-Stream reached.");
-    if(GST_IS_DISCOVERER_VIDEO_INFO(pbh->get_stream_info()) && gst_discoverer_info_get_duration(pbh->get_info()) == 0) {
+    if (GST_IS_DISCOVERER_VIDEO_INFO(pbh->get_stream_info()) &&
+        gst_discoverer_info_get_duration(pbh->get_info()) == 0) {
         pbh->seek(static_cast<gint64>(0));
         gst_element_set_state(pbh->playbin.get(), GST_STATE_PLAYING);
         return;
@@ -184,7 +196,8 @@ void PlaybackHandler::eos_cb(GstBus */*bus*/, GstMessage */*msg*/, PlaybackHandl
  * @param msg error message
  * @param pbh playback handler
  */
-void PlaybackHandler::state_changed_cb(GstBus */*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
+void
+PlaybackHandler::state_changed_cb(GstBus * /*bus*/, GstMessage *msg, PlaybackHandler *pbh) {
     GstState old_state;
     GstState new_state;
     GstState pending_state;

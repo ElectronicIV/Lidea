@@ -3,10 +3,10 @@
 #include <gtkmm/box.h>
 #include <sigc++/scoped_connection.h>
 
-#include "ListButtonCategory/ListButtonCategory.hpp"
 #include "Button.hpp"
+#include "ListButtonCategory/ListButtonCategory.hpp"
 
-class OverlayMain : public Gtk::Box{
+class OverlayMain : public Gtk::Box {
 private:
     Glib::RefPtr<Gtk::Box> box_left;
     ListButtonCategory *list_button_category;
@@ -14,20 +14,28 @@ private:
     Button *_button_search;
     sigc::scoped_connection ui_animation_conn;
 
-    bool is_animating = false;
+    bool is_animating       = false;
     bool is_overlay_visible = true;
 
-    void ui_full_hide();
-    void ui_full_show();
+    void
+    ui_full_hide();
+    void
+    ui_full_show();
+
 public:
     OverlayMain(
         BaseObjectType *cobject,
-        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
-        Gtk::Box(cobject) {};
+        const Glib::RefPtr<Gtk::Builder> & /*builder*/
+    )
+        : Gtk::Box(cobject) {};
     ~OverlayMain() = default;
 
-    void init();
-    void ui_hide();
-    void ui_show();
-    void play_media(const std::string& uri);
+    void
+    init();
+    void
+    ui_hide();
+    void
+    ui_show();
+    void
+    play_media(const std::string &uri);
 };

@@ -11,9 +11,10 @@ Window *WINDOW;
  * @brief get all the elements from the builder
  *
  */
-void App::on_activate() {
-    Glib::RefPtr<Gtk::Settings> settings = Gtk::Settings::get_default();
-    settings->property_gtk_theme_name() = "Adwaita";
+void
+App::on_activate() {
+    Glib::RefPtr<Gtk::Settings> settings                   = Gtk::Settings::get_default();
+    settings->property_gtk_theme_name()                    = "Adwaita";
     settings->property_gtk_application_prefer_dark_theme() = true;
 
     _builder = utils::make_global<Builder>(BUILDER, "layout/builder.ui");

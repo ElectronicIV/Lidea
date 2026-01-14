@@ -10,7 +10,8 @@
  *
  * @return std::shared_ptr<APIClient> new client API
  */
-std::shared_ptr<APIClient> APIClient::create() {
+std::shared_ptr<APIClient>
+APIClient::create() {
     APIClient out;
     std::ifstream file("conf.json");
     if (!file.is_open()) {
@@ -24,8 +25,12 @@ std::shared_ptr<APIClient> APIClient::create() {
     }
     try {
         out.bearer = json["BEARER"];
-    } catch (const std::exception& e) {
-        LOG_ERROR("Failed to get BEARER token from configuration file: {}", e.what());
+    } catch (const std::exception &e) {
+        LOG_ERROR(
+            "Failed to get BEARER token from configuration "
+            "file: {}",
+            e.what()
+        );
         return nullptr;
     }
     return std::make_shared<APIClient>(out);
@@ -35,14 +40,15 @@ std::shared_ptr<APIClient> APIClient::create() {
  * @brief get the the info from a film based on a its name
  *
  * @param name name of the film
- * @return std::optional<nlohmann::json> info on the film (in json)
+ * @return std::optional<nlohmann::json> info on the film
+ * (in json)
  */
-std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &name) {
+std::optional<nlohmann::json>
+APIClient::searchFilmByName(const std::string &name) {
     const cpr::Url url(url_video + "/search/movie?query=" + name);
-    const cpr::Header header({
-        {"Authorization", "Bearer " + bearer},
-        {"Accept", "application/json"}
-    });
+    const cpr::Header header(
+        { { "Authorization", "Bearer " + bearer }, { "Accept", "application/json" } }
+    );
     cpr::Response response = cpr::Get(url, header);
 
     if (response.error) {
@@ -67,9 +73,11 @@ std::optional<nlohmann::json> APIClient::searchFilmByName(const std::string &nam
  *
  * @param name name of the music
  * @param author author of the music
- * @return std::optional<nlohmann::json> info on the music (in json)
+ * @return std::optional<nlohmann::json> info on the music
+ * (in json)
  */
-std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &name, const std::string &author) {
+std::optional<nlohmann::json>
+APIClient::searchMusicByName(const std::string &name, const std::string &author) {
     cpr::util::SecureString newName   = cpr::util::urlEncode(name);
     cpr::util::SecureString newAuthor = cpr::util::urlEncode(author);
     const cpr::Url url(std::format("{}/search.php?s={}&t={}", url_audio, newAuthor, newName));
@@ -96,7 +104,7 @@ std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &na
     nlohmann::json artist;
     try {
         artist = json["artists"][0];
-    } catch (const std::exception& e) {
+    } catch (const std::exception &e) {
         LOG_ERROR("JSON parse or validation error: {}", e.what());
         return std::nullopt;
     }
@@ -111,15 +119,18 @@ std::optional<nlohmann::json> APIClient::searchMusicByName(const std::string &na
  * @brief get the yt-dlp link to a video based on its url
  *
  * @param url url to the video
- * @return std::optional<std::string> yt-dlp link of the video
+ * @return std::optional<std::string> yt-dlp link of the
+ * video
  */
-std::optional<std::string> APIClient::getYtUrl(const std::string &url) {
-    const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol=https]";
-    std::string cmd = std::format("yt-dlp -f '{}' -g '{}'", opts, url);
+std::optional<std::string>
+APIClient::getYtUrl(const std::string &url) {
+    const std::string_view opts = "best[ext=mp4][height<=1080][fps<=60][protocol="
+                                  "https]";
+    std::string cmd             = std::format("yt-dlp -f '{}' -g '{}'", opts, url);
     std::array<char, 4096> buffer{};
     std::string output;
 
-    std::unique_ptr<FILE, int(*)(FILE*)> pipe(popen(cmd.c_str(), "r"), pclose);
+    std::unique_ptr<FILE, int (*)(FILE *)> pipe(popen(cmd.c_str(), "r"), pclose);
     if (!pipe)
         return std::nullopt;
 

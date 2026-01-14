@@ -3,8 +3,8 @@
 #include <gtkmm/builder.h>
 #include <gtkmm/stack.h>
 
-#include "DB/Schema.hpp"
 #include "Button.hpp"
+#include "DB/Schema.hpp"
 
 class StackCategories : public Gtk::Stack {
 private:
@@ -13,13 +13,18 @@ private:
 
     Button *_button_system_profiles_path_update;
 
-    void add_category_page(const Category &data);
+    void
+    add_category_page(const Category &data);
+
 public:
     StackCategories(
         BaseObjectType *cobject,
-        const Glib::RefPtr<Gtk::Builder>& /*builder*/);
+        const Glib::RefPtr<Gtk::Builder> & /*builder*/
+    );
     ~StackCategories() = default;
 
-    static void init();
-    void sync();
+    static void
+    init();
+    void
+    sync();
 };

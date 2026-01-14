@@ -7,12 +7,13 @@
 #include "Video.hpp"
 
 class Database {
-    public:
-        Database(const std::filesystem::path &filename);
-        ~Database() = default;
-        DbAudio audio;
-        DbImage image;
-        DbVideo video;
+public:
+    Database(const std::filesystem::path &filename);
+    ~Database() = default;
+    DbAudio audio;
+    DbImage image;
+    DbVideo video;
 };
 
-Database create_db();
+Database
+create_db();

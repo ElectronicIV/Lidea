@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <utility>
 
+#include <giomm/liststore.h>
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
 #include <gtkmm/button.h>
@@ -10,7 +11,6 @@
 #include <gtkmm/image.h>
 #include <gtkmm/label.h>
 #include <gtkmm/listview.h>
-#include <giomm/liststore.h>
 #include <gtkmm/signallistitemfactory.h>
 
 #include "DB/Schema.hpp"
@@ -18,31 +18,37 @@
 // LIST_BUTTON_CATEGORIES
 namespace LBC {
 
-    class ListEntry : public Glib::Object {
-    private:
-        Category _category;
-    public:
-        ListEntry(Category category):
-            _category(std::move(category)) {}
+class ListEntry : public Glib::Object {
+private:
+    Category _category;
 
-        static Glib::RefPtr<ListEntry> create(const Category& category) {
-            return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(category));
-        }
+public:
+    ListEntry(Category category)
+        : _category(std::move(category)) {}
 
-        const Category &get_category() const { return _category; }
-    };
+    static Glib::RefPtr<ListEntry>
+    create(const Category &category) {
+        return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(category));
+    }
 
-    class ListRow : public Gtk::Button {
-    public:
-        size_t index;
-        Gtk::Box box;
-        Gtk::Image icon;
-        Gtk::Label name;
+    const Category &
+    get_category() const {
+        return _category;
+    }
+};
 
-        ListRow();
+class ListRow : public Gtk::Button {
+public:
+    size_t index;
+    Gtk::Box box;
+    Gtk::Image icon;
+    Gtk::Label name;
 
-        void on_clicked() override;
-    };
+    ListRow();
+
+    void
+    on_clicked() override;
+};
 
 } // namespace LBC
 
@@ -52,17 +58,21 @@ private:
     Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
     sigc::scoped_connection _sync_connection;
 
-    static void signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row);
-    static void on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
+    static void
+    signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row);
+    static void
+    on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
+
 public:
     ListButtonCategory(
         BaseObjectType *cobject,
-        const Glib::RefPtr<Gtk::Builder>& /*builder*/) :
-        Gtk::ListView(cobject)
-    {}
+        const Glib::RefPtr<Gtk::Builder> & /*builder*/
+    )
+        : Gtk::ListView(cobject) {}
     ~ListButtonCategory();
 
-    void init();
-    void sync();
+    void
+    init();
+    void
+    sync();
 };
-

@@ -19,7 +19,8 @@ using namespace sqlite_orm;
  * @param writer person who wrote the audio
  * @return std::optional<Audio> audio that was created
  */
-std::optional<Audio> DbAudio::CreateAudio(const std::string &newAudioUri, const std::string& writer) {
+std::optional<Audio>
+DbAudio::CreateAudio(const std::string &newAudioUri, const std::string &writer) {
     size_t pos = newAudioUri.find_last_of('/');
     size_t ext = newAudioUri.find(".mp3");
     std::string newAudio;
@@ -43,22 +44,10 @@ std::optional<Audio> DbAudio::CreateAudio(const std::string &newAudioUri, const 
         return std::nullopt;
     }
 
-    std::string description =  data->value("strBiographyEN", "");
+    std::string description  = data->value("strBiographyEN", "");
     std::string release_date = data->value("intYearReleased", "");
-    Audio newAud = {
-        1,
-        newAudio,
-        description,
-        newAudioUri,
-        true,
-        0,
-        false,
-        release_date,
-        0,
-        "en",
-        "action",
-        ""
-    };
+    Audio newAud             = { 1,     newAudio,     description, newAudioUri, true,     0,
+                                 false, release_date, 0,           "en",        "action", "" };
 
     int count = DB->count<Audio>(where(c(&Audio::name) == newAud.name));
     if (count == 0)

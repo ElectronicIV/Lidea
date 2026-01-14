@@ -5,8 +5,8 @@
 
 #include "Logger.hpp"
 
-#include "database.hpp"
 #include "Schema.hpp"
+#include "database.hpp"
 
 using namespace sqlite_orm;
 
@@ -17,20 +17,19 @@ std::unique_ptr<decltype(initStorage(""))> DB; // NOLINT(readability-identifier-
  *
  * @return Database databse object
  */
-Database create_db() {
+Database
+create_db() {
     Database database("app.db");
     if (DB->count<Category>() == 0) {
         char *home_path = std::getenv("HOME");
         if (home_path == nullptr)
             LOG_ERROR("Could not get HOME environment variable");
         else {
-            Category cat = Category{
-                0,
-                "Movies",
-                "video-x-generic",
-                true,
-                std::format("file://{}/Videos", home_path)
-            };
+            Category cat = Category{ 0,
+                                     "Movies",
+                                     "video-x-generic",
+                                     true,
+                                     std::format("file://{}/Videos", home_path) };
             DB->insert<Category>(cat);
         }
     }

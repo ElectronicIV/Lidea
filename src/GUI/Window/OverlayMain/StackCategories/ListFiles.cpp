@@ -34,20 +34,22 @@ LC::ListRow::ListRow() {
  * @brief init the list of files
  *
  */
-void ListFile::init() {
-    _store = Gio::ListStore<LC::ListEntry>::create();
+void
+ListFile::init() {
+    _store   = Gio::ListStore<LC::ListEntry>::create();
     _factory = Gtk::SignalListItemFactory::create();
 
     // Setup widget creation
-    _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem>& item) {
+    _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem> &item) {
         LC::ListRow *row = Gtk::make_managed<LC::ListRow>();
         item->set_child(*row);
     });
 
     // Bind data
-    _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem>& item) {
-        Glib::RefPtr<LC::ListEntry> entry = std::dynamic_pointer_cast<LC::ListEntry>(item->get_item());
-        LC::ListRow *row = dynamic_cast<LC::ListRow*>(item->get_child());
+    _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem> &item) {
+        Glib::RefPtr<LC::ListEntry> entry =
+            std::dynamic_pointer_cast<LC::ListEntry>(item->get_item());
+        LC::ListRow *row = dynamic_cast<LC::ListRow *>(item->get_child());
         signal_bind_data(entry, row);
     });
 
@@ -70,8 +72,8 @@ ListFile::~ListFile() = default;
  * @param file_size file size
  * @return std::string printed file size
  */
-static
-std::string format_file_size(size_t file_size) {
+static std::string
+format_file_size(size_t file_size) {
     constexpr size_t KiB = 1024;
     constexpr size_t MiB = KiB * 1024;
     constexpr size_t GiB = MiB * 1024;
@@ -91,12 +93,11 @@ std::string format_file_size(size_t file_size) {
  * @param entry entry in the list
  * @param row row to be bound
  */
-void ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
-    row->signal_clicked().connect(
-        [this, entry]() {
-            _on_item_activated(entry->get_uri());
-        }
-    );
+void
+ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
+    row->signal_clicked().connect([this, entry]() {
+        _on_item_activated(entry->get_uri());
+    });
     row->title->set_text(entry->get_name());
     row->file_size->set_text(format_file_size(entry->get_file_size()));
 }
@@ -106,14 +107,15 @@ void ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::Li
  *
  * @param path file to be added
  */
-void ListFile::populate_files(const std::filesystem::path& path) {
+void
+ListFile::populate_files(const std::filesystem::path &path) {
     _store->remove_all();
     if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
         LOG_ERROR("Invalid path: {}", path.c_str());
         return;
     }
     std::filesystem::directory_iterator dir(path);
-    for (const std::filesystem::directory_entry& entry : dir)
+    for (const std::filesystem::directory_entry &entry : dir)
         if (entry.is_regular_file())
             _store->append(
                 LC::ListEntry::create(

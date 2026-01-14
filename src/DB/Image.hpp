@@ -3,9 +3,10 @@
 #include "Schema.hpp"
 
 class DbImage {
-    public:
-        DbImage() = default;
-        ~DbImage() = default;
+public:
+    DbImage()  = default;
+    ~DbImage() = default;
 
-        static std::optional<Image> CreateImage(const std::string& imgURI);
+    static std::optional<Image>
+    CreateImage(const std::string &imgURI);
 };

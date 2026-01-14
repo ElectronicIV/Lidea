@@ -5,9 +5,10 @@
 #include "DB/Schema.hpp"
 
 class DbVideo {
-    public:
-        DbVideo() = default;
-        ~DbVideo() = default;
+public:
+    DbVideo()  = default;
+    ~DbVideo() = default;
 
-        static std::optional<Video> InsertVideoFromName(std::string &newVideoURI);
+    static std::optional<Video>
+    InsertVideoFromName(std::string &newVideoURI);
 };
