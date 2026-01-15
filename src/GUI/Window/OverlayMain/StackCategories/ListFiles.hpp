@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <functional>
 #include <utility>
 
 #include <giomm/liststore.h>
@@ -13,26 +14,27 @@
 #include <gtkmm/listview.h>
 #include <gtkmm/signallistitemfactory.h>
 
+#include "A_ListView.hpp"
 #include "DB/Schema.hpp"
 
 // LIST_CATEGORIES
 namespace LC {
 
-class ListEntry : public Glib::Object {
+class ListData : public A_ListData {
 private:
     Glib::ustring _name;
     std::string _uri;
     size_t _file_size;
 
 public:
-    ListEntry(Glib::ustring name, std::string uri, size_t file_size = 0)
+    ListData(Glib::ustring name, std::string uri, size_t file_size = 0)
         : _name(std::move(name))
         , _uri(std::move(uri))
         , _file_size(file_size) {}
 
-    static Glib::RefPtr<ListEntry>
+    static Glib::RefPtr<ListData>
     create(const Glib::ustring &name, const std::string &file_path, size_t file_size = 0) {
-        return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(name, file_path, file_size));
+        return Glib::make_refptr_for_instance<ListData>(new ListData(name, file_path, file_size));
     }
 
     Glib::ustring
@@ -49,45 +51,44 @@ public:
     }
 };
 
-class ListRow : public Gtk::Button {
+class ListRow : public A_ListRow<ListData> {
 public:
-    Gtk::Box *box;
-    Gtk::Image *viewed_check;
-    Gtk::Label *title;
-    Gtk::Label *file_size;
+    Gtk::Image viewed_check;
+    Gtk::Label title;
+    Gtk::Label file_size;
 
     ListRow();
+
+    void
+    bind_data(const Glib::RefPtr<ListData> &item) override;
 };
 
 } // namespace LC
 
-class ListFile : public Gtk::ListView {
+class ListFile : public A_ListView<LC::ListData, LC::ListRow> {
 private:
-    Glib::RefPtr<Gio::ListStore<LC::ListEntry>> _store;
-    Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
     std::function<void(const std::string &)> _on_item_activated;
     Category _category;
+    std::filesystem::path _path;
 
     void
-    signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row);
+    init();
 
 public:
-    ListFile(const std::function<void(const std::string &)> &on_item_activated, Category category)
-        : _on_item_activated(on_item_activated)
-        , _category(std::move(category)) {}
+    ListFile(const std::function<void(const std::string &)> &on_item_activated, Category category);
     ListFile(
         BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder> & /*builder*/,
         const std::function<void(const std::string &)> &on_item_activated,
         Category category
-    )
-        : Gtk::ListView(cobject)
-        , _on_item_activated(on_item_activated)
-        , _category(std::move(category)) {}
-    ~ListFile();
+    );
+    ~ListFile() = default;
 
     void
-    init();
+    sync() override;
+    void
+    on_activate_item(guint position) override;
+
     void
     populate_files(const std::filesystem::path &path);
 };

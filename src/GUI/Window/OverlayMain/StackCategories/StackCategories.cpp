@@ -72,7 +72,6 @@ StackCategories::add_category_page(const Category &data) {
         data
     );
     scrolled_window->set_child(*list);
-    list->init();
 
     Glib::RefPtr<Gtk::Entry> system_profiles_path =
         Builder::get_object<Gtk::Entry>("system_profiles_path");

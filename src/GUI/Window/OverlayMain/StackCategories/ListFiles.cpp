@@ -10,63 +10,6 @@
 #include "ListFiles.hpp"
 
 /**
- * @brief Construct a new LC::ListRow::ListRow object
- *
- */
-LC::ListRow::ListRow() {
-    box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
-    set_child(*box);
-
-    viewed_check = Gtk::make_managed<Gtk::Image>();
-    viewed_check->set_from_icon_name("checkbox-symbolic");
-    box->append(*viewed_check);
-
-    title = Gtk::make_managed<Gtk::Label>();
-    box->append(*title);
-
-    file_size = Gtk::make_managed<Gtk::Label>();
-    file_size->set_hexpand(true);
-    file_size->set_halign(Gtk::Align::END);
-    box->append(*file_size);
-}
-
-/**
- * @brief init the list of files
- *
- */
-void
-ListFile::init() {
-    _store   = Gio::ListStore<LC::ListEntry>::create();
-    _factory = Gtk::SignalListItemFactory::create();
-
-    // Setup widget creation
-    _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem> &item) {
-        LC::ListRow *row = Gtk::make_managed<LC::ListRow>();
-        item->set_child(*row);
-    });
-
-    // Bind data
-    _factory->signal_bind().connect([this](const Glib::RefPtr<Gtk::ListItem> &item) {
-        Glib::RefPtr<LC::ListEntry> entry =
-            std::dynamic_pointer_cast<LC::ListEntry>(item->get_item());
-        LC::ListRow *row = dynamic_cast<LC::ListRow *>(item->get_child());
-        signal_bind_data(entry, row);
-    });
-
-    set_model(Gtk::NoSelection::create(_store));
-    set_factory(_factory);
-
-    const size_t uri_header_size = sizeof("file://") - 1;
-    populate_files(_category.uri.substr(uri_header_size));
-}
-
-/**
- * @brief Destroy the List File:: List File object
- *
- */
-ListFile::~ListFile() = default;
-
-/**
  * @brief format the file size based on "size"
  *
  * @param file_size file size
@@ -87,38 +30,82 @@ format_file_size(size_t file_size) {
     return std::format("{:.2f} GB", file_size / static_cast<double>(GiB));
 }
 
-/**
- * @brief bind an entry in the list to a row
- *
- * @param entry entry in the list
- * @param row row to be bound
- */
-void
-ListFile::signal_bind_data(const Glib::RefPtr<LC::ListEntry> &entry, LC::ListRow *row) {
-    row->signal_clicked().connect([this, entry]() {
-        _on_item_activated(entry->get_uri());
-    });
-    row->title->set_text(entry->get_name());
-    row->file_size->set_text(format_file_size(entry->get_file_size()));
+namespace LC {
+
+ListRow::ListRow() {
+    set_spacing(10);
+
+    viewed_check.set_from_icon_name("checkbox-symbolic");
+    append(viewed_check);
+
+    append(title);
+
+    file_size.set_hexpand(true);
+    file_size.set_halign(Gtk::Align::END);
+    append(file_size);
 }
 
-/**
- * @brief add a file to the list
- *
- * @param path file to be added
- */
+void
+ListRow::bind_data(const Glib::RefPtr<LC::ListData> &item) {
+    title.set_text(item->get_name());
+    file_size.set_text(format_file_size(item->get_file_size()));
+}
+
+} // namespace LC
+
+ListFile::ListFile(
+    const std::function<void(const std::string &)> &on_item_activated,
+    Category category
+)
+    : _on_item_activated(on_item_activated)
+    , _category(std::move(category)) {
+    init();
+}
+
+ListFile::ListFile(
+    BaseObjectType *cobject,
+    const Glib::RefPtr<Gtk::Builder> &builder,
+    const std::function<void(const std::string &)> &on_item_activated,
+    Category category
+)
+    : A_ListView<LC::ListData, LC::ListRow>(cobject, builder)
+    , _on_item_activated(on_item_activated)
+    , _category(std::move(category)) {
+    init();
+}
+
+void
+ListFile::init() {
+    constexpr size_t uri_header_size = sizeof("file://") - 1;
+    populate_files(_category.uri.substr(uri_header_size));
+}
+
+void
+ListFile::on_activate_item(guint position) {
+    auto data = std::dynamic_pointer_cast<LC::ListData>(_store->get_item(position));
+    LOG_DEBUG("Activated file ({}) {}: {}", position, data->get_uri(), data->get_name());
+    _on_item_activated(data->get_uri());
+}
+
 void
 ListFile::populate_files(const std::filesystem::path &path) {
+    _path = path;
+    sync();
+}
+
+void
+ListFile::sync() {
     _store->remove_all();
-    if (!std::filesystem::exists(path) || !std::filesystem::is_directory(path)) {
-        LOG_ERROR("Invalid path: {}", path.c_str());
+    if (!std::filesystem::exists(_path) || !std::filesystem::is_directory(_path)) {
+        LOG_ERROR("Invalid path: {}", _path.c_str());
         return;
     }
-    std::filesystem::directory_iterator dir(path);
+    LOG_DEBUG("Populating files from path: {}", _path.c_str());
+    std::filesystem::directory_iterator dir(_path);
     for (const std::filesystem::directory_entry &entry : dir)
         if (entry.is_regular_file())
             _store->append(
-                LC::ListEntry::create(
+                LC::ListData::create(
                     entry.path().filename().string(),
                     "file://" + entry.path().string(),
                     std::filesystem::file_size(entry.path())
