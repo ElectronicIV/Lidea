@@ -30,19 +30,8 @@ template <typename T_Data, typename T_Row>
 class A_ListView : public Gtk::ListView {
     static_assert(std::is_base_of_v<A_ListData, T_Data>, "T_Data must derive from A_ListData");
     static_assert(std::is_base_of_v<A_ListRow<T_Data>, T_Row>, "T_Row must derive from A_ListRow");
-protected:
-    Glib::RefPtr<Gio::ListStore<T_Data>> _store;
-    Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
-    sigc::scoped_connection _sync_connection;
-
-    virtual void on_activate_item(guint position) = 0;
-    void clear() {
-        _store->remove_all();
-    }
-public:
-    A_ListView(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builder> &/*builder*/) :
-        Gtk::ListView(cobject)
-    {
+private:
+    void init() {
         _store = Gio::ListStore<T_Data>::create();
         _factory = Gtk::SignalListItemFactory::create();
 
@@ -72,6 +61,25 @@ public:
             sigc::mem_fun(*this, &A_ListView::sync)
         );
     }
+protected:
+    Glib::RefPtr<Gio::ListStore<T_Data>> _store;
+    Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
+    sigc::scoped_connection _sync_connection;
+
+    virtual void on_activate_item(guint position) = 0;
+    void clear() {
+        _store->remove_all();
+    }
+public:
+    A_ListView() {
+        init();
+    }
+    A_ListView(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builder> &/*builder*/) :
+        Gtk::ListView(cobject)
+    {
+        init();
+    }
+
     virtual ~A_ListView() = default;
     virtual void sync() = 0;
 };
