@@ -3,32 +3,30 @@
 #include <cstddef>
 #include <utility>
 
-#include <giomm/liststore.h>
 #include <gtkmm/box.h>
 #include <gtkmm/builder.h>
 #include <gtkmm/button.h>
 #include <gtkmm/entry.h>
 #include <gtkmm/image.h>
 #include <gtkmm/label.h>
-#include <gtkmm/listview.h>
-#include <gtkmm/signallistitemfactory.h>
 
+#include "A_ListView.hpp"
 #include "DB/Schema.hpp"
 
 // LIST_BUTTON_CATEGORIES
 namespace LBC {
 
-class ListEntry : public Glib::Object {
+class ListData : public A_ListData {
 private:
     Category _category;
 
 public:
-    ListEntry(Category category)
+    ListData(Category category)
         : _category(std::move(category)) {}
 
-    static Glib::RefPtr<ListEntry>
+    static Glib::RefPtr<ListData>
     create(const Category &category) {
-        return Glib::make_refptr_for_instance<ListEntry>(new ListEntry(category));
+        return Glib::make_refptr_for_instance<ListData>(new ListData(category));
     }
 
     const Category &
@@ -37,42 +35,38 @@ public:
     }
 };
 
-class ListRow : public Gtk::Button {
+class ListRow : public A_ListRow<ListData> {
 public:
     size_t index;
-    Gtk::Box box;
+
     Gtk::Image icon;
     Gtk::Label name;
 
     ListRow();
 
     void
-    on_clicked() override;
+    bind_data(const Glib::RefPtr<ListData> &item) override;
 };
 
 } // namespace LBC
 
-class ListButtonCategory : public Gtk::ListView {
+class ListButtonCategory : public A_ListView<LBC::ListData, LBC::ListRow> {
 private:
-    Glib::RefPtr<Gio::ListStore<LBC::ListEntry>> _store;
-    Glib::RefPtr<Gtk::SignalListItemFactory> _factory;
-    sigc::scoped_connection _sync_connection;
-
     static void
-    signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row);
+    signal_bind_data(const Glib::RefPtr<LBC::ListData> &entry, LBC::ListRow *row);
     static void
     on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
+
+    void
+    on_activate_item(guint position) override;
 
 public:
     ListButtonCategory(
         BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder> & /*builder*/
-    )
-        : Gtk::ListView(cobject) {}
-    ~ListButtonCategory();
+    );
+    ~ListButtonCategory() = default;
 
     void
-    init();
-    void
-    sync();
+    sync() override;
 };

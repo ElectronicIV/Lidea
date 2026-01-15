@@ -26,7 +26,6 @@ OverlayMain::init() {
     STACK_CATEGORIES->init();
 
     list_button_category = Builder::get_derived<ListButtonCategory>("list_button_categories");
-    list_button_category->init();
 
     SIGNAL_HUB.lock()->signal_sync_all().emit();
 

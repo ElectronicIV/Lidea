@@ -8,88 +8,48 @@
 #include "DB/Schema.hpp"
 #include "ListButtonCategory.hpp"
 
-/**
- * @brief Construct a new LBC::ListRow::ListRow object
- *
- */
-LBC::ListRow::ListRow()
-    : box(Gtk::Orientation::HORIZONTAL, 8) {
-    set_child(box);
+namespace LBC {
+
+ListRow::ListRow() {
+    set_margin(8);
+    set_spacing(8);
 
     icon.set_from_icon_name("emblem-symbolic-link");
-    box.append(icon);
+    append(icon);
 
     name.set_text("Category Name");
-    box.append(name);
+    append(name);
 }
 
-/**
- * @brief action when it's clicked
- *
- */
 void
-LBC::ListRow::on_clicked() {
-    STACK_CATEGORIES->set_visible_child(std::format("stack_category_{}", index));
+ListRow::bind_data(const Glib::RefPtr<ListData> &item) {
+    index = item->get_category().id;
+    icon.set_from_icon_name(item->get_category().icon);
+    name.set_text(item->get_category().name);
 }
 
-/**
- * @brief init the category list as buttons
- *
- */
-void
-ListButtonCategory::init() {
-    _store   = Gio::ListStore<LBC::ListEntry>::create();
-    _factory = Gtk::SignalListItemFactory::create();
+} // namespace LBC
 
-    // Setup widget creation
-    _factory->signal_setup().connect([](const Glib::RefPtr<Gtk::ListItem> &item) {
-        LBC::ListRow *row = Gtk::make_managed<LBC::ListRow>();
-        item->set_child(*row);
-    });
-
-    // Bind data
-    _factory->signal_bind().connect([](const Glib::RefPtr<Gtk::ListItem> &item) {
-        Glib::RefPtr<LBC::ListEntry> entry =
-            std::dynamic_pointer_cast<LBC::ListEntry>(item->get_item());
-        LBC::ListRow *row = dynamic_cast<LBC::ListRow *>(item->get_child());
-        signal_bind_data(entry, row);
-    });
-
-    set_model(Gtk::NoSelection::create(_store));
-    set_factory(_factory);
-
-    _sync_connection = SIGNAL_HUB.lock()->signal_sync_all().connect(
-        sigc::mem_fun(*this, &ListButtonCategory::sync)
-    );
+ListButtonCategory::ListButtonCategory(
+    BaseObjectType *cobject,
+    const Glib::RefPtr<Gtk::Builder> &builder
+)
+    : A_ListView<LBC::ListData, LBC::ListRow>(cobject, builder) {
+    sync();
 }
 
-/**
- * @brief Destroy the List Button Category:: List Button
- * Category object
- *
- */
-ListButtonCategory::~ListButtonCategory() = default;
-
-/**
- * @brief bind a signal to a data
- *
- * @param entry category to be bound
- * @param row row that is bound with the category
- */
 void
-ListButtonCategory::signal_bind_data(const Glib::RefPtr<LBC::ListEntry> &entry, LBC::ListRow *row) {
-    row->index = entry->get_category().id;
-    row->icon.set_from_icon_name(entry->get_category().icon);
-    row->name.set_text(entry->get_category().name);
+ListButtonCategory::on_activate_item(guint position) {
+    auto data = std::dynamic_pointer_cast<LBC::ListData>(_store->get_item(position));
+    STACK_CATEGORIES->set_visible_child(std::format("stack_category_{}", data->get_category().id));
 }
 
 /**
  * @brief populate the category list with the entries
- *
  */
 void
 ListButtonCategory::sync() {
     _store->remove_all();
     for (const Category &cat : DB->get_all<Category>())
-        _store->append(LBC::ListEntry::create(cat));
+        _store->append(LBC::ListData::create(cat));
 }
