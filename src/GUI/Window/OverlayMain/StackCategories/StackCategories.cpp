@@ -3,6 +3,8 @@
 #include <gtkmm/frame.h>
 #include <gtkmm/scrolledwindow.h>
 
+#include <algorithm>
+
 #include "Globals.hpp"
 #include "Logger.hpp"
 
@@ -91,6 +93,24 @@ StackCategories::add_category_page(const Category &data) {
 void
 StackCategories::sync() {
     std::vector<Category> categories = DB->get_all<Category>();
+
+    // Remove deleted categories
+    std::vector<Gtk::Widget *> to_remove;
+    for (Gtk::Widget *child : get_children()) {
+        std::string name = child->get_name();
+        if (!name.starts_with("stack_category_"))
+            continue;
+        int cat_id = std::stoi(name.substr(sizeof("stack_category_") - 1));
+        auto itr   = std::ranges::find_if(categories, [cat_id](const Category &cat) {
+            return cat.id == cat_id;
+        });
+        if (itr == categories.end())
+            to_remove.push_back(child);
+    }
+    for (Gtk::Widget *child : to_remove) {
+        LOG_INFO("Removing category page: '{}'", child->get_name());
+        remove(*child);
+    }
 
     for (const Category &cat : categories) {
         const std::string name = std::format("stack_category_{}", cat.id);
