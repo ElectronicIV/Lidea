@@ -6,6 +6,7 @@
 #include <glibmm/dispatcher.h>
 #include <sigc++/sigc++.h>
 
+#include "Logger.hpp"
 #include "DB/Schema.hpp"
 
 // Use Glib::Dispatcher for thread-safe signal emission
@@ -23,7 +24,14 @@ private:
     MessageSignal _sync_one;
     ListSignal<Category> _update_categories;
 public:
-    SignalHub() = default;
+    SignalHub() {
+        _quit.connect_first([]() {LOG_INFO("signal_quit emitted");});
+        _sync_all.connect_first([]() {LOG_INFO("signal_sync_all emitted");});
+        _sync_one.connect_first([](std::string msg) {LOG_INFO("signal_sync_one emitted: {}", msg);});
+        _update_categories.connect_first([](const std::vector<Category> &categories) {
+            LOG_INFO("signal_update_categories emitted: {} categories", categories.size());
+        });
+    }
     ~SignalHub() = default;
 
     BasicSignal& signal_quit() { return _quit; }
