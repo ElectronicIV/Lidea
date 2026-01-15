@@ -67,8 +67,6 @@ private:
     Button *button_back;
     Button *button_apply;
 
-    static void
-    signal_bind_data(const Glib::RefPtr<LSC::ListData> &entry, LSC::ListRow *row);
     void
     on_activate_item(guint position) override;
 

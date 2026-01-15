@@ -53,8 +53,6 @@ public:
 class ListButtonCategory : public A_ListView<LBC::ListData, LBC::ListRow> {
 private:
     static void
-    signal_bind_data(const Glib::RefPtr<LBC::ListData> &entry, LBC::ListRow *row);
-    static void
     on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
 
     void
