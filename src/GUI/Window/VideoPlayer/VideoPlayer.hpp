@@ -6,6 +6,7 @@
 #include <giomm/menu.h>
 #include <giomm/simpleactiongroup.h>
 #include <gtkmm/box.h>
+#include <gtkmm/builder.h>
 #include <gtkmm/button.h>
 #include <gtkmm/label.h>
 #include <gtkmm/overlay.h>
@@ -18,7 +19,7 @@
 #include "PlaybackHandler.hpp"
 #include "sigc++/scoped_connection.h"
 
-class VideoPlayer {
+class VideoPlayer : public Gtk::Overlay {
 private:
     // actions
     Glib::RefPtr<Gio::SimpleActionGroup> action_group;
@@ -39,7 +40,6 @@ private:
     Glib::RefPtr<Gtk::Label> duration;
     Glib::RefPtr<Gtk::Button> btn_playback;
     Glib::RefPtr<Gio::Menu> menu;
-    Glib::RefPtr<Gtk::Overlay> overlay;
     Gtk::PopoverMenu popover_menu;
 
     static void
@@ -56,7 +56,10 @@ private:
     );
 
 public:
-    VideoPlayer();
+    VideoPlayer(
+        BaseObjectType *cobject,
+        const Glib::RefPtr<Gtk::Builder> & /*builder*/
+    );
     ~VideoPlayer();
 
     void

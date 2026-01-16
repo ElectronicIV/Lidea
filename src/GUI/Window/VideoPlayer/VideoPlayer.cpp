@@ -19,9 +19,8 @@
  * @brief Construct a new Video Player:: Video Player object
  *
  */
-VideoPlayer::VideoPlayer() {
-    overlay = Builder::get_object<Gtk::Overlay>("video_overlay");
-
+VideoPlayer::VideoPlayer(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builder> & /*builder*/)
+    : Gtk::Overlay(cobject) {
     // UI elements from BUILDER
     control_bar = Builder::get_object<Gtk::Box>("video_control_bar");
     hide_ui();
@@ -90,7 +89,7 @@ VideoPlayer::add_action(
 ) {
     Glib::RefPtr<Gtk::Shortcut> shortcut;
     action_group->add_action(name, callback);
-    overlay->insert_action_group(group, action_group);
+    insert_action_group(group, action_group);
     shortcut = Gtk::Shortcut::create(
         Gtk::ShortcutTrigger::parse_string(key),
         Gtk::NamedAction::create(std::format("{}.{}", group, name))
@@ -247,7 +246,7 @@ VideoPlayer::setup_actions() {
         }
     });
 
-    overlay->add_controller(controller);
+    add_controller(controller);
 }
 
 /**

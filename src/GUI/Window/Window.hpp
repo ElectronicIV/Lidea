@@ -4,12 +4,8 @@
 #include <gtkmm/applicationwindow.h>
 #include <gtkmm/builder.h>
 
-#include "VideoPlayer/VideoPlayer.hpp"
-
 class Window : public Gtk::ApplicationWindow {
 private:
-    std::shared_ptr<VideoPlayer> player;
-
     bool
     on_close_request() override;
 

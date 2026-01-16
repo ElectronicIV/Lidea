@@ -2,10 +2,10 @@
 
 #include "Globals.hpp"
 #include "Logger.hpp"
-#include "Utils.hpp"
+#include "VideoPlayer/VideoPlayer.hpp"
 
 OverlayMain *OVERLAY_MAIN;
-std::weak_ptr<VideoPlayer> PLAYER;
+VideoPlayer *PLAYER;
 
 /**
  * @brief init the main window
@@ -15,7 +15,7 @@ void
 Window::init() {
     SIGNAL_HUB.lock()->signal_quit().connect(sigc::mem_fun(*this, &Window::close));
 
-    player       = utils::make_global(PLAYER);
+    PLAYER       = Builder::get_derived<VideoPlayer>("video_overlay");
     OVERLAY_MAIN = Builder::get_derived<OverlayMain>("box_main");
     OVERLAY_MAIN->init();
 

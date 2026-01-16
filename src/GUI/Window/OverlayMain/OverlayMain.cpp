@@ -60,8 +60,8 @@ OverlayMain::ui_full_hide() {
     STACK_CATEGORIES->set_margin_start(STACK_CATEGORIES->get_width());
     STACK_CATEGORIES->set_margin_end(-STACK_CATEGORIES->get_width());
     is_overlay_visible = false;
-    PLAYER.lock()->show_ui();
-    PLAYER.lock()->set_ui_opacity(1.0);
+    PLAYER->show_ui();
+    PLAYER->set_ui_opacity(1.0);
 }
 
 /**
@@ -77,8 +77,8 @@ OverlayMain::ui_full_show() {
     STACK_CATEGORIES->set_margin_start(0);
     STACK_CATEGORIES->set_margin_end(0);
     is_overlay_visible = true;
-    PLAYER.lock()->hide_ui();
-    PLAYER.lock()->set_ui_opacity(0.0);
+    PLAYER->hide_ui();
+    PLAYER->set_ui_opacity(0.0);
 }
 
 /**
@@ -90,7 +90,7 @@ OverlayMain::ui_hide() {
     int step              = 0;
     const int total_steps = 30; // 0.5 seconds
 
-    PLAYER.lock()->show_ui();
+    PLAYER->show_ui();
 
     is_animating      = true;
     ui_animation_conn = Glib::signal_timeout().connect(
@@ -106,7 +106,7 @@ OverlayMain::ui_hide() {
             STACK_CATEGORIES->set_margin_start(ease * STACK_CATEGORIES->get_width());
             STACK_CATEGORIES->set_margin_end(-ease * STACK_CATEGORIES->get_width());
             // video control fade in
-            PLAYER.lock()->set_ui_opacity(ease);
+            PLAYER->set_ui_opacity(ease);
             // fade out
             set_opacity(1.0 - ease);
 
@@ -152,7 +152,7 @@ OverlayMain::ui_show() {
                 -STACK_CATEGORIES->get_width() + (ease * STACK_CATEGORIES->get_width())
             );
             // video control fade out
-            PLAYER.lock()->set_ui_opacity(1.0 - ease);
+            PLAYER->set_ui_opacity(1.0 - ease);
             // fade in
             set_opacity(ease);
 
@@ -176,11 +176,11 @@ OverlayMain::ui_show() {
 void
 OverlayMain::play_media(const std::string &uri) {
     LOG_INFO("Playing media: {}", uri);
-    PLAYER.lock()->stop();
-    if (!PLAYER.lock()->set_uri(uri)) {
+    PLAYER->stop();
+    if (!PLAYER->set_uri(uri)) {
         LOG_ERROR("Failed to set URI: {}", uri);
         return;
     }
-    PLAYER.lock()->play();
+    PLAYER->play();
     ui_hide();
 }
