@@ -201,31 +201,30 @@ VideoPlayer::setup_actions() {
 
     std::shared_ptr<App> app = APP.lock();
 
-    app->add_action("toggle_playback", [this]() {
+    action_group = Gio::SimpleActionGroup::create();
+    controller   = Gtk::ShortcutController::create();
+
+    add_action("media", "toggle_playback", "space", [this]() {
         show_ui();
         toggle_playback();
     });
-    app->set_accels_for_action("app.toggle_playback", { "space" });
 
-    app->add_action("stop", [this]() {
+    add_action("media", "stop", "s", [this]() {
         show_ui();
         stop();
     });
-    app->set_accels_for_action("app.stop", { "s" });
 
-    app->add_action("toggle_fullscreen", [this]() {
+    add_action("media", "toggle_fullscreen", "f", [this]() {
         show_ui();
         toggle_fullscreen();
     });
-    app->set_accels_for_action("app.toggle_fullscreen", { "f" });
 
-    app->add_action("loop", [this]() {
+    add_action("media", "loop", "l", [this]() {
         show_ui();
         playback_handler->toggle_loop();
     });
-    app->set_accels_for_action("app.loop", { "l" });
 
-    app->add_action("forward", [this]() {
+    add_action("media", "forward", "Right", [this]() {
         show_ui();
         if (!playback_handler->get_current().fetch())
             return;
@@ -233,9 +232,8 @@ VideoPlayer::setup_actions() {
         playback_handler->seek(current + (5 * GST_SECOND));
         slider->set_value(static_cast<gdouble>(current + (5 * GST_SECOND)) / GST_SECOND);
     });
-    app->set_accels_for_action("app.forward", { "Right" });
 
-    app->add_action("rewind", [this]() {
+    add_action("media", "rewind", "Left", [this]() {
         show_ui();
         if (!playback_handler->get_current().fetch())
             return;
@@ -248,7 +246,8 @@ VideoPlayer::setup_actions() {
             slider->set_value(static_cast<gdouble>(current - (5 * GST_SECOND)) / GST_SECOND);
         }
     });
-    app->set_accels_for_action("app.rewind", { "Left" });
+
+    overlay->add_controller(controller);
 }
 
 /**

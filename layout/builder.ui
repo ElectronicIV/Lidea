@@ -15,13 +15,13 @@
                 <property name="valign">end</property>
                 <child>
                   <object class="GtkButton" id="button_toggle_playback">
-                    <property name="action-name">app.toggle_playback</property>
+                    <property name="action-name">media.toggle_playback</property>
                     <property name="icon-name">media-playback-start</property>
                   </object>
                 </child>
                 <child>
                   <object class="GtkButton" id="button_stop">
-                    <property name="action-name">app.stop</property>
+                    <property name="action-name">media.stop</property>
                     <property name="icon-name">media-playback-stop</property>
                   </object>
                 </child>
@@ -41,7 +41,7 @@
                 </child>
                 <child>
                   <object class="GtkButton" id="button_fullscreen">
-                    <property name="action-name">app.toggle_fullscreen</property>
+                    <property name="action-name">media.toggle_fullscreen</property>
                     <property name="icon-name">view-fullscreen-symbolic</property>
                   </object>
                 </child>
