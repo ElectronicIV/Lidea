@@ -68,6 +68,9 @@ private:
     Button *button_apply;
 
     void
+    on_select_item(guint /*position*/) override {}
+
+    void
     on_activate_item(guint position) override;
 
 public:

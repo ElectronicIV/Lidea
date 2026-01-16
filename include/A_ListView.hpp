@@ -20,10 +20,13 @@ public:
 template<typename T_Data>
 class A_ListRow : public Gtk::Box {
     static_assert(std::is_base_of_v<A_ListData, T_Data>, "T_Data must derive from A_ListData");
+    template<typename, typename> friend class A_ListView;
+private:
+    sigc::scoped_connection _on_selected_connection;
 public:
     A_ListRow() : Gtk::Box(Gtk::Orientation::HORIZONTAL) {}
     virtual ~A_ListRow() = default;
-    virtual void bind_data(const Glib::RefPtr<T_Data> &/*entry*/) {}
+    virtual void bind_data(const Glib::RefPtr<T_Data> &/*entry*/) = 0;
 };
 
 template <typename T_Data, typename T_Row>
@@ -45,10 +48,17 @@ private:
 
         // Bind data
         _factory->signal_bind().connect(
-            [](const Glib::RefPtr<Gtk::ListItem> &item) {
+            [this](const Glib::RefPtr<Gtk::ListItem> &item) {
                 Glib::RefPtr<T_Data> entry = std::dynamic_pointer_cast<T_Data>(item->get_item());
                 T_Row *row = dynamic_cast<T_Row*>(item->get_child());
                 row->bind_data(entry);
+
+                row->_on_selected_connection = item->property_selected().signal_changed().connect(
+                    [this, item]() {
+                        if (item->get_selected())
+                            on_select_item(item->get_position());
+                    }
+                );
             }
         );
 
@@ -67,6 +77,7 @@ protected:
     sigc::scoped_connection _sync_connection;
 
     virtual void on_activate_item(guint position) = 0;
+    virtual void on_select_item(guint position)  = 0;
     void clear() {
         _store->remove_all();
     }

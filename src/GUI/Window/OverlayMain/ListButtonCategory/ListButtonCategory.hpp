@@ -56,6 +56,9 @@ private:
     on_bind_item(const Glib::RefPtr<Gtk::ListItem> &item);
 
     void
+    on_select_item(guint /*position*/) override {}
+
+    void
     on_activate_item(guint position) override;
 
 public:

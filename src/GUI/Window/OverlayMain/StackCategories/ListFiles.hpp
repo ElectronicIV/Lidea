@@ -86,6 +86,12 @@ public:
 
     void
     sync() override;
+
+    void
+    on_select_item(guint position) override {
+        LOG_DEBUG("Selected file at position {}", position);
+    }
+
     void
     on_activate_item(guint position) override;
 
