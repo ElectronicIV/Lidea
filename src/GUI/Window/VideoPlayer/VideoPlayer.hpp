@@ -1,41 +1,59 @@
 #pragma once
 
+#include <memory>
+#include <utility>
+
 #include <giomm/menu.h>
+#include <giomm/simpleactiongroup.h>
 #include <gtkmm/box.h>
 #include <gtkmm/button.h>
 #include <gtkmm/label.h>
+#include <gtkmm/overlay.h>
 #include <gtkmm/picture.h>
 #include <gtkmm/popovermenu.h>
 #include <gtkmm/scale.h>
-#include <memory>
+#include <gtkmm/shortcutcontroller.h>
 #include <sigc++/connection.h>
-#include <utility>
 
 #include "PlaybackHandler.hpp"
 #include "sigc++/scoped_connection.h"
 
 class VideoPlayer {
 private:
+    // actions
+    Glib::RefPtr<Gio::SimpleActionGroup> action_group;
+    Glib::RefPtr<Gtk::ShortcutController> controller;
+    // connections
     sigc::scoped_connection click_timeout;
     sigc::scoped_connection slider_conn;
     sigc::scoped_connection ui_refresh_conn;
     sigc::scoped_connection timer;
     std::pair<double, double> coord     = { -1, -1 };
     std::pair<double, double> coord_chk = { -1, -1 };
-
+    // Video playback handler
     std::unique_ptr<PlaybackHandler> playback_handler;
+    // UI elements
     Glib::RefPtr<Gtk::Picture> videoArea;
     Glib::RefPtr<Gtk::Box> control_bar;
     Glib::RefPtr<Gtk::Scale> slider;
     Glib::RefPtr<Gtk::Label> duration;
     Glib::RefPtr<Gtk::Button> btn_playback;
     Glib::RefPtr<Gio::Menu> menu;
+    Glib::RefPtr<Gtk::Overlay> overlay;
     Gtk::PopoverMenu popover_menu;
 
     static void
     toggle_fullscreen();
     void
     toggle_playback();
+
+    void
+    add_action(
+        const std::string &group,
+        const std::string &name,
+        const std::string &key,
+        const std::function<void()> &callback
+    );
 
 public:
     VideoPlayer();
