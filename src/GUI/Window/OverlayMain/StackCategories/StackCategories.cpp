@@ -108,7 +108,7 @@ StackCategories::sync() {
             to_remove.push_back(child);
     }
     for (Gtk::Widget *child : to_remove) {
-        LOG_INFO("Removing category page: '{}'", child->get_name().c_str());
+        LOG_INFO("Removing category page: '{}'", child->get_name());
         remove(*child);
     }
 

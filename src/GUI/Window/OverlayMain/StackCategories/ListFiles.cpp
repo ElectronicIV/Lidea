@@ -83,7 +83,7 @@ ListFile::init() {
 void
 ListFile::on_activate_item(guint position) {
     auto data = std::dynamic_pointer_cast<LC::ListData>(_store->get_item(position));
-    LOG_DEBUG("Activated file ({}) {}: {}", position, data->get_uri(), data->get_name().c_str());
+    LOG_DEBUG("Activated file ({}) {}: {}", position, data->get_uri(), data->get_name());
     _on_item_activated(data->get_uri());
 }
 
@@ -97,10 +97,10 @@ void
 ListFile::sync() {
     _store->remove_all();
     if (!std::filesystem::exists(_path) || !std::filesystem::is_directory(_path)) {
-        LOG_ERROR("Invalid path: {}", _path.c_str());
+        LOG_ERROR("Invalid path: {}", _path);
         return;
     }
-    LOG_DEBUG("Populating files from path: {}", _path.c_str());
+    LOG_DEBUG("Populating files from path: {}", _path);
     std::filesystem::directory_iterator dir(_path);
     for (const std::filesystem::directory_entry &entry : dir)
         if (entry.is_regular_file())

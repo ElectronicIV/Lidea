@@ -25,7 +25,7 @@ Search::init() {
         WINDOW->set_cursor(cursor);
 
         worker = std::thread([this]() {
-            std::string cmd = std::format("yt-dlp '{}'", entry_search->get_text().c_str());
+            std::string cmd = std::format("yt-dlp '{}'", entry_search->get_text());
             std::array<char, 4096> buffer{};
 
             std::unique_ptr<FILE, int (*)(FILE *)> pipe(popen(cmd.c_str(), "r"), pclose);

@@ -3,6 +3,9 @@
 #include <cstddef>
 #include <print>
 #include <string_view>
+#include <filesystem>
+
+#include <glibmm.h>
 
 #define RED    "\x1b[31m"
 #define ORANGE "\x1b[35m"
@@ -14,8 +17,8 @@
 #define _MTS(x) _STRINGIFY(x) // macro to string
 
 #define _LOG_BASE  __FILE_NAME__ ":" _MTS(__LINE__) " -> " RESET
-#define _LOG_INFO  CYAN   "[INFO] "  _LOG_BASE
-#define _LOG_WARN  YELLOW "[WARN] "  _LOG_BASE
+#define _LOG_INFO  CYAN   "[INFO]  " _LOG_BASE
+#define _LOG_WARN  YELLOW "[WARN]  " _LOG_BASE
 #define _LOG_ERROR RED    "[ERROR] " _LOG_BASE
 
 // \n needs to be added manually to format strings
@@ -33,7 +36,30 @@
     #define LOG_DEBUG(...)
 #endif
 
-#include <glibmm.h>
+// std::format support for guint and Glib::ustring
+template<>
+struct std::formatter<Glib::ustring> {
+    static constexpr auto parse(std::format_parse_context& ctx) {
+        return ctx.begin();
+    }
+
+    static auto format(const Glib::ustring& value, std::format_context& ctx)  {
+        return std::format_to(ctx.out(), "{}", value.raw());
+    }
+};
+
+// std::format support for std::filesystem::path
+template<>
+struct std::formatter<std::filesystem::path> {
+    static constexpr auto parse(std::format_parse_context& ctx) {
+        return ctx.begin();
+    }
+
+    static auto format(const std::filesystem::path& value, std::format_context& ctx)  {
+        return std::format_to(ctx.out(), "{}", value.string());
+    }
+};
+
 template<typename T>
 inline void log_assert(std::string_view file, size_t line, std::string_view ptr_name, Glib::RefPtr<T> ptr) {
     if (!ptr) {
