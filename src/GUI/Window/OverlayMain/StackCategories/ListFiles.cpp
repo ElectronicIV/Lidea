@@ -83,7 +83,7 @@ ListFile::init() {
 void
 ListFile::on_activate_item(guint position) {
     auto data = std::dynamic_pointer_cast<LC::ListData>(_store->get_item(position));
-    LOG_DEBUG("Activated file ({}) {}: {}", position, data->get_uri(), data->get_name());
+    LOG_DEBUG("Activated file ({}) {}: {}", position, data->get_uri(), data->get_name().c_str());
     _on_item_activated(data->get_uri());
 }
 
