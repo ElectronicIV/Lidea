@@ -19,8 +19,8 @@
       src = pkgs.fetchFromGitHub {
         owner = "llvm";
         repo = "llvm-project";
-        rev = "main";
-        sha256 = "3K4siXOX8+UgchI9zD4JJKOYD/Mg0TvpuzKY0ebLXKM=";
+        rev = "c30c2f4f3e4c6793c48ae53e0d22b0ab191f9602";
+        sha256 = "Sg6I4uHM6hjsJkbGewByVtSLKnJSnC9cTpvS/iYuLO0=";
         fetchSubmodules = false;
       };
 
