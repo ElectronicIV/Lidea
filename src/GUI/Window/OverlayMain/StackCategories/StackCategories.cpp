@@ -8,7 +8,7 @@
 #include "Globals.hpp"
 #include "Logger.hpp"
 
-#include "ListFiles.hpp"
+#include "CategoryPage/CategoryPage.hpp"
 #include "Search.hpp"
 #include "StackCategories.hpp"
 #include "StackSystem/StackSystem.hpp"
@@ -59,31 +59,23 @@ StackCategories::init() {
  */
 void
 StackCategories::add_category_page(const DB::Category &data) {
-    Gtk::Frame *frame                 = Gtk::make_managed<Gtk::Frame>(data.name);
-    Glib::RefPtr<Gtk::StackPage> page = add(*frame, std::format("stack_category_{}", data.id));
+    CategoryPage *category_page = Gtk::make_managed<CategoryPage>(data);
+    Glib::RefPtr<Gtk::StackPage> page =
+        add(*category_page, std::format("stack_category_{}", data.id));
     LOG_INFO("Added category page: '{}'", data.name);
 
-    Gtk::ScrolledWindow *scrolled_window = Gtk::make_managed<Gtk::ScrolledWindow>();
-    scrolled_window->set_vexpand(true);
-    frame->set_child(*scrolled_window);
+    // outdated code for updating system profiles path
+    // TODO: rework system profiles path update
 
-    ListFile *list = Gtk::make_managed<ListFile>(
-        [](const std::string &media) {
-            OVERLAY_MAIN->play_media(media);
-        },
-        data
-    );
-    scrolled_window->set_child(*list);
-
-    Glib::RefPtr<Gtk::Entry> system_profiles_path =
-        Builder::get_object<Gtk::Entry>("system_profiles_path");
-    _button_system_profiles_path_update = Builder::get_derived<Button>(
-        "button_system_profiles_path_update",
-        [list, system_profiles_path]() {
-            const std::string path = system_profiles_path->get_text();
-            list->populate_files(std::filesystem::absolute(path).string());
-        }
-    );
+    // Glib::RefPtr<Gtk::Entry> system_profiles_path =
+    //     Builder::get_object<Gtk::Entry>("system_profiles_path");
+    // _button_system_profiles_path_update = Builder::get_derived<Button>(
+    //     "button_system_profiles_path_update",
+    //     [list, system_profiles_path]() {
+    //         const std::string path = system_profiles_path->get_text();
+    //         list->populate_files(std::filesystem::absolute(path).string());
+    //     }
+    // );
 }
 
 /**
