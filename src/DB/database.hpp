@@ -11,10 +11,12 @@ namespace DB {
 class Database {
 private:
     Database(const std::filesystem::path &filename);
+
 public:
     ~Database() = default;
 
-    static Database create_db();
+    static Database
+    create_db();
 
     DbAudio audio;
     DbImage image;

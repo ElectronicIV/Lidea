@@ -4,13 +4,13 @@
 
 #include <gtkmm/builder.h>
 
-#include "GUI/App.hpp"
 #include "Builder.hpp" // IWYU pragma: export
-#include "GUI/Window/Window.hpp"
-#include "GUI/Window/VideoPlayer/VideoPlayer.hpp"
+#include "GUI/App.hpp"
 #include "GUI/Window/OverlayMain/OverlayMain.hpp"
 #include "GUI/Window/OverlayMain/StackCategories/StackCategories.hpp"
 #include "GUI/Window/OverlayMain/StackCategories/StackSystem/StackSystem.hpp"
+#include "GUI/Window/VideoPlayer/VideoPlayer.hpp"
+#include "GUI/Window/Window.hpp"
 #include "Request/Request.hpp"
 #include "SignalHub.hpp"
 

@@ -1,7 +1,7 @@
 #include <optional>
 
-#include "Image.hpp"
 #include "DB/Schema.hpp"
+#include "Image.hpp"
 
 using namespace sqlite_orm;
 
