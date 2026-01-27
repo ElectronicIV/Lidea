@@ -74,6 +74,8 @@
                 gst_all_1.gst-plugins-rs # for gtk4paintablesink
                 gst_all_1.gst-libav # ffmpeg support
                 gst_all_1.gst-vaapi # hardware acceleration
+                gst_all_1.gst-plugins-bad
+                gst_all_1.gst-plugins-ugly
               ];
             }
         ) {})
