@@ -2,12 +2,14 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
+    clang-format.url = "path:./clang-format";
   };
 
   outputs = {
     self,
     nixpkgs,
     pre-commit-hooks,
+    clang-format,
   }: let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
@@ -19,7 +21,7 @@
         cmake-format.enable = true;
         clang-format = {
           enable = true;
-          entry = "./format.sh";
+          entry = "${clang-format.packages.${system}.default}/bin/clang-format -i";
           files = "\\.(c|cpp|h|hpp)$";
         };
       };
@@ -32,6 +34,7 @@
         } {
           inputsFrom = [self.packages.${system}.lidea];
           buildInputs = [pkgs.stdenv.cc.cc.lib];
+          packages = [clang-format.packages.${system}.default];
           inherit (self.checks.${system}.pre-commit-check) shellHook;
         };
     };
