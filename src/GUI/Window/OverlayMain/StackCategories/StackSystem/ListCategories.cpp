@@ -25,7 +25,7 @@ ListRow::ListRow() {
     append(*icon_link);
 
     entry_name = Gtk::make_managed<Gtk::Entry>();
-    entry_name->set_text("Category Name");
+    entry_name->set_text("DB::Category Name");
     entry_name->signal_changed().connect(sigc::mem_fun(*this, &ListRow::update_category));
     append(*entry_name);
 
@@ -45,7 +45,7 @@ ListRow::ListRow() {
     button_delete = Gtk::make_managed<Gtk::Button>();
     button_delete->set_icon_name("edit-delete-symbolic");
     button_delete->signal_clicked().connect([this]() {
-        DB->remove<Category>(index);
+        DB::DB->remove<DB::Category>(index);
     });
     append(*button_delete);
 }
@@ -73,14 +73,14 @@ ListRow::update_category() const {
     else
         uri = "https://";
     uri += uri_content->get_text();
-    Category category = {
+    DB::Category category = {
         static_cast<int>(index),
         entry_name->get_text(),
         icon_link->get_icon_name(),
         (uri_header->get_selected() == 0),
         uri,
     };
-    DB->update<Category>(category);
+    DB::DB->update<DB::Category>(category);
 }
 
 /**
@@ -112,8 +112,8 @@ ListCategories::ListCategories(BaseObjectType *cobject, const Glib::RefPtr<Gtk::
     sync();
 
     button_add = Builder::get_derived<Button>("button_system_categories_add", [this]() {
-        Category new_category = { 1, "New Category", "file://", true, "file://" };
-        DB->insert<Category>(new_category);
+        DB::Category new_category = { 1, "New DB::Category", "file://", true, "file://" };
+        DB::DB->insert<DB::Category>(new_category);
         sync();
     });
 
@@ -122,7 +122,7 @@ ListCategories::ListCategories(BaseObjectType *cobject, const Glib::RefPtr<Gtk::
     });
 
     button_apply = Builder::get_derived<Button>("button_system_categories_apply", [this]() {
-        std::vector<Category> categories;
+        std::vector<DB::Category> categories;
         categories.reserve(_store->get_n_items());
         for (size_t i = 0; i < _store->get_n_items(); i++) {
             Glib::RefPtr<LSC::ListData> data = _store->get_item(i);
@@ -141,6 +141,6 @@ ListCategories::on_activate_item(guint /*position*/) {
 void
 ListCategories::sync() {
     _store->remove_all();
-    for (const Category &cat : DB->get_all<Category>())
+    for (const DB::Category &cat : DB::DB->get_all<DB::Category>())
         _store->append(LSC::ListData::create(cat));
 }

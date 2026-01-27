@@ -3,8 +3,6 @@
 #include <gtkmm/builder.h>
 #include <gtkmm/stack.h>
 
-#include "DB/Schema.hpp"
-
 #include "ListCategories.hpp"
 
 class StackSystem : public Gtk::Stack {
@@ -24,6 +22,4 @@ public:
 
     void
     init();
-    void
-    add_category_page(const Category &c);
 };

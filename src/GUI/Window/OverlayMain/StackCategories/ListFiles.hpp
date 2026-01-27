@@ -68,19 +68,22 @@ public:
 class ListFile : public A_ListView<LC::ListData, LC::ListRow> {
 private:
     std::function<void(const std::string &)> _on_item_activated;
-    Category _category;
+    DB::Category _category;
     std::filesystem::path _path;
 
     void
     init();
 
 public:
-    ListFile(const std::function<void(const std::string &)> &on_item_activated, Category category);
+    ListFile(
+        const std::function<void(const std::string &)> &on_item_activated,
+        DB::Category category
+    );
     ListFile(
         BaseObjectType *cobject,
         const Glib::RefPtr<Gtk::Builder> & /*builder*/,
         const std::function<void(const std::string &)> &on_item_activated,
-        Category category
+        DB::Category category
     );
     ~ListFile() = default;
 

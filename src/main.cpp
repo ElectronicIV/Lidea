@@ -16,7 +16,7 @@ main(int argc, char **argv) {
     std::shared_ptr<APIClient> tmp = utils::make_global<APIClient>(API_CLIENT, APIClient::create());
     if (!tmp)
         return EXIT_FAILURE;
-    Database database = create_db();
+    DB::Database database = DB::Database::create_db();
 
     std::shared_ptr<SignalHub> signal_hub = utils::make_global<SignalHub>(SIGNAL_HUB);
 

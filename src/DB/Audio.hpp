@@ -4,6 +4,7 @@
 
 #include "DB/Schema.hpp"
 
+namespace DB {
 class DbAudio {
 public:
     DbAudio()  = default;
@@ -12,3 +13,5 @@ public:
     static std::optional<Audio>
     CreateAudio(const std::string &newAudioUri, const std::string &writer);
 };
+
+} // namespace DB

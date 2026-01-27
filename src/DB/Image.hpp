@@ -2,6 +2,8 @@
 
 #include "Schema.hpp"
 
+namespace DB {
+
 class DbImage {
 public:
     DbImage()  = default;
@@ -10,3 +12,5 @@ public:
     static std::optional<Image>
     CreateImage(const std::string &imgURI);
 };
+
+} // namespace DB

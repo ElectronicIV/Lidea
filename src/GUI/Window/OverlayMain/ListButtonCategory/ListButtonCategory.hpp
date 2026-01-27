@@ -18,18 +18,18 @@ namespace LBC {
 
 class ListData : public A_ListData {
 private:
-    Category _category;
+    DB::Category _category;
 
 public:
-    ListData(Category category)
+    ListData(DB::Category category)
         : _category(std::move(category)) {}
 
     static Glib::RefPtr<ListData>
-    create(const Category &category) {
+    create(const DB::Category &category) {
         return Glib::make_refptr_for_instance<ListData>(new ListData(category));
     }
 
-    const Category &
+    const DB::Category &
     get_category() const {
         return _category;
     }

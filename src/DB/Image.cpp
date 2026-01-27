@@ -1,8 +1,11 @@
-#include "Image.hpp"
-#include "DB/Schema.hpp"
 #include <optional>
 
+#include "Image.hpp"
+#include "DB/Schema.hpp"
+
 using namespace sqlite_orm;
+
+namespace DB {
 
 /**
  * @brief create a new imageobject
@@ -26,3 +29,5 @@ DbImage::CreateImage(const std::string &imgURI) {
         return newImage;
     return std::nullopt;
 }
+
+} // namespace DB

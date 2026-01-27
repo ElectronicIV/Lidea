@@ -9,6 +9,8 @@
 
 using namespace sqlite_orm;
 
+namespace DB {
+
 /**
  * @brief create a new video object
  *
@@ -66,3 +68,5 @@ DbVideo::InsertVideoFromName(std::string &newVideoURI) {
 
     return newVid;
 }
+
+} // namespace DB

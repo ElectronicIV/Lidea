@@ -55,7 +55,7 @@ ListRow::bind_data(const Glib::RefPtr<LC::ListData> &item) {
 
 ListFile::ListFile(
     const std::function<void(const std::string &)> &on_item_activated,
-    Category category
+    DB::Category category
 )
     : _on_item_activated(on_item_activated)
     , _category(std::move(category)) {
@@ -66,7 +66,7 @@ ListFile::ListFile(
     BaseObjectType *cobject,
     const Glib::RefPtr<Gtk::Builder> &builder,
     const std::function<void(const std::string &)> &on_item_activated,
-    Category category
+    DB::Category category
 )
     : A_ListView<LC::ListData, LC::ListRow>(cobject, builder)
     , _on_item_activated(on_item_activated)

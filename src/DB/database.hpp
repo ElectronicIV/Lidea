@@ -6,14 +6,19 @@
 #include "Image.hpp"
 #include "Video.hpp"
 
+namespace DB {
+
 class Database {
-public:
+private:
     Database(const std::filesystem::path &filename);
+public:
     ~Database() = default;
+
+    static Database create_db();
+
     DbAudio audio;
     DbImage image;
     DbVideo video;
 };
 
-Database
-create_db();
+} // namespace DB

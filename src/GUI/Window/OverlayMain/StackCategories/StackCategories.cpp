@@ -58,7 +58,7 @@ StackCategories::init() {
  * @param data new category to be added
  */
 void
-StackCategories::add_category_page(const Category &data) {
+StackCategories::add_category_page(const DB::Category &data) {
     Gtk::Frame *frame                 = Gtk::make_managed<Gtk::Frame>(data.name);
     Glib::RefPtr<Gtk::StackPage> page = add(*frame, std::format("stack_category_{}", data.id));
     LOG_INFO("Added category page: '{}'", data.name);
@@ -92,7 +92,7 @@ StackCategories::add_category_page(const Category &data) {
  */
 void
 StackCategories::sync() {
-    std::vector<Category> categories = DB->get_all<Category>();
+    std::vector<DB::Category> categories = DB::DB->get_all<DB::Category>();
 
     // Remove deleted categories
     std::vector<Gtk::Widget *> to_remove;
@@ -101,7 +101,7 @@ StackCategories::sync() {
         if (!name.starts_with("stack_category_"))
             continue;
         int cat_id = std::stoi(name.substr(sizeof("stack_category_") - 1));
-        auto itr   = std::ranges::find_if(categories, [cat_id](const Category &cat) {
+        auto itr   = std::ranges::find_if(categories, [cat_id](const DB::Category &cat) {
             return cat.id == cat_id;
         });
         if (itr == categories.end())
@@ -112,7 +112,7 @@ StackCategories::sync() {
         remove(*child);
     }
 
-    for (const Category &cat : categories) {
+    for (const DB::Category &cat : categories) {
         const std::string name = std::format("stack_category_{}", cat.id);
         if (get_child_by_name(name) != nullptr)
             continue;

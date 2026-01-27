@@ -14,7 +14,7 @@ private:
     Button *_button_system_profiles_path_update;
 
     void
-    add_category_page(const Category &data);
+    add_category_page(const DB::Category &data);
 
 public:
     StackCategories(

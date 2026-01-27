@@ -10,6 +10,8 @@
 
 using namespace sqlite_orm;
 
+namespace DB {
+
 std::unique_ptr<decltype(initStorage(""))> DB; // NOLINT(readability-identifier-length)
 
 /**
@@ -18,7 +20,7 @@ std::unique_ptr<decltype(initStorage(""))> DB; // NOLINT(readability-identifier-
  * @return Database databse object
  */
 Database
-create_db() {
+Database::create_db() {
     Database database("app.db");
     if (DB->count<Category>() == 0) {
         char *home_path = std::getenv("HOME");
@@ -47,3 +49,5 @@ Database::Database(const std::filesystem::path &filename) {
     image = DbImage();
     video = DbVideo();
 }
+
+} // namespace DB

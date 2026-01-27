@@ -17,7 +17,7 @@ ListRow::ListRow() {
     icon.set_from_icon_name("emblem-symbolic-link");
     append(icon);
 
-    name.set_text("Category Name");
+    name.set_text("DB::Category Name");
     append(name);
 }
 
@@ -50,6 +50,6 @@ ListButtonCategory::on_activate_item(guint position) {
 void
 ListButtonCategory::sync() {
     _store->remove_all();
-    for (const Category &cat : DB->get_all<Category>())
+    for (const DB::Category &cat : DB::DB->get_all<DB::Category>())
         _store->append(LBC::ListData::create(cat));
 }

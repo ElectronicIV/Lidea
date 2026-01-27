@@ -22,13 +22,13 @@ private:
     BasicSignal _quit;
     BasicSignal _sync_all;
     MessageSignal _sync_one;
-    ListSignal<Category> _update_categories;
+    ListSignal<DB::Category> _update_categories;
 public:
     SignalHub() {
         _quit.connect_first([]() {LOG_INFO("signal_quit emitted");});
         _sync_all.connect_first([]() {LOG_INFO("signal_sync_all emitted");});
         _sync_one.connect_first([](std::string msg) {LOG_INFO("signal_sync_one emitted: {}", msg);});
-        _update_categories.connect_first([](const std::vector<Category> &categories) {
+        _update_categories.connect_first([](const std::vector<DB::Category> &categories) {
             LOG_INFO("signal_update_categories emitted: {} categories", categories.size());
         });
     }
@@ -37,5 +37,5 @@ public:
     BasicSignal& signal_quit() { return _quit; }
     BasicSignal& signal_sync_all() { return _sync_all; }
     MessageSignal& signal_sync_one() { return _sync_one; }
-    ListSignal<Category>& signal_update_categories() { return _update_categories; }
+    ListSignal<DB::Category>& signal_update_categories() { return _update_categories; }
 };

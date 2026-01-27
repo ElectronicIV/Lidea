@@ -12,6 +12,8 @@
 
 using namespace sqlite_orm;
 
+namespace DB {
+
 /**
  * @brief create new audio file
  *
@@ -54,3 +56,5 @@ DbAudio::CreateAudio(const std::string &newAudioUri, const std::string &writer) 
         return newAud;
     return std::nullopt;
 }
+
+} // namespace DB

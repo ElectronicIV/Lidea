@@ -11,6 +11,8 @@
 
 using namespace sqlite_orm;
 
+namespace DB {
+
 struct Audio {
     int id;
     std::string name;
@@ -139,3 +141,5 @@ initStorage(const std::string &path) {
 }
 
 extern std::unique_ptr<decltype(initStorage(""))> DB; // NOLINT(readability-identifier-length)
+
+} // namespace DB
