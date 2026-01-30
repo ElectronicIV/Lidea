@@ -22,7 +22,6 @@
 class VideoPlayer : public Gtk::Overlay {
 private:
     // actions
-    Glib::RefPtr<Gio::SimpleActionGroup> action_group;
     Glib::RefPtr<Gtk::ShortcutController> controller;
     // connections
     sigc::scoped_connection click_timeout;
@@ -49,7 +48,6 @@ private:
 
     void
     add_action(
-        const std::string &group,
         const std::string &name,
         const std::string &key,
         const std::function<void()> &callback

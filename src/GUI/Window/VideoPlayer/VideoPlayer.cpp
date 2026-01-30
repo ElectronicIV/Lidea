@@ -14,6 +14,8 @@
 
 #include "PlaybackHandler.hpp"
 #include "VideoPlayer.hpp"
+#include "giomm/menu.h"
+#include "giomm/simpleaction.h"
 
 /**
  * @brief Construct a new Video Player:: Video Player object
@@ -36,10 +38,10 @@ VideoPlayer::VideoPlayer(BaseObjectType *cobject, const Glib::RefPtr<Gtk::Builde
     btn_playback = Builder::get_object<Gtk::Button>("button_toggle_playback");
 
     menu = Gio::Menu::create();
-    menu->append("Loop", "app.loop");
-    menu->append("Toggle play/pause", "app.toggle_playback");
-    menu->append("Stop", "app.stop");
-    menu->append("Toggle fullscreen", "app.toggle_fullscreen");
+    menu->append("Loop", "win.loop");
+    menu->append("Toggle play/pause", "win.toggle_playback");
+    menu->append("Stop", "win.stop");
+    menu->append("Toggle fullscreen", "win.toggle_fullscreen");
     popover_menu.set_menu_model(menu);
     popover_menu.set_parent(*videoArea);
 
@@ -82,17 +84,19 @@ VideoPlayer::toggle_playback() {
 
 void
 VideoPlayer::add_action(
-    const std::string &group,
     const std::string &name,
     const std::string &key,
     const std::function<void()> &callback
 ) {
+    auto act = Gio::SimpleAction::create(name);
+    act->signal_activate().connect([=](const Glib::VariantBase &) {
+        callback();
+    });
+    WINDOW->add_action(act);
     Glib::RefPtr<Gtk::Shortcut> shortcut;
-    action_group->add_action(name, callback);
-    insert_action_group(group, action_group);
     shortcut = Gtk::Shortcut::create(
         Gtk::ShortcutTrigger::parse_string(key),
-        Gtk::NamedAction::create(std::format("{}.{}", group, name))
+        Gtk::NamedAction::create(std::format("win.{}", name))
     );
     controller->add_shortcut(shortcut);
 }
@@ -193,37 +197,38 @@ VideoPlayer::setup_actions() {
             popover_menu.set_pointing_to(
                 Gdk::Rectangle{ static_cast<int>(x), static_cast<int>(y), 1, 1 }
             );
+            LOG_DEBUG("right click\n");
             popover_menu.popup();
+            return;
         });
         videoArea->add_controller(gesture);
     }
 
     std::shared_ptr<App> app = APP.lock();
 
-    action_group = Gio::SimpleActionGroup::create();
-    controller   = Gtk::ShortcutController::create();
+    controller = Gtk::ShortcutController::create();
 
-    add_action("media", "toggle_playback", "space", [this]() {
+    add_action("toggle_playback", "space", [this]() {
         show_ui();
         toggle_playback();
     });
 
-    add_action("media", "stop", "s", [this]() {
+    add_action("stop", "s", [this]() {
         show_ui();
         stop();
     });
 
-    add_action("media", "toggle_fullscreen", "f", [this]() {
+    add_action("toggle_fullscreen", "f", [this]() {
         show_ui();
         toggle_fullscreen();
     });
 
-    add_action("media", "loop", "l", [this]() {
+    add_action("loop", "l", [this]() {
         show_ui();
         playback_handler->toggle_loop();
     });
 
-    add_action("media", "forward", "Right", [this]() {
+    add_action("forward", "Right", [this]() {
         show_ui();
         if (!playback_handler->get_current().fetch())
             return;
@@ -232,7 +237,7 @@ VideoPlayer::setup_actions() {
         slider->set_value(static_cast<gdouble>(current + (5 * GST_SECOND)) / GST_SECOND);
     });
 
-    add_action("media", "rewind", "Left", [this]() {
+    add_action("rewind", "Left", [this]() {
         show_ui();
         if (!playback_handler->get_current().fetch())
             return;
