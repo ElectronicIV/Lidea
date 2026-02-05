@@ -18,7 +18,6 @@
       src = ./.;
       hooks = {
         alejandra.enable = true;
-        cmake-format.enable = true;
         clang-format = {
           enable = true;
           entry = "${clang-format.packages.${system}.default}/bin/clang-format -i";
