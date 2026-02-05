@@ -1,6 +1,6 @@
 #pragma once
 
-#include <filesystem>
+#include <string>
 
 #include "Audio.hpp"
 #include "Image.hpp"
@@ -10,13 +10,18 @@ namespace DB {
 
 class Database {
 private:
-    Database(const std::filesystem::path &filename);
+    Database();
+    std::string _path;
 
 public:
     ~Database() = default;
 
     static Database
     create_db();
+    std::string &
+    getPath() {
+        return _path;
+    };
 
     DbAudio audio;
     DbImage image;

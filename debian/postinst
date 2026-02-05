@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+SHARE="/usr/share/lidea"
+ETC="/etc/lidea"
+
+mkdir -p "$ETC"
+
+# Config
+if [ ! -f "$ETC/lidea.json" ] && [ -f "$SHARE/lidea.json" ]; then
+    cp "$SHARE/lidea.json" "$ETC/lidea.json"
+    chmod 644 "$ETC/lidea.json"
+fi

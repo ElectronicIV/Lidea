@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lidea LANGUAGES CXX)
+project(lidea VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -106,3 +106,33 @@ add_custom_target(fix_compile_commands
 )
 
 add_dependencies(${PROJECT_NAME} fix_compile_commands)
+
+# ---- CPack (MUST BE LAST) ----
+include(InstallRequiredSystemLibraries)
+
+set(CPACK_PACKAGE_NAME "${PROJECT_NAME}")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_GENERATOR "DEB")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Louis Persin <louis.persin@epitech.eu>")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
+    "${CMAKE_SOURCE_DIR}/debian/postinst"
+)
+
+# Config template
+install(FILES conf/lidea.json
+    DESTINATION share/lidea
+)
+
+# GTK builder file
+install(FILES layout/builder.ui
+    DESTINATION share/lidea
+)
+
+# CSS
+install(FILES layout/style.css
+    DESTINATION share/lidea
+)
+
+
+include(CPack)

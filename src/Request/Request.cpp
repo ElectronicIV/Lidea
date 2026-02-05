@@ -13,9 +13,9 @@
 std::shared_ptr<APIClient>
 APIClient::create() {
     APIClient out;
-    std::ifstream file("conf.json");
+    std::ifstream file("/etc/lidea/lidea.json");
     if (!file.is_open()) {
-        LOG_ERROR("No configuration file.");
+        LOG_ERROR("No configuration file: {}, {}", errno, strerror(errno));
         return nullptr;
     }
     nlohmann::json json = nlohmann::json::parse(file, nullptr, false);

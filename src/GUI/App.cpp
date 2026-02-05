@@ -17,18 +17,31 @@ App::on_activate() {
     settings->property_gtk_theme_name()                    = "Adwaita";
     settings->property_gtk_application_prefer_dark_theme() = true;
 
-    _builder = utils::make_global<Builder>(BUILDER, "layout/builder.ui");
+    const std::string data_dir = "/usr/share/lidea"; // <- assets live here
 
+    // Load builder
+    _builder = utils::make_global<Builder>(BUILDER, data_dir + "/builder.ui");
+    if (!_builder) {
+        LOG_ERROR("Failed to load builder.ui from {}", data_dir + "/builder.ui");
+        return;
+    }
+
+    // Load CSS
     Glib::RefPtr<Gtk::CssProvider> css_provider = Gtk::CssProvider::create();
-    css_provider->load_from_path("layout/style.css");
+    css_provider->load_from_path(data_dir + "/style.css");
     Gtk::StyleContext::add_provider_for_display(
         Gdk::Display::get_default(),
         css_provider,
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
     );
 
+    // Main window
     WINDOW = Builder::get_derived<Window>("window_main");
-    add_window(*WINDOW);
 
+    if (WINDOW == nullptr) {
+        LOG_ERROR("window_main not found in builder.ui");
+        return;
+    }
+    add_window(*WINDOW);
     WINDOW->init();
 }

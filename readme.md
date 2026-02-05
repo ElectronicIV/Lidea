@@ -55,5 +55,30 @@ Each data is stored as a string and can change depending on multiple factors.
 | language |
 | password |
 
+## How to use
+
+### Build the application
+
+Create a `/root/lidea.json` file and fill it following the example in  `example/example_conf.json`. Replace the `Bearer` field by your MyMovieDatabase Bearer.
+
+Create a `/root/lidea/app.db` file.
+
+Then launch
+```sh
+rm -rf build; mkdir build; cd build
+
+cmake -DCMAKE_INSTALL_PREFIX=/usr ..; make; cpack -G DEB
+```
+
+**On Ubuntu**
+```sh
+sudo dpkg -i lidea-*.deb
+```
+
+### Launch the app
+
+```sh
+lidea
+```
 ## icon-sources
 https://www.flaticon.com/packs/miscellaneous-295
