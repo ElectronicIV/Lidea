@@ -41,5 +41,6 @@ lidea*
 # other
 *.db
 conf.json
+build*
 conf/*
 .pre-commit-config.yaml
