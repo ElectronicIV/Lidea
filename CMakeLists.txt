@@ -106,33 +106,3 @@ add_custom_target(fix_compile_commands
 )
 
 add_dependencies(${PROJECT_NAME} fix_compile_commands)
-
-# ---- CPack (MUST BE LAST) ----
-include(InstallRequiredSystemLibraries)
-
-set(CPACK_PACKAGE_NAME "${PROJECT_NAME}")
-set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_GENERATOR "DEB")
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Louis Persin <louis.persin@epitech.eu>")
-set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
-set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
-    "${CMAKE_SOURCE_DIR}/debian/postinst"
-)
-
-# Config template
-install(FILES conf/lidea.json
-    DESTINATION share/lidea
-)
-
-# GTK builder file
-install(FILES layout/builder.ui
-    DESTINATION share/lidea
-)
-
-# CSS
-install(FILES layout/style.css
-    DESTINATION share/lidea
-)
-
-
-include(CPack)

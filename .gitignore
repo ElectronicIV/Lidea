@@ -32,10 +32,11 @@ compile_commands.json
 CTestTestfile.cmake
 _deps
 CMakeUserPresets.json
+*CPack*
 
 # binaries
 a.out
-lidea
+lidea*
 
 # other
 *.db

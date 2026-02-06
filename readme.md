@@ -65,9 +65,9 @@ Create a `/root/lidea/app.db` file.
 
 Then launch
 ```sh
-rm -rf build; mkdir build; cd build
+rm -rf build_debian; mkdir build_debian; cd build_debian
 
-cmake -DCMAKE_INSTALL_PREFIX=/usr ..; make; cpack -G DEB
+cmake -DCMAKE_INSTALL_PREFIX=/usr ../debian; make; cpack -G DEB
 ```
 
 **On Ubuntu**
