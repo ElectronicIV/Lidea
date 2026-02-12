@@ -1,0 +1,55 @@
+# Maintainer: Your Name <you@example.com>
+
+pkgname=lidea
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A C++ application to display videos and images"
+arch=('x86_64')
+url="https://github.com/EpitechPGE3-2025/G-PRO-500-REN-5-1-professionalwork-7"
+license=('MIT')
+
+# Runtime dependencies (what the binary needs to run)
+depends=(
+  gtkmm-4.0
+  gstreamer
+  gst-plugins-base
+  sqlite
+  curl
+  openssl
+)
+
+# Build-time dependencies
+makedepends=(
+  cmake
+  pkgconf
+  git
+  cpr
+  nlohmann-json
+  sqlite_orm
+)
+
+source=(
+  "$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+)
+
+sha256sums=('SKIP')
+
+build() {
+  rm -rf build_arch
+  mkdir build_arch
+
+  cmake -S archlinux -B build_arch \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr
+
+  cmake --build build_arch
+}
+
+package() {
+    echo "packages 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+  DESTDIR="$pkgdir" cmake --install build_arch
+}
+
+build
+package
